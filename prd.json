@@ -103,8 +103,8 @@
       "epic": "Highly serviced stops",
       "title": "highly_serviced_stops",
       "owner": "ralph",
-      "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06\u201320) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison.",
-      "acceptance_criteria": "tests/time_table/test_highly_serviced.py: synthetic GTFS with one stop served every 30 min 06\u201320 (kept), one served every 2 h (dropped), one served only at weekends (dropped); same idea for a 3-station CIF fixture. tests/test_sdg_eng_wales.py: with use_highly_serviced true, a centroid near only a dropped stop is not served.",
+      "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06–20) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison.",
+      "acceptance_criteria": "tests/time_table/test_highly_serviced.py: synthetic GTFS with one stop served every 30 min 06–20 (kept), one served every 2 h (dropped), one served only at weekends (dropped); same idea for a 3-station CIF fixture. tests/test_sdg_eng_wales.py: with use_highly_serviced true, a centroid near only a dropped stop is not served.",
       "completed": false,
       "priority": 6,
       "note": "Original issue #330",
@@ -174,6 +174,17 @@
       "acceptance_criteria": "tests/test_uk_table.py: three tiny nation tables combine with matching columns; UK proportion = sum(served)/sum(pop); missing breakdown is NaN, not 0.",
       "completed": false,
       "priority": 9
+    },
+    {
+      "id": "TASK-R1",
+      "milestone": "M5",
+      "epic": "QA",
+      "title": "tram_capacity_research",
+      "owner": "human",
+      "description": "Research point (James, 2026-12-09). The code treats NaPTAN stop types PLT, TMU and MET (tram and metro platforms/entrances) as high capacity (1000 m buffer); UN SDG 11.2.1 metadata lists trams under low capacity (500 m) alongside buses. Whether a stop is high or low capacity depends on the vehicles' capacity. Look into the actual UN/EU methodology and the capacity of UK trams (e.g. Manchester Metrolink, Sheffield Supertram, Nottingham, Croydon Tramlink, Edinburgh, West Midlands Metro) versus metro/light rail (DLR, Tyne and Wear Metro, London Underground). Decide per stop type (and, if needed, per network) and record the decision and sources in docs/.",
+      "acceptance_criteria": "A short note in docs/ citing the UN/EU method text and vehicle capacities, with a decision for PLT, TMU and MET (and any per-network exceptions). If the decision changes the buffers, a follow-up ralph task is added to implement it with tests.",
+      "completed": false,
+      "priority": 10
     },
     {
       "id": "TASK-13",
