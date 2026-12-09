@@ -26,3 +26,39 @@ Task list: `prd.json`. Data inputs: `data_sources.md`.
 - One task, one branch, one PR, against `master` on `james-westwood/SDG_11.2.1`.
 - Wrap module-level script code in `main()` when touching a script, keeping `runpy` calls in `src/main.py` working.
 - Commit messages: imperative, reference the task id (e.g. `TASK-03: ...`).
+
+## Agent workflow (overrides orchestrator defaults)
+
+These rules override the shared orchestrator defaults for this repo only.
+
+1. **Self-merge.** James does not review PRs. Merge each PR yourself (`gh pr merge --merge`)
+   only when the full test suite passes, `git diff --check` is clean, and qa-reviewer returns
+   PASS. Then `git checkout master && git pull` before the next task. Never merge with a
+   failing test or a FAIL verdict. If qa-reviewer fails the same task twice, stop and report.
+2. **Milestones.** Every task in `prd.json` has a `milestone` field:
+   M2 = TASK-01..06; M3 = TASK-H1, 07, 08; M4 = TASK-H2, 09..12; M5 = TASK-13, H3;
+   M6 = TASK-14, 15, H4. A milestone is complete when all its ralph tasks are merged.
+3. **Milestone gate: deep adversarial review.** When a milestone's last ralph task is merged,
+   before starting the next milestone:
+   1. Tag the milestone's start and end commits (`m2-start` / `m2-end`).
+   2. Run `pytest -m data` and the census checks; save the real-data totals.
+   3. Use the adversarial-review skill with DeepSeek V4 Pro (via opencode) on the full
+      milestone diff (`git diff m2-start..m2-end`), ROADMAP.md's definition of the milestone,
+      the method rules above, and the real-data totals. Ask it to attack the correctness of
+      the indicator (wrong joins, dropped OAs, double counting, wrong buffers or CRS,
+      population that doesn't reconcile, breakdowns that don't sum), not code style.
+      Above all, DeepSeek must check that the maths and logic in the code are correct
+      (formulas, aggregation, filters, units, edge cases), not just that it runs.
+   4. Judge each finding against the code and data. Real problems become FIX-xx tasks in
+      `prd.json` (same milestone, priority before the next milestone) and go through the
+      normal test-writer → code-writer → qa-reviewer loop. Record each rejected finding with
+      a one-line reason.
+   5. Write `docs/reviews/<milestone>.md`: what was reviewed, findings, accepted/rejected,
+      FIX tasks created, real-data totals vs census. Commit it.
+   6. Stop and report to James with that summary. Do not start the next milestone until he
+      says go.
+
+   If opencode or DeepSeek is unavailable (no credits, error), do not skip the review and do
+   not substitute a Claude model: stop and tell James.
+4. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
+   report what James needs to do.
