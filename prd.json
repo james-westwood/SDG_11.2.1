@@ -231,6 +231,102 @@
       "completed": false,
       "priority": 13,
       "note": "Original issue #418"
+    },
+    {
+      "id": "NTH-01",
+      "epic": "Engineering (nice to have)",
+      "title": "staged_parquet_layout",
+      "owner": "ralph",
+      "description": "Split data/ into raw/ (as downloaded, never modified), staged/ (each source cleaned once into Parquet/GeoParquet) and results/. Convert the 2002-2012 .xls population files to Parquet once, one sheet at a time. Later stages read only staged/. Move heavy joins to DuckDB. Update fetch_data.py, data_sources.md and all readers. Results must not change.",
+      "acceptance_criteria": "Golden comparison: results CSV identical (within 1e-9) before and after on one LA; peak memory of a full E&W run reported and lower than before; no stage reads data/raw except the staging step.",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "NTH-02",
+      "epic": "Engineering (nice to have)",
+      "title": "pandera_contracts",
+      "owner": "ralph",
+      "description": "Add Pandera schemas (pandera.geopandas for geometry/CRS) at every stage boundary: one per input source (e.g. OA11CD unique and matching ^[EW]00\\d{6}$, populations >= 0, all ages present, EPSG:27700, valid geometry) and one per stage output (e.g. E&W preprocessed: one row per OA, no null LAD, males + females = persons). Validate on read and write; failure names the stage and the rule.",
+      "acceptance_criteria": "tests/contracts/: each schema passes a good fixture and fails a crafted bad one (duplicate OA, bad code, negative pop, wrong CRS, sex sums off).",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "NTH-03",
+      "epic": "Engineering (nice to have)",
+      "title": "nearest_stop_query",
+      "owner": "ralph",
+      "description": "Replace buffer-union + point-in-polygon with a nearest-stop distance query in EPSG:27700 (scipy cKDTree or geopandas sjoin_nearest): served if nearest low-capacity stop <= 500 m or nearest high-capacity stop <= 1000 m. Output each OA's distance to nearest stop of each type as extra columns. Must give identical served/not-served results.",
+      "acceptance_criteria": "Test: on fixtures and on one real LA, results equal the buffer method exactly; distance columns present; runtime reported in PR.",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "NTH-04",
+      "epic": "Engineering (nice to have)",
+      "title": "pure_core_and_typed_config",
+      "owner": "ralph",
+      "description": "Refactor calculation logic into pure functions (DataFrame in, DataFrame out) with I/O only at the edges. Load config.yaml into a pydantic model (unknown or misspelt keys fail at start-up). One shared core calculation for all nations, with a thin adapter per nation replacing the near-duplicate SDG_*.py logic. Results must not change.",
+      "acceptance_criteria": "Golden comparison per nation unchanged; core functions unit-tested without file I/O; a misspelt config key raises a validation error naming it.",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "NTH-05",
+      "epic": "Engineering (nice to have)",
+      "title": "provenance_manifest",
+      "owner": "ralph",
+      "description": "fetch_data.py writes data/raw/manifest.json (per file: source URL, download date, SHA-256). Move data_sources.md content to data_sources.yaml read by fetch_data.py; generate data_sources.md from it. Every results file gets run metadata: manifest hash, git commit, config hash, timestamp.",
+      "acceptance_criteria": "Tests: manifest written with correct hashes for fixture files; results metadata present; data_sources.md regenerates identically from the yaml.",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "NTH-06",
+      "epic": "Engineering (nice to have)",
+      "title": "stage_runner",
+      "owner": "ralph",
+      "description": "Replace main.py's ad-hoc ordering with a small stage runner: each stage declares inputs and outputs, is skipped when input hashes are unchanged, and logs duration and peak memory. Lightweight (Makefile, Snakemake or a short Python registry), not Airflow or Dagster.",
+      "acceptance_criteria": "Tests: unchanged inputs skip a stage; a changed input reruns it and its dependents; timings and peak memory logged per stage.",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "NTH-07",
+      "epic": "Engineering (nice to have)",
+      "title": "golden_and_property_tests",
+      "owner": "ralph",
+      "description": "Golden snapshot: one small LA run end to end with results committed under tests/golden/; a test fails if numbers change. Property tests (Hypothesis): proportions in [0,1]; adding a stop never reduces access; results invariant to row order.",
+      "acceptance_criteria": "tests/test_golden.py and tests/test_properties.py exist and pass; deliberately changing the buffer makes the golden test fail.",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "NTH-08",
+      "epic": "Engineering (nice to have)",
+      "title": "packaging_ci",
+      "owner": "ralph",
+      "description": "Move to pyproject.toml dependencies with uv.lock (pinned), add ruff (lint + format) and a GitHub Actions workflow running the unit tests on each PR. Remove requirements.txt or generate it from the lock.",
+      "acceptance_criteria": "CI workflow runs green on a PR; `uv sync` reproduces the env; ruff passes on changed files.",
+      "completed": false,
+      "priority": 20,
+      "nice_to_have": true,
+      "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
     }
   ]
 }
