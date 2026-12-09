@@ -25,7 +25,7 @@
       "owner": "ralph",
       "description": "Add unit tests for scripts/fetch_data.py without network. Make the script importable as a module (tests can `importlib` it from scripts/fetch_data.py; do not move it). Test: (a) `_arcgis_features` pages correctly: mock `_get` so the layer metadata says maxRecordCount=2 and the query returns pages of 2,2,1 features; assert 5 features returned and resultOffset values 0,2,4 were requested. (b) `_get` retries on HTTP 429 then returns the 200 response (patch time.sleep). (c) `fetch_pop` extracts only .xls/.xlsx members from a mocked zip and skips files that exist. (d) `report()` prints MISS for a missing path and ok for a present one (use tmp_path by monkeypatching REPO). Only refactor fetch_data.py where needed for testability (e.g. REPO module global already exists); keep CLI behaviour identical.",
       "acceptance_criteria": "tests/test_fetch_data.py: paging test (5 features, offsets 0/2/4); 429-retry test; zip extraction test (only spreadsheets written, existing file untouched); report ok/MISS test. No network access during tests (requests.get patched; a test fails if a real request is made).",
-      "completed": false,
+      "completed": true,
       "priority": 1
     },
     {
