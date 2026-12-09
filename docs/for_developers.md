@@ -103,6 +103,25 @@ To be able to contribute to the project via Git, you will need to add the email 
     
     git config --global user.name "username"
 
+## Population estimates (2011)
+
+The 2011 population estimates are built from the archived ONS output area estimates (mid-2002 to mid-2012, one `.xls` workbook per English region and Wales). This runs locally; there is no cloud bucket.
+
+1. Make sure the workbooks are in place. `scripts/fetch_data.py` downloads them to `data/population_estimates/2002-2012/` (see `data_sources.md` in the repository root).
+2. From the repository root, run the pre-processing module:
+
+        PYTHONPATH=src .venv/bin/python -m pre_processing.pop_estimates_pre_process
+
+   The module loads `config.yaml` from the current directory, so it must be started from the repository root.
+
+3. The output is `data/population_estimates/2011/pop_estimate_2011.xlsx`, with the sheets `Mid-2011 Persons`, `Mid-2011 Males` and `Mid-2011 Females`.
+
+The run takes about 27 minutes and peaks at about 1.5 GB of memory. To cap memory on Linux, wrap it in a systemd scope:
+
+        systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python -m pre_processing.pop_estimates_pre_process
+
+The parsed sheets are cached in `data/population_estimates/2002-2012/pop_est_2002-2012.db`, keyed by file name and year, so a rerun skips the slow parsing. Delete that `.db` file to force a re-parse, for example if ONS republishes a workbook.
+
 ## Order to run the script
 In order to generate the output data, run the scripts in the order given below from the main directory of the repository.
 
@@ -113,6 +132,8 @@ In order to generate the output data, run the scripts in the order given below f
     SDG_train_timetable.py
 
 **pre_processing** directory
+
+    pop_estimates_pre_process.py (see [Population estimates (2011)](#population-estimates-2011))
 
     eng_wales_pre_process.py
    
