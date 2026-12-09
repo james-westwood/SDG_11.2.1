@@ -11,7 +11,7 @@ outfile_sc: "SC_results.csv"
 eng_wales_preprocessed_output: "./data/eng_wales_preprocessed"
 
 # Switch
-cloud_local: "cloud"
+cloud_local: "local"  # the GCP bucket was deleted; use scripts/fetch_data.py
 
 # Mapping - geospatial
 default_crs: 'EPSG:27700'

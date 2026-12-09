@@ -1,0 +1,217 @@
+{
+  "project": "SDG_11.2.1",
+  "description": "Calculate UN SDG indicator 11.2.1 (share of people with convenient access to public transport) for the UK for 2011, with sex, age, disability, urban/rural and local authority breakdowns. See ROADMAP.md for the v1.0 finish point.",
+  "quality_checks": [
+    ".venv/bin/python -m pytest",
+    "git diff --check"
+  ],
+  "tasks": [
+    {
+      "id": "TASK-01",
+      "epic": "Foundation",
+      "title": "test_harness",
+      "owner": "ralph",
+      "description": "There is no test suite. Add one so every later task can be tested. Create pyproject.toml (no build backend needed; [tool.pytest.ini_options] only): testpaths=['tests'], pythonpath=['src'] (the code imports modules flat, e.g. `import data_ingest as di`), markers: data = 'needs real input files in data/; skipped when absent', slow. Default addopts '-m \"not data and not slow\"'. Create tests/__init__.py, tests/conftest.py with a fixture `repo_root` (Path) and an autouse fixture that chdir's to the repo root (config.yaml and data paths are relative). Add pytest to requirements.txt. Add tests/test_smoke.py: `import data_ingest` succeeds with cloud_local='local' and no files in secrets/; `data_ingest.CLOUD_LOCAL == 'local'`; using `data_ingest.bucket.get_file_names()` raises RuntimeError mentioning fetch_data.py. Environment: `uv venv --python 3.11 && uv pip install -r requirements.txt` (record this in CLAUDE.md, which already exists). Do NOT change any src/ code.",
+      "acceptance_criteria": "`uv run --no-project pytest` (from the venv) runs and passes tests/test_smoke.py's three tests; `pytest -m data` selects zero tests without error; pyproject.toml has the markers and pythonpath.",
+      "completed": false,
+      "priority": 1
+    },
+    {
+      "id": "TASK-02",
+      "epic": "Foundation",
+      "title": "fetch_data_tests",
+      "owner": "ralph",
+      "description": "Add unit tests for scripts/fetch_data.py without network. Make the script importable as a module (tests can `importlib` it from scripts/fetch_data.py; do not move it). Test: (a) `_arcgis_features` pages correctly: mock `_get` so the layer metadata says maxRecordCount=2 and the query returns pages of 2,2,1 features; assert 5 features returned and resultOffset values 0,2,4 were requested. (b) `_get` retries on HTTP 429 then returns the 200 response (patch time.sleep). (c) `fetch_pop` extracts only .xls/.xlsx members from a mocked zip and skips files that exist. (d) `report()` prints MISS for a missing path and ok for a present one (use tmp_path by monkeypatching REPO). Only refactor fetch_data.py where needed for testability (e.g. REPO module global already exists); keep CLI behaviour identical.",
+      "acceptance_criteria": "tests/test_fetch_data.py: paging test (5 features, offsets 0/2/4); 429-retry test; zip extraction test (only spreadsheets written, existing file untouched); report ok/MISS test. No network access during tests (requests.get patched; a test fails if a real request is made).",
+      "completed": false,
+      "priority": 1
+    },
+    {
+      "id": "TASK-03",
+      "epic": "England & Wales 2011",
+      "title": "pop_estimates_local",
+      "owner": "ralph",
+      "description": "Finish src/pre_processing/pop_estimates_cloud_pre_process.py (original issue #443 stopped mid-change: last commit 'pre-changing ew_df to la_df'). It turns data/population_estimates/2002-2012/*.xls (ONS SAPE10DT*, 10 files, one per English region + Wales; sheets per year mid-2002..mid-2012, sex-split; ~2.4 GB) into data/population_estimates/2011/pop_estimate_2011.xlsx with sheets 'Mid-2011 Persons', 'Mid-2011 Males', 'Mid-2011 Females', header row at Excel row 5 (pandas header=4), first column 'OA11CD' then single-year-of-age columns, because src/pre_processing/eng_wales_pre_process.py reads it that way (check its read_excel call and the age columns it expects from config.yaml age_lst; match them). Required changes: 1) remove the module-level `bucket = GCPBucket()` and every cloud path; main() must read local files only (`cloud_or_local=\"local\"`, no secrets/bucket arguments). 2) Do not pick the year by list index (`yearly_table_names[9]`): select the 2011 table by name. 3) Rename the file to src/pre_processing/pop_estimates_pre_process.py (git mv), and update any references (grep). 4) Make the core transforms (age_pop_by_sex, pivot_sex_tables, create_all_ages_col) testable on a small DuckDB table. Reading all 10 workbooks takes a long time: cache parsed sheets in the existing DuckDB file data/population_estimates/2002-2012/pop_est_2002-2012.db so reruns skip parsing. Tests must use small synthetic fixtures under tests/fixtures/ (a few output areas), never the real files in data/ (gitignored, multi-GB). Real-data checks go in tests/integration/ marked @pytest.mark.data and skip when the input file is absent.",
+      "acceptance_criteria": "tests/pre_processing/test_pop_estimates.py (fixture: a tiny .xls-shaped DataFrame or xlsx with 3 OAs, 2 regions, ages 0-90+): output workbook has the three sheets, header at row 5, OA11CD column, one column per age in config age_lst, persons = males + females per OA; no GCP import or bucket use (assert module has no attribute 'bucket'). tests/integration/test_pop_estimates_real.py (@pytest.mark.data): on the real files, 2011 persons total for England & Wales is within 0.5% of 56,075,912 (2011 census usual residents E&W) and there are 181,408 OA rows.",
+      "completed": false,
+      "priority": 2,
+      "note": "Original issues #443, #419"
+    },
+    {
+      "id": "TASK-04",
+      "epic": "England & Wales 2011",
+      "title": "ew_pre_process_runs",
+      "owner": "ralph",
+      "description": "Make src/pre_processing/eng_wales_pre_process.py run end to end on local data (inputs listed in data_sources.md; fetched by scripts/fetch_data.py) and write its outputs to config eng_wales_preprocessed_output (./data/eng_wales_preprocessed). Expected inputs: data/LA_shp/2011/ (LAD11CD, LAD11NM), data/oa_la_mapping/2011/*.csv (OA11CD, LAD11NM; the script takes the first CSV), data/Output_Areas__December_2011__Boundaries_EW_BGC.csv, data/population_estimates/2011/pop_estimate_2011.xlsx (from TASK-03), data/pop_weighted_centroids/2011/, data/disability_status/nomis_QS303.csv, data/RUC11_OA11_EW.csv. Fix whatever breaks (expected: column name case, file globbing, any leftover bucket use, the module-level code). Wrap the module-level script in a main() guarded by __name__ == '__main__' so it can be imported by tests, keeping `runpy.run_module('pre_processing.eng_wales_pre_process', run_name='__main__')` in main.py working. Do not change the calculation method. Tests must use small synthetic fixtures under tests/fixtures/ (a few output areas), never the real files in data/ (gitignored, multi-GB). Real-data checks go in tests/integration/ marked @pytest.mark.data and skip when the input file is absent.",
+      "acceptance_criteria": "tests/pre_processing/test_eng_wales_pre_process.py: on a fixture of 4 OAs in 2 LADs, the joined output has one row per OA with OA11CD, LAD11CD, LAD11NM, population by sex/age, disability counts, urban/rural flag and centroid geometry in EPSG:27700; no OA is dropped by the joins. tests/integration/test_ew_pre_process_real.py (@pytest.mark.data): real run produces 181,408 OA rows covering 348 LADs, no null LAD11CD.",
+      "completed": false,
+      "priority": 3,
+      "note": "Original issue #419"
+    },
+    {
+      "id": "TASK-05",
+      "epic": "England & Wales 2011",
+      "title": "ew_calculation_runs",
+      "owner": "ralph",
+      "description": "Make src/SDG_eng_wales.py run end to end from the TASK-04 outputs and NaPTAN stops (downloaded automatically into data/stops/), writing config data_output/outfile (./data/data_output/SDG_11.2.1_results.csv). At this stage it uses ALL stops (highly serviced filtering is TASK-08). Wrap module-level code in main() as in TASK-04. Fix whatever breaks without changing the method: buffers are config low_cap_buffer=500 m (bus/coach/tram stops) and high_cap_buffer=1000 m (rail/metro), straight-line, EPSG:27700; a person counts as served if their OA population-weighted centroid falls inside any buffer. Add a `--las` CLI option (comma-separated LAD11CD) that limits the run to those local authorities, so a developer can do a quick run. Tests must use small synthetic fixtures under tests/fixtures/ (a few output areas), never the real files in data/ (gitignored, multi-GB). Real-data checks go in tests/integration/ marked @pytest.mark.data and skip when the input file is absent.",
+      "acceptance_criteria": "tests/test_sdg_eng_wales.py: synthetic fixture with 3 OA centroids and 2 stops (one bus, one rail) checks: centroid 400 m from the bus stop is served, 700 m from bus only is not, 900 m from rail is served; served proportion = served pop / total pop per LA and for each sex/age/disability/urban-rural breakdown; proportions in [0,1]. tests/integration/test_ew_real.py (@pytest.mark.data @pytest.mark.slow): `--las E06000001` run writes a results CSV whose total population equals that LA's population from TASK-04 output.",
+      "completed": false,
+      "priority": 3
+    },
+    {
+      "id": "TASK-06",
+      "epic": "England & Wales 2011",
+      "title": "single_entry_point",
+      "owner": "ralph",
+      "description": "Make src/main.py the documented single entry point for E&W (original issue #435: script order). Order: fetch-data check (call scripts/fetch_data.py report logic; stop with a clear message listing missing files), pop estimates (TASK-03) if data/population_estimates/2011/pop_estimate_2011.xlsx is missing, E&W pre-processing if its outputs are missing, then the country pipelines in config `countries`. Add a `--countries` override and `--las` pass-through. Do not run timetables unless config run_timetables is true. Log each stage.",
+      "acceptance_criteria": "tests/test_main.py: with each stage function patched, main runs stages in order, skips a stage whose output exists, and exits non-zero naming the missing inputs when the data check fails.",
+      "completed": false,
+      "priority": 4,
+      "note": "Original issue #435"
+    },
+    {
+      "id": "TASK-H1",
+      "epic": "Input data",
+      "title": "rail_timetable_download",
+      "owner": "human",
+      "description": "Create a free account at https://data.atoc.org/ and download the current timetable (CIF) release. Put the .MSN and .MCA files in data/england_train_timetable/ and set train_msn_filename / train_mca_filename in config.yaml to their names.",
+      "acceptance_criteria": "Both files exist in data/england_train_timetable/ and config.yaml names them.",
+      "completed": false,
+      "priority": 5
+    },
+    {
+      "id": "TASK-07",
+      "epic": "Highly serviced stops",
+      "title": "station_locations",
+      "owner": "ralph",
+      "description": "Rebuild data/england_train_timetable/station_locations.csv (lost with the bucket; columns station_code, latitude, longitude). station_code must match the station codes the train timetable code uses: read src/time_table/ to find which code (TIPLOC or CRS) it joins on. Build it from NaPTAN rail stations (StopType 'RLY', or the RailReferences data in NaPTAN) and add a step to scripts/fetch_data.py that creates it.",
+      "acceptance_criteria": "tests/test_station_locations.py: on a fixture NaPTAN extract, output has the three columns, no duplicate station_code, lat/lon within GB bounds; the code used matches what src/time_table reads (assert the column name the train pipeline joins on).",
+      "completed": false,
+      "priority": 5
+    },
+    {
+      "id": "TASK-08",
+      "epic": "Highly serviced stops",
+      "title": "highly_serviced_stops",
+      "owner": "ralph",
+      "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06\u201320) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison.",
+      "acceptance_criteria": "tests/time_table/test_highly_serviced.py: synthetic GTFS with one stop served every 30 min 06\u201320 (kept), one served every 2 h (dropped), one served only at weekends (dropped); same idea for a 3-station CIF fixture. tests/test_sdg_eng_wales.py: with use_highly_serviced true, a centroid near only a dropped stop is not served.",
+      "completed": false,
+      "priority": 6,
+      "note": "Original issue #330",
+      "blocked_by": [
+        "TASK-H1",
+        "TASK-07"
+      ]
+    },
+    {
+      "id": "TASK-H2",
+      "epic": "Input data",
+      "title": "scotland_ni_downloads",
+      "owner": "human",
+      "description": "Download the manual Scotland and Northern Ireland inputs listed in data_sources.md ('Manual' table) and put them at the paths given there. Several old links are dead; the table says where to look.",
+      "acceptance_criteria": "`python scripts/fetch_data.py --check` shows no MISS for Scotland/NI files (after TASK-09 adds them to the check).",
+      "completed": false,
+      "priority": 7
+    },
+    {
+      "id": "TASK-09",
+      "epic": "Scotland & NI",
+      "title": "manual_inputs_in_check",
+      "owner": "ralph",
+      "description": "Add every manual input path from data_sources.md to scripts/fetch_data.py report() so `--check` shows ok/MISS for them too (MANUAL list already has the paths as strings; give each a list of concrete paths). Update the NI stop URLs in config.yaml if a current direct CSV link can be found on OpenDataNI; otherwise leave them and note it in data_sources.md.",
+      "acceptance_criteria": "tests/test_fetch_data.py: report() includes each manual path and marks a present one ok.",
+      "completed": false,
+      "priority": 7
+    },
+    {
+      "id": "TASK-10",
+      "epic": "Scotland & NI",
+      "title": "scotland_runs",
+      "owner": "ralph",
+      "description": "Make src/SDG_scotland.py run end to end for 2011 on local data (finish original issue #285, 2011 council boundaries), with the same main()/test pattern as TASK-05. Inputs in data_sources.md.",
+      "acceptance_criteria": "tests/test_sdg_scotland.py on synthetic fixtures (served/not-served cases and breakdowns, as TASK-05); @pytest.mark.data integration: total population within 0.5% of 5,295,403 (Scotland 2011 census).",
+      "completed": false,
+      "priority": 8,
+      "note": "Original issue #285",
+      "blocked_by": [
+        "TASK-H2"
+      ]
+    },
+    {
+      "id": "TASK-11",
+      "epic": "Scotland & NI",
+      "title": "ni_runs",
+      "owner": "ralph",
+      "description": "Make src/SDG_northern_ireland.py run end to end for 2011 on local data, same pattern as TASK-10.",
+      "acceptance_criteria": "tests/test_sdg_northern_ireland.py (synthetic, as TASK-05); @pytest.mark.data integration: total population within 0.5% of 1,810,863 (NI 2011 census).",
+      "completed": false,
+      "priority": 8,
+      "blocked_by": [
+        "TASK-H2"
+      ]
+    },
+    {
+      "id": "TASK-12",
+      "epic": "Scotland & NI",
+      "title": "uk_table",
+      "owner": "ralph",
+      "description": "Combine the E&W, Scotland and NI results into one UK table, data/data_output/SDG_11.2.1_UK_2011.csv, with a nation column and identical columns across nations (align breakdown names; document any breakdown a nation lacks as blank, not zero). Add a UK total row computed from populations, not by averaging proportions.",
+      "acceptance_criteria": "tests/test_uk_table.py: three tiny nation tables combine with matching columns; UK proportion = sum(served)/sum(pop); missing breakdown is NaN, not 0.",
+      "completed": false,
+      "priority": 9
+    },
+    {
+      "id": "TASK-13",
+      "epic": "QA",
+      "title": "qa_checks",
+      "owner": "ralph",
+      "description": "Add scripts/qa_checks.py (original issue #352) that reads the results and writes docs/qa_report.md: per-nation and per-LA population totals vs the 2011 census figures (tolerance 0.5%); proportions in [0,1]; males+females = persons; no LA missing; the 10 LAs with the highest and lowest proportions listed for a sense check. Exit non-zero if any check fails.",
+      "acceptance_criteria": "tests/test_qa_checks.py: on a fixture results table, each check passes on good data and fails on a crafted bad row (pop mismatch, proportion 1.2, sex sum mismatch, missing LA).",
+      "completed": false,
+      "priority": 10,
+      "note": "Original issues #352, #423"
+    },
+    {
+      "id": "TASK-H3",
+      "epic": "QA",
+      "title": "manual_spot_check",
+      "owner": "human",
+      "description": "Pick 5 output areas (urban, rural, Welsh, Scottish, NI), look at them on a map with nearby stops, and confirm the served/not-served result is right. Compare headline figures with the EU/UN method results (original issue #175; see docs/comparison_to_EU_method.md). Record findings in docs/qa_report.md.",
+      "acceptance_criteria": "docs/qa_report.md has a 'Manual checks' section with the 5 OAs and the comparison.",
+      "completed": false,
+      "priority": 11
+    },
+    {
+      "id": "TASK-14",
+      "epic": "Release",
+      "title": "docs_and_readme",
+      "owner": "ralph",
+      "description": "README.md: what the project is, the finish-point caveat (2011 population against current stops/timetables), how to get the data (fetch_data.py + data_sources.md), how to run (main.py), how to run tests. Update docs/ (MkDocs) for the local workflow, remove GCP bucket instructions, add the QA report page, and check `mkdocs build --strict` passes.",
+      "acceptance_criteria": "`mkdocs build --strict` exits 0; README sections present; grep finds no remaining instructions to use the deleted bucket in README or docs/.",
+      "completed": false,
+      "priority": 12
+    },
+    {
+      "id": "TASK-15",
+      "epic": "Release",
+      "title": "sdg_output_format",
+      "owner": "ralph",
+      "description": "Write the UK results in the SDG data team format (Excel + CSV, one row per breakdown combination, columns as on sdgdata.gov.uk indicator CSVs: Year, Series, Units, breakdown columns, Value) to data/data_output/sdg_format/. Keep the existing output too.",
+      "acceptance_criteria": "tests/test_sdg_format.py: fixture results convert to the expected columns; Value is a percentage 0-100; one row per breakdown.",
+      "completed": false,
+      "priority": 12
+    },
+    {
+      "id": "TASK-H4",
+      "epic": "Release",
+      "title": "tag_v1",
+      "owner": "human",
+      "description": "Review the QA report and outputs, then tag v1.0 and write release notes (original issue #418).",
+      "acceptance_criteria": "Tag v1.0 exists on james-westwood/SDG_11.2.1 with release notes.",
+      "completed": false,
+      "priority": 13,
+      "note": "Original issue #418"
+    }
+  ]
+}

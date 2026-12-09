@@ -102,7 +102,27 @@ class GCPBucket:
 
         return file_names
 
-bucket = GCPBucket()
+
+class _LazyBucket:
+    """Creates the GCPBucket on first use, so local runs need no GCP credentials.
+
+    The original bucket (11-2-1-all-data) no longer exists; local mode with
+    data from scripts/fetch_data.py is the supported way to run.
+    """
+    _real = None
+
+    def __getattr__(self, name):
+        if CLOUD_LOCAL != "cloud":
+            raise RuntimeError(
+                "Tried to use the GCP bucket with cloud_local != 'cloud'. "
+                "A required file is missing from ./data: run scripts/fetch_data.py "
+                "and see data_sources.md.")
+        if _LazyBucket._real is None:
+            _LazyBucket._real = GCPBucket()
+        return getattr(_LazyBucket._real, name)
+
+
+bucket = _LazyBucket()
 
 def path_or_url(file_path):
     """Function to read data depending on config if cloud or local.
@@ -547,6 +567,10 @@ def get_abspath_or_list_files(dir, list_or_abs, extension):
             csv_file = csv_files[0]
             absolute_path = os.path.join(dir, csv_file)
             return absolute_path
+    elif CLOUD_LOCAL != "cloud":
+        raise FileNotFoundError(
+            f"No .{extension} files in {dir}. Run scripts/fetch_data.py "
+            "and see data_sources.md.")
     else:
         blob_list = list(bucket.bucket.list_blobs(prefix=dir))
         csv_files = [file for file in blob_list if file.name.endswith(f".{extension}")]

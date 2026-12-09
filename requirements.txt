@@ -23,3 +23,4 @@ pre-commit
 google-cloud-storage
 google-auth
 mkdocs
+xlrd  # pandas needs it for the ONS 2002-2012 .xls population files
