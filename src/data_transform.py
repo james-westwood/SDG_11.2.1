@@ -1,6 +1,9 @@
 from typing import List
 import pandas as pd
-from convertbng.util import convert_bng
+try:
+    from convertbng.cutil import convert_bng
+except ImportError:  # older convertbng releases keep it in util
+    from convertbng.util import convert_bng
 import logging
 import os
 

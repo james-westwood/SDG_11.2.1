@@ -122,6 +122,25 @@ The run takes about 27 minutes and peaks at about 1.5 GB of memory. To cap memor
 
 The parsed sheets are cached in `data/population_estimates/2002-2012/pop_est_2002-2012.db`, keyed by file name and year, so a rerun skips the slow parsing. Delete that `.db` file to force a re-parse, for example if ONS republishes a workbook.
 
+## England & Wales pre-processing
+
+`pre_processing/eng_wales_pre_process.py` builds the England & Wales 2011 inputs from the files listed in `data_sources.md`. It needs `data/population_estimates/2011/pop_estimate_2011.xlsx`, so run the population estimates step above first. Importing the module has no side effects; `main()` does the work.
+
+From the repository root:
+
+        PYTHONPATH=src .venv/bin/python -m pre_processing.eng_wales_pre_process
+
+It writes to `data/eng_wales_preprocessed/`:
+
+- `ew_df.geojson`: one row per output area (OA11CD, LAD11CD, LAD11NM, population counts, 5-year age bins and 90+, disability status, urban/rural class), with centroid geometry in EPSG:27700.
+- `ew_la_df.geojson`: the same at local authority level.
+- `ew_disability_df.feather`: disability counts.
+- `stops_geo_df.geojson`: only written when the highly-serviced stop files exist (`data/england_*_timetable/*highly_serviced_stops*`, from the timetable scripts). Otherwise a warning is logged and this file is skipped.
+
+A real run takes about 15 minutes and peaks at about 0.9 GB. To cap memory on Linux:
+
+        systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python -m pre_processing.eng_wales_pre_process
+
 ## Order to run the script
 In order to generate the output data, run the scripts in the order given below from the main directory of the repository.
 
@@ -135,7 +154,7 @@ In order to generate the output data, run the scripts in the order given below f
 
     pop_estimates_pre_process.py (see [Population estimates (2011)](#population-estimates-2011))
 
-    eng_wales_pre_process.py
+    eng_wales_pre_process.py (see [England & Wales pre-processing](#england-wales-pre-processing))
    
     
 After running the scripts above, we can finally run the main scripts given below (can be found in main directory of the repository)
