@@ -60,5 +60,11 @@ These rules override the shared orchestrator defaults for this repo only.
 
    If opencode or DeepSeek is unavailable (no credits, error), do not skip the review and do
    not substitute a Claude model: stop and tell James.
-4. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
+4. **Parallel tasks in worktrees.** Independent tasks (no task needs another's output or edits
+   the same files) may run in parallel, each in its own git worktree under
+   `../SDG_wt/<TASK-ID>`, on its own branch, PR, QA and merge. Don't copy `data/` or `.venv`:
+   symlink `data/` to the main checkout's and use the main `.venv/bin/python`. Only one
+   real-data run (`pytest -m data` or a full pipeline run) at a time. Before merging, rebase on
+   master and re-run the suite. Remove the worktree after merge.
+5. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
    report what James needs to do.
