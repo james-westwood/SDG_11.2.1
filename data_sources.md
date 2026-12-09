@@ -32,7 +32,7 @@ Checked 2026-12-09.
 | `data/LA_shp/2021/LAD_Dec_2021_UK_BGC.shp` | ONS Open Geography Portal, LAD (Dec 2021) Boundaries UK BGC | ArcGIS query API | `SDG_scotland.py`, `SDG_northern_ireland.py` |
 | `data/oa_la_mapping/2011/OA11_LSOA11_MSOA11_LAD11_EW_LU.csv` | ONS, OA (2011) to LSOA to MSOA to LAD (Dec 2011) lookup EW | ArcGIS query API | `eng_wales_pre_process.py` |
 | `data/oa_la_mapping/scotland/2021/PCD_OA_LSOA_MSOA_LAD_NOV21_UK_LU.csv` | ONS, Postcode to OA (2011) … LAD (Nov 2021) lookup UK | ONS zip download | `SDG_scotland.py` |
-| `data/population_estimates/2002-2012/*.xls` | ONS, Census output area population estimates mid-2002 to mid-2012, one file per English region + Wales | found on each region's ONS dataset page | `pre_processing/pop_estimates_cloud_pre_process.py` |
+| `data/population_estimates/2002-2012/*.xls` | ONS, Census output area population estimates mid-2002 to mid-2012, one file per English region + Wales | found on each region's ONS dataset page | `pre_processing/pop_estimates_pre_process.py` |
 
 The 2011 boundary/lookup files restored from git history are the exact files the code
 was written against. All four OA files have 181,408 output areas.
@@ -65,4 +65,6 @@ These need a login, or have no stable direct link. Paths are where the code expe
 `data/eng_wales_preprocessed/*`, `data/england_*_timetable/*highly_serviced_stops*`,
 `data/whole_nation_<year>.feather`, `data/population_estimates/<year>/pop_estimate_*`,
 `data/data_output/*`. These were also in the bucket; run the pre-processing and
-timetable scripts to rebuild them.
+timetable scripts to rebuild them. The population estimate workbook is built by
+`pop_estimates_pre_process.py`; see the "Population estimates (2011)" section of
+`docs/for_developers.md`.

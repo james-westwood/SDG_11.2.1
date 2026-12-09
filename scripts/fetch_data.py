@@ -92,7 +92,7 @@ ONS_ZIPS = [
 
 # ---------------------------------------------------------------------------
 # 2c. ONS census output area population estimates, mid-2002 to mid-2012,
-#     one zip per region. Read by pop_estimates_cloud_pre_process.py from
+#     one zip per region. Read by pop_estimates_pre_process.py from
 #     data/population_estimates/2002-2012/*.xls
 # ---------------------------------------------------------------------------
 _ONS_DS = ("https://www.ons.gov.uk/peoplepopulationandcommunity/"
