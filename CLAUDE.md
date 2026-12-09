@@ -66,5 +66,13 @@ These rules override the shared orchestrator defaults for this repo only.
    symlink `data/` to the main checkout's and use the main `.venv/bin/python`. Only one
    real-data run (`pytest -m data` or a full pipeline run) at a time. Before merging, rebase on
    master and re-run the suite. Remove the worktree after merge.
-5. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
+5. **Memory cap on real data.** Run every real-data command (`pytest -m data`, pipeline runs,
+   any script that reads files under `data/`) under a memory cap, so an overrun kills only that
+   process, not the terminal:
+   `systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 <command>`
+   Wrap it in `/usr/bin/time -v` to report "Maximum resident set size". Every subagent briefing
+   that might touch real data must say this. Large inputs are read one workbook and one sheet at
+   a time (xlrd `on_demand=True`), never `sheet_name=None` or a whole workbook in memory.
+   (On 2026-12-09 a TASK-03 run reached 20 GB RSS and the OOM killer took the whole terminal.)
+6. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
    report what James needs to do.
