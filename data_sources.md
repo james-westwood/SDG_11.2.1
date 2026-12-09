@@ -67,4 +67,4 @@ These need a login, or have no stable direct link. Paths are where the code expe
 `data/data_output/*`. These were also in the bucket; run the pre-processing and
 timetable scripts to rebuild them. The population estimate workbook is built by
 `pop_estimates_pre_process.py`; see the "Population estimates (2011)" section of
-`docs/for_developers.md`.
+`docs/for_developers.md`. The England & Wales outputs are written by `eng_wales_pre_process.py`; see "England & Wales pre-processing" in the same file.

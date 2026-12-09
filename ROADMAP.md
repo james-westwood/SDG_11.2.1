@@ -63,7 +63,7 @@ Issue numbers are the original ONS ones (rebuilt list in the vault note "SDG 11.
 ### M2: England & Wales, 2011, end to end (#419, #443)
 
 - [x] Finish `pop_estimates_pre_process.py` (#443 stopped mid-change: "pre-changing ew_df to la_df"); rename it, since it no longer has anything to do with the cloud
-- [ ] `eng_wales_pre_process.py` runs and writes `data/eng_wales_preprocessed/`
+- [x] `eng_wales_pre_process.py` runs and writes `data/eng_wales_preprocessed/`
 - [ ] `SDG_eng_wales.py` writes the E&W results table
 
 **Done when:** one command produces the E&W 2011 table with all breakdowns.

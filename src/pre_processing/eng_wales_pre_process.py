@@ -1,4 +1,5 @@
 # Core imports
+import glob
 import os
 import sys
 import logging
@@ -24,327 +25,370 @@ import data_transform as dt
 import data_valid_clean as dvc
 import geospatial_mods as gs
 
-# get current working directory
-CWD = os.getcwd()
 
-# Load config
-with open(os.path.join(CWD, "config.yaml"), encoding="utf-8") as yamlfile:
-    config = yaml.load(yamlfile, Loader=yaml.FullLoader)
-    module = os.path.basename(__file__)
-    PreProcessLogger.info(f"Config loaded in {module}")
+def load_config():
+    """Loads config.yaml from the current working directory."""
+    with open(os.path.join(os.getcwd(), "config.yaml"),
+              encoding="utf-8") as yamlfile:
+        return yaml.load(yamlfile, Loader=yaml.FullLoader)
 
-# Constants
-DEFAULT_CRS = config["default_crs"]
-DATA_DIR = config["data_dir"]
-BUS_IN_DIR = config['bus_in_dir']
-TRAIN_IN_DIR = config['train_in_dir']
-URB_RUR_ZIP_LINK = config["urb_rur_zip_link"]
-URB_RUR_TYPES = config["urb_rur_types"]
-ENG_WALES_PREPROCESSED_OUTPUT = config["eng_wales_preprocessed_output"]
-
-# Years
-CALCULATION_YEAR = str(config["calculation_year"])
-CENTROID_YEAR = str(config["centroid_year"])
-EW_OA_LOOKUP_YEAR = str(config["ew_oa_lookup_year"])
-POP_YEAR = str(config["population_year"])
-
-
-# ---------
-# Load and process stops data
-# ---------------------------
-PreProcessLogger.info('Processing stops data')
-
-# Highly serviced bus and train stops created from SDG_bus_timetable
-# and SDG_train_timetable for england, wales and scotland.
-# Metros and trains added from NAPTAN as we dont have timetable
-# data for these stops. Hence, they wont be highly serviced.
-
-highly_serviced_bus_stops = di.feath_to_df('bus_highly_serviced_stops',
-                                            BUS_IN_DIR)
-highly_serviced_train_stops = di.feath_to_df('train_highly_serviced_stops',
-                                              TRAIN_IN_DIR)
-
-# Get Tram data
-naptan_df = di.get_stops_file(url=config["naptan_api"],
-                              dir=os.path.join("data",
-                                               "stops"))
-
-# Isolating the tram and metro stops
-tram_metro_stops = naptan_df[naptan_df.StopType.isin(["PLT", "MET", "TMU"])]
-
-# Take only active, pending or new stops
-tram_metro_stops = (
-    tram_metro_stops[tram_metro_stops['Status'].isin(['active',
-                                                      'pending',
-                                                      'new'])]
-)
-
-# Add a column for transport mode
-tram_metro_stops['transport_mode'] = 'tram_metro'
-highly_serviced_bus_stops['transport_mode'] = 'bus'
-highly_serviced_train_stops['transport_mode'] = 'train'
-
-# Add a column for stop capacity type
-# Buses are low capcity
-# Trains, trams and metros are high capacity
-tram_metro_stops['capacity_type'] = 'high'
-highly_serviced_bus_stops['capacity_type'] = 'low'
-highly_serviced_train_stops['capacity_type'] = 'high'
-
-# Standardise dataset columns for union
-column_renamer = {"NaptanCode": "station_code",
-                  "Easting": "easting",
-                  "Northing": "northing"}
-
-column_filter = ["station_code", "easting", "northing",
-                 "transport_mode", "capacity_type"]
-
-tram_metro_stops.rename(columns=column_renamer, inplace=True)
-tram_metro_stops = tram_metro_stops[column_filter]
-
-highly_serviced_bus_stops.rename(columns=column_renamer, inplace=True)
-highly_serviced_bus_stops = highly_serviced_bus_stops[column_filter]
-
-highly_serviced_train_stops.rename(columns=column_renamer, inplace=True)
-highly_serviced_train_stops = highly_serviced_bus_stops[column_filter]
-
-# Merge into one dataframe
-dfs_to_combine = [highly_serviced_bus_stops,
-                  highly_serviced_train_stops,
-                  tram_metro_stops]
-
-filtered_stops_df = pd.concat(dfs_to_combine)
-
-# Convert to geopandas df
-stops_geo_df = (gs.geo_df_from_pd_df(pd_df=filtered_stops_df,
-                                     geom_x='easting',
-                                     geom_y='northing',
-                                     crs=DEFAULT_CRS))
-
-# Export dataset to geojson
-path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'stops_geo_df.geojson')
-di.make_non_existent_folder(ENG_WALES_PREPROCESSED_OUTPUT)
-stops_geo_df.to_file(path, driver='GeoJSON', index=False)
-
-# -------------------------------------
-# Load and process local authority data
-# -------------------------------------
-PreProcessLogger.info('Processing local authority data')
-
-# Local authority shapefile covers the UK so extracting just shapefile
-# for england, wales and scotland.
-# Note that local authorities in scotland are commonly knows as councils.
-
-# download shapefiles if switch set to cloud
-file_path_to_get = os.path.join("data", "LA_shp", CALCULATION_YEAR)
-di.download_shp_data(file_path_to_get)
-
-# Getting path for LA shapefile
-uk_la_path = di.get_shp_abs_path(dir=os.path.join("data",
-                                                  "LA_shp",
-                                                  CALCULATION_YEAR))
-
-# Create geopandas dataframe from the shapefile
-uk_la_file = di.geo_df_from_geospatialfile(path_to_file=uk_la_path)
-
-# Uppercase the column names - in 2011 they are lowercase
-ul_la_file = dvc.uppercase_column_names(uk_la_file)
-
-# Create list of needed columns 
 
 def get_year_col_names(calculation_year):
     lad_code_col = f'LAD{calculation_year[-2:]}CD'
     lad_name_col = f'LAD{calculation_year[-2:]}NM'
     return lad_code_col, lad_name_col
 
-lad_code_col, lad_name_col = get_year_col_names(CALCULATION_YEAR)
-required_columns = [lad_code_col, lad_name_col, 'geometry']
 
-
-# check if required columns are in the dataframe
-dvc.check_required_columns(uk_la_file, required_columns)
-
-# Keep only england and wales local authorities
-ew_la_df = (
-    uk_la_file[uk_la_file[lad_code_col].str.startswith(('E', 'W'))]
-)
-
-# Keep only required columns
-ew_la_df = (ew_la_df[required_columns])
-
-# Export dataset to geojson
-path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'ew_la_df.geojson')
-ew_la_df.to_file(path, driver='GeoJSON', index=False)
-
-# ------------------------------------------------------
-# Load and process local authority to output area lookup
-# ------------------------------------------------------
-PreProcessLogger.info('Processing local authority to output area lookup')
-
-lad_name_col = f'LAD{EW_OA_LOOKUP_YEAR[-2:]}NM'
-
-ew_oa_la_lookup_path = di.get_abspath_or_list_files(
-    os.path.join("data", "oa_la_mapping", EW_OA_LOOKUP_YEAR), "abs",
-    "csv")
-
-ew_oa_la_lookup_df = pd.read_csv(ew_oa_la_lookup_path,
-                                 usecols=["OA11CD", lad_name_col])
+def _norm_name(series):
+    """Normalises names for joining: case and surrounding/repeated space."""
+    return (series.astype(str).str.strip().str.replace(r"\s+", " ", regex=True)
+            .str.lower())
 
 
 # ---------------------------------------
-# Load and process output area boundaries
+# Load and process each input in turn
 # ---------------------------------------
-PreProcessLogger.info('Processing output area boundaries')
+def load_stops(config):
+    """Highly serviced bus and train stops (from the timetable feathers)
+    plus tram and metro stops from NAPTAN, as a GeoDataFrame, or None if the
+    timetable feathers are missing.
 
-ew_oa_boundaries_df = pd.read_csv(
-        di.path_or_url(os.path.join("data",
-                     "Output_Areas__December_2011__Boundaries_EW_BGC.csv")))
+    Highly serviced bus and train stops are created from SDG_bus_timetable
+    and SDG_train_timetable. Metros and trams are added from NAPTAN as we
+    dont have timetable data for these stops. Hence, they wont be highly
+    serviced.
+    """
+    bus_in_dir = config['bus_in_dir']
+    train_in_dir = config['train_in_dir']
+    bus_file = os.path.join(bus_in_dir, 'bus_highly_serviced_stops.feather')
+    train_file = os.path.join(train_in_dir,
+                              'train_highly_serviced_stops.feather')
+    missing = [f for f in (bus_file, train_file) if not os.path.exists(f)]
+    if missing:
+        PreProcessLogger.warning(
+            f"Skipping stops: highly serviced stop files missing: {missing}")
+        return None
 
-# Restrict to just required columns
-ew_oa_boundaries_df = ew_oa_boundaries_df[['OA11CD', 'LAD11CD']]
+    highly_serviced_bus_stops = di.feath_to_df('bus_highly_serviced_stops',
+                                               bus_in_dir)
+    highly_serviced_train_stops = di.feath_to_df(
+        'train_highly_serviced_stops', train_in_dir)
 
+    # Get Tram data
+    naptan_df = di.get_stops_file(url=config["naptan_api"],
+                                  dir=os.path.join("data", "stops"))
 
-# --------------------------------
-# Load and process population data
-# --------------------------------
-PreProcessLogger.info('Processing population data')
+    # Isolating the tram and metro stops
+    tram_metro_stops = naptan_df[naptan_df.StopType.isin(["PLT", "MET",
+                                                          "TMU"])]
 
-# Get list of all pop_estimate files for target year
-ew_dir = os.path.join("data", "population_estimates", POP_YEAR)
+    # Take only active, pending or new stops
+    tram_metro_stops = (
+        tram_metro_stops[tram_metro_stops['Status'].isin(['active',
+                                                          'pending',
+                                                          'new'])]
+    ).copy()
 
-ew_pop_files = di.get_abspath_or_list_files(ew_dir, "list", "xlsx")
+    # Add a column for transport mode
+    tram_metro_stops['transport_mode'] = 'tram_metro'
+    highly_serviced_bus_stops['transport_mode'] = 'bus'
+    highly_serviced_train_stops['transport_mode'] = 'train'
 
-# Get the population data for the whole nation for the specified year
-ew_pop_df = di.get_whole_nation_pop_df(ew_pop_files, POP_YEAR)
+    # Add a column for stop capacity type
+    # Buses are low capcity
+    # Trains, trams and metros are high capacity
+    tram_metro_stops['capacity_type'] = 'high'
+    highly_serviced_bus_stops['capacity_type'] = 'low'
+    highly_serviced_train_stops['capacity_type'] = 'high'
 
-# Keep only required columns
-# ew_pop_df = ew_pop_df.drop(['LSOA11CD_x', 'LSOA11CD_y', 'LSOA11CD'], axis=1)
+    # Standardise dataset columns for union
+    column_renamer = {"NaptanCode": "station_code",
+                      "Easting": "easting",
+                      "Northing": "northing"}
 
-# Group and reformat age data
-# Get a list of ages from config
-age_lst = config['age_lst']
+    column_filter = ["station_code", "easting", "northing",
+                     "transport_mode", "capacity_type"]
 
-# Get a datframe limited to the data ages columns only
-ew_age_df = dt.slice_age_df(ew_pop_df, age_lst)
+    tram_metro_stops.rename(columns=column_renamer, inplace=True)
+    tram_metro_stops = tram_metro_stops[column_filter]
 
-# Create a list of tuples of the start and finish indexes for the age bins
-age_bins = dt.get_col_bins(age_lst)
+    highly_serviced_bus_stops.rename(columns=column_renamer, inplace=True)
+    highly_serviced_bus_stops = highly_serviced_bus_stops[column_filter]
 
-# get the ages in the age_df binned, and drop the original columns
-ew_age_df = dt.bin_pop_ages(ew_age_df, age_bins, age_lst)
+    highly_serviced_train_stops.rename(columns=column_renamer, inplace=True)
+    highly_serviced_train_stops = highly_serviced_train_stops[column_filter]
 
-# Remove the same columns from original population data
-ew_pop_df.drop(age_lst, axis=1, inplace=True)
+    # Merge into one dataframe
+    filtered_stops_df = pd.concat([highly_serviced_bus_stops,
+                                   highly_serviced_train_stops,
+                                   tram_metro_stops])
 
-# merging summed and grouped ages back into population df
-ew_pop_df = pd.merge(ew_pop_df, ew_age_df, left_index=True, right_index=True)
-
-
-# -----------------------------------------------
-# Load and process popualation weighted centroids
-# -----------------------------------------------
-PreProcessLogger.info('Processing population weighted centroids')
-
-file_path_to_get = (os.path.join('data',
-                                'pop_weighted_centroids',
-                                CENTROID_YEAR))
-di.download_shp_data(file_path_to_get)
-
-ew_pop_wtd_centr_df = (di.geo_df_from_geospatialfile(
-    os.path.join(DATA_DIR, 'pop_weighted_centroids', CENTROID_YEAR)))
-
-# Keep required columns
-ew_pop_wtd_centr_df = ew_pop_wtd_centr_df[['OA11CD', 'geometry']]
-
-
-# --------------------------------
-# Load and process disability data
-# --------------------------------
-PreProcessLogger.info('Processing disability data')
-
-ew_disability_df = pd.read_csv(di.path_or_url(
-    os.path.join("data", "disability_status", "nomis_QS303.csv")),
-    header=5)
-
-# drop the column "mnemonic" as it seems to be a duplicate of the OA code
-# also "All categories: Long-term health problem or disability" is not needed,
-# nor is "Day-to-day activities not limited"
-drop_lst = ["mnemonic",
-            "All categories: Long-term health problem or disability"]
-ew_disability_df.drop(drop_lst, axis=1, inplace=True)
-
-# the col headers are database unfriendly. Defining their replacement names
-replacements = {"2011 output area": 'OA11CD',
-                "Day-to-day activities limited a lot": "disab_ltd_lot",
-                "Day-to-day activities limited a little": "disab_ltd_little",
-                'Day-to-day activities not limited': "disab_not_ltd"}
-
-# renaming the dodgy col names with their replacements
-ew_disability_df.rename(columns=replacements, inplace=True)
-
-# Export dataset to feather file
-path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'ew_disability_df.feather')
-ew_disability_df.to_feather(path)
+    # Convert to geopandas df
+    return gs.geo_df_from_pd_df(pd_df=filtered_stops_df,
+                                geom_x='easting',
+                                geom_y='northing',
+                                crs=config["default_crs"])
 
 
-# -------------------------
-# Load and process RUC data
-# -------------------------
-PreProcessLogger.info('Processing rural urban classification data')
+def load_la(data_dir, config):
+    """England and Wales local authorities (code, name, geometry)."""
+    calculation_year = str(config["calculation_year"])
 
-ew_urb_rur_df = pd.read_csv(di.path_or_url(os.path.join('data', 'RUC11_OA11_EW.csv')), 
-                            dtype={'OA11CD':'str', 'RU11CD':'category'})
+    # Local authority shapefile covers the UK so extracting just shapefile
+    # for england, wales and scotland.
+    uk_la_path = di.get_shp_abs_path(
+        dir=os.path.join(data_dir, "LA_shp", calculation_year))
+    uk_la_file = di.geo_df_from_geospatialfile(path_to_file=uk_la_path)
 
-# These are the codes (RUC11CD) mapping to rural and urban descriptions (RUC11)
-# I could make this more succinct, but leaving here
-# for clarity and maintainability
-urban_dictionary = {'A1': 'Urban major conurbation',
-                    'C1': 'Urban city and town',
-                    'B1': 'Urban minor conurbation',
-                    'C2': 'Urban city and town in a sparse setting'}
+    # Uppercase the column names - in 2011 they are lowercase
+    dvc.uppercase_column_names(uk_la_file)
 
-# mapping to a simple urban or rural classification
-ew_urb_rur_df["urb_rur_class"] = (
-    ew_urb_rur_df.RUC11CD.map(lambda x: "urban"
-                              if x in urban_dictionary.keys()
-                              else "rural"))
+    lad_code_col, lad_name_col = get_year_col_names(calculation_year)
+    required_columns = [lad_code_col, lad_name_col, 'geometry']
+    dvc.check_required_columns(uk_la_file, required_columns)
 
-# filter the df. We only want OA11CD and an urban/rurual classification
-ew_urb_rur_df = ew_urb_rur_df[['OA11CD', 'urb_rur_class']]
+    # Keep only england and wales local authorities
+    ew_la_df = uk_la_file[uk_la_file[lad_code_col].str.startswith(('E', 'W'))]
+    return ew_la_df[required_columns]
 
 
-# -----------------------------------
-# Merge relevant datasets in the PWCs
-# -----------------------------------
-PreProcessLogger.info('Creating final preprocessed dataset')
+def load_oa_la_lookup(data_dir, config):
+    """Output area to local authority name lookup (first CSV in folder)."""
+    lookup_year = str(config["ew_oa_lookup_year"])
+    _, lad_name_col = get_year_col_names(lookup_year)
+    paths = sorted(glob.glob(os.path.join(data_dir, "oa_la_mapping",
+                                          lookup_year, "*.csv")))
+    if not paths:
+        raise FileNotFoundError(
+            f"No csv in {os.path.join(data_dir, 'oa_la_mapping', lookup_year)}")
+    return pd.read_csv(paths[0], usecols=["OA11CD", lad_name_col])
 
-# Merge datasets into PWCs ready for analysis
-lad_col = f'LAD{CALCULATION_YEAR[-2:]}NM'
 
-# 1 output area boundaries
-ew_df = ew_pop_wtd_centr_df.merge(
-    ew_oa_boundaries_df, on="OA11CD", how='left')
+def load_oa_boundaries(data_dir):
+    """Output area to local authority code, from the boundaries csv."""
+    ew_oa_boundaries_df = pd.read_csv(
+        os.path.join(data_dir,
+                     "Output_Areas__December_2011__Boundaries_EW_BGC.csv"),
+        encoding="utf-8-sig")
+    return ew_oa_boundaries_df[['OA11CD', 'LAD11CD']]
 
-# 2 Rural urban classification
-ew_df = ew_df.merge(ew_urb_rur_df, on="OA11CD", how='left')
 
-# 3 Population data
-# First join output area lookup onto population data
-ew_pop_df = ew_pop_df.merge(ew_oa_la_lookup_df, on='OA11CD', how='left')
-# Then add into PWC
-ew_df = ew_df.join(ew_pop_df.set_index('OA11CD'), on='OA11CD', how='left')
+def _read_pop_sheet(path, sheet, usecols):
+    return pd.read_excel(path, sheet_name=sheet, header=4,
+                         usecols=usecols, engine="openpyxl")
 
-# 4 local authority boundaries
-# Drop uneeded geometry
-ew_df = ew_df.merge(ew_la_df, how='right', left_on=lad_col,
-                    right_on=lad_col, suffixes=('_pop', '_la'))
-ew_df.drop(labels='geometry_la', axis=1, inplace=True)
 
-# Convert to geopandas df and drop uneeded geometry
-ew_df = gpd.GeoDataFrame(ew_df, geometry='geometry_pop', crs=DEFAULT_CRS)
+def load_population(data_dir, config):
+    """Population per OA: persons by age bin, plus total, male and female."""
+    pop_year = str(config["population_year"])
+    path = os.path.join(data_dir, "population_estimates", pop_year,
+                        f"pop_estimate_{pop_year}.xlsx")
+    age_lst = config['age_lst']
 
-# Export dataset to geojson
-path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'ew_df.geojson')
-ew_df.to_file(path, driver='GeoJSON', index=False)
+    # Read one sheet at a time, only the columns needed
+    cols = ["OA11CD", "All Ages"]
+    persons = _read_pop_sheet(path, f"Mid-{pop_year} Persons",
+                              lambda c: str(c) in cols + age_lst)
+    persons.columns = persons.columns.astype(str)
+    persons = persons.rename(columns={"All Ages": "pop_count"})
+    males = _read_pop_sheet(path, f"Mid-{pop_year} Males", cols).rename(
+        columns={"All Ages": "males_pop"})
+    females = _read_pop_sheet(path, f"Mid-{pop_year} Females", cols).rename(
+        columns={"All Ages": "fem_pop"})
 
-PreProcessLogger.info('Preprocessing complete')
+    ew_pop_df = (persons.merge(males, on="OA11CD", how="left", validate="1:1")
+                 .merge(females, on="OA11CD", how="left", validate="1:1"))
+
+    # Group and reformat age data
+    # Get a datframe limited to the data ages columns only
+    ew_age_df = dt.slice_age_df(ew_pop_df, age_lst).copy()
+
+    # Create a list of tuples of the start and finish indexes for the bins
+    age_bins = dt.get_col_bins(age_lst)
+
+    # get the ages in the age_df binned, and drop the original columns
+    ew_age_df = dt.bin_pop_ages(ew_age_df, age_bins, age_lst)
+
+    # Remove the same columns from original population data
+    ew_pop_df = ew_pop_df.drop(age_lst, axis=1)
+
+    # merging summed and grouped ages back into population df
+    return pd.merge(ew_pop_df, ew_age_df, left_index=True, right_index=True)
+
+
+def load_centroids(data_dir, config):
+    """Population weighted centroids of the output areas."""
+    centroid_year = str(config["centroid_year"])
+    path = os.path.join(data_dir, 'pop_weighted_centroids', centroid_year)
+    if os.path.isdir(path):
+        path = di.get_shp_abs_path(path)
+    ew_pop_wtd_centr_df = di.geo_df_from_geospatialfile(path)
+    return ew_pop_wtd_centr_df[['OA11CD', 'geometry']]
+
+
+def load_disability(data_dir):
+    """Disability counts per OA, with database friendly column names."""
+    ew_disability_df = pd.read_csv(
+        os.path.join(data_dir, "disability_status", "nomis_QS303.csv"),
+        header=5)
+
+    # drop the column "mnemonic" as it seems to be a duplicate of the OA code
+    # also "All categories: Long-term health problem or disability" is not
+    # needed
+    drop_lst = ["mnemonic",
+                "All categories: Long-term health problem or disability"]
+    ew_disability_df = ew_disability_df.drop(drop_lst, axis=1)
+
+    # the col headers are database unfriendly. Defining their replacement names
+    replacements = {
+        "2011 output area": 'OA11CD',
+        "Day-to-day activities limited a lot": "disab_ltd_lot",
+        "Day-to-day activities limited a little": "disab_ltd_little",
+        'Day-to-day activities not limited': "disab_not_ltd"}
+    ew_disability_df = ew_disability_df.rename(columns=replacements)
+
+    # the nomis export ends with footer lines that are not output areas
+    ew_disability_df = ew_disability_df[
+        ew_disability_df['OA11CD'].astype(str).str.match(r'^[EW]\d{8}$')]
+    return ew_disability_df.reset_index(drop=True)
+
+
+def load_urb_rur(data_dir):
+    """Urban or rural classification per OA."""
+    ew_urb_rur_df = pd.read_csv(os.path.join(data_dir, 'RUC11_OA11_EW.csv'),
+                                dtype={'OA11CD': 'str',
+                                       'RU11CD': 'category'})
+
+    # These are the codes (RUC11CD) mapping to rural and urban descriptions
+    urban_dictionary = {'A1': 'Urban major conurbation',
+                        'C1': 'Urban city and town',
+                        'B1': 'Urban minor conurbation',
+                        'C2': 'Urban city and town in a sparse setting'}
+
+    # mapping to a simple urban or rural classification
+    ew_urb_rur_df["urb_rur_class"] = (
+        ew_urb_rur_df.RUC11CD.map(lambda x: "urban"
+                                  if x in urban_dictionary.keys()
+                                  else "rural"))
+
+    # We only want OA11CD and an urban/rurual classification
+    return ew_urb_rur_df[['OA11CD', 'urb_rur_class']]
+
+
+def _build_parts(data_dir, config):
+    """Reads and processes every input; returns the final dataframe and the
+    local authority and disability dataframes that are also exported."""
+    PreProcessLogger.info('Processing local authority data')
+    ew_la_df = load_la(data_dir, config)
+
+    PreProcessLogger.info('Processing local authority to output area lookup')
+    ew_oa_la_lookup_df = load_oa_la_lookup(data_dir, config)
+
+    PreProcessLogger.info('Processing output area boundaries')
+    ew_oa_boundaries_df = load_oa_boundaries(data_dir)
+
+    PreProcessLogger.info('Processing population data')
+    ew_pop_df = load_population(data_dir, config)
+
+    PreProcessLogger.info('Processing population weighted centroids')
+    ew_pop_wtd_centr_df = load_centroids(data_dir, config)
+
+    PreProcessLogger.info('Processing disability data')
+    ew_disability_df = load_disability(data_dir)
+
+    PreProcessLogger.info('Processing rural urban classification data')
+    ew_urb_rur_df = load_urb_rur(data_dir)
+
+    PreProcessLogger.info('Creating final preprocessed dataset')
+    lad_code_col, lad_name_col = get_year_col_names(
+        str(config["calculation_year"]))
+    lookup_name_col = get_year_col_names(
+        str(config["ew_oa_lookup_year"]))[1]
+
+    # Local authority names, by code, from the shapefile
+    la_names = ew_la_df[[lad_code_col, lad_name_col]].drop_duplicates(
+        lad_code_col)
+
+    # Local authority code for each OA. The boundaries file gives it
+    # directly; where it is absent, fall back to the lookup's name matched,
+    # ignoring case and spacing, to the shapefile's names.
+    oa_lad = ew_oa_boundaries_df.drop_duplicates('OA11CD')
+    fallback = ew_oa_la_lookup_df.drop_duplicates('OA11CD').copy()
+    fallback['_key'] = _norm_name(fallback[lookup_name_col])
+    names_key = la_names.assign(_key=_norm_name(la_names[lad_name_col]))
+    fallback = fallback.merge(names_key[['_key', lad_code_col]],
+                              on='_key', how='left')[
+        ['OA11CD', lad_code_col]].rename(
+        columns={lad_code_col: '_lad_fallback'})
+
+    # 1 output area centroids are the base: one row per OA
+    ew_df = ew_pop_wtd_centr_df.merge(oa_lad, on="OA11CD", how='left')
+    ew_df = ew_df.merge(fallback, on="OA11CD", how='left')
+    ew_df[lad_code_col] = ew_df[lad_code_col].fillna(ew_df['_lad_fallback'])
+    ew_df = ew_df.drop(columns='_lad_fallback')
+
+    # 2 Rural urban classification
+    ew_df = ew_df.merge(ew_urb_rur_df, on="OA11CD", how='left')
+
+    # 3 Population data
+    ew_df = ew_df.merge(ew_pop_df, on="OA11CD", how='left')
+
+    # 4 Disability data
+    ew_df = ew_df.merge(ew_disability_df, on="OA11CD", how='left')
+
+    # 5 local authority names (geometry not needed)
+    ew_df = ew_df.merge(la_names, on=lad_code_col, how='left')
+
+    # Convert to geopandas df, centroids as the geometry
+    ew_df = gpd.GeoDataFrame(ew_df, geometry='geometry',
+                             crs=config["default_crs"])
+    return ew_df, ew_la_df, ew_disability_df
+
+
+def build_ew_dataframe(data_dir="data", config=None):
+    """Joins population, disability, urban/rural and local authority data
+    onto the population weighted centroids: one row per output area.
+
+    Args:
+        data_dir (str): folder laid out like data/.
+        config (dict): contents of config.yaml (None loads ./config.yaml).
+
+    Returns:
+        gpd.GeoDataFrame: one row per OA, centroid geometry in EPSG:27700.
+    """
+    config = config or load_config()
+    return _build_parts(os.fspath(data_dir), config)[0]
+
+
+def main(config=None, data_dir="data", output_dir=None, skip_stops=False):
+    """Runs the England and Wales pre-processing and writes the outputs."""
+    config = config or load_config()
+    data_dir = os.fspath(data_dir)
+    output_dir = os.fspath(output_dir or
+                           config["eng_wales_preprocessed_output"])
+    di.make_non_existent_folder(output_dir)
+
+    if skip_stops:
+        PreProcessLogger.info('Skipping stops data')
+    else:
+        PreProcessLogger.info('Processing stops data')
+        stops_geo_df = load_stops(config)
+        if stops_geo_df is not None:
+            stops_geo_df.to_file(os.path.join(output_dir,
+                                              'stops_geo_df.geojson'),
+                                 driver='GeoJSON', index=False)
+
+    ew_df, ew_la_df, ew_disability_df = _build_parts(data_dir, config)
+
+    ew_la_df.to_file(os.path.join(output_dir, 'ew_la_df.geojson'),
+                     driver='GeoJSON', index=False)
+    ew_disability_df.to_feather(os.path.join(output_dir,
+                                             'ew_disability_df.feather'))
+    ew_df.to_file(os.path.join(output_dir, 'ew_df.geojson'),
+                  driver='GeoJSON', index=False)
+
+    PreProcessLogger.info('Preprocessing complete')
+
+
+if __name__ == '__main__':
+    main()
