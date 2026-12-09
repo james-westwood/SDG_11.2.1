@@ -55,11 +55,12 @@ These rules override the shared orchestrator defaults for this repo only.
       a one-line reason.
    5. Write `docs/reviews/<milestone>.md`: what was reviewed, findings, accepted/rejected,
       FIX tasks created, real-data totals vs census. Commit it.
-   6. Stop and report to James with that summary. Do not start the next milestone until he
-      says go.
+   6. Report the summary to James, then continue with the next milestone without waiting
+      (James, 2026-12-09: "it shouldn't stop until you finish version 1"). Stop only when every
+      remaining ralph task is blocked by a human task.
 
-   If opencode or DeepSeek is unavailable (no credits, error), do not skip the review and do
-   not substitute a Claude model: stop and tell James.
+   If opencode or DeepSeek is unavailable (no credits, error), do not substitute a Claude model:
+   record the gate as "review pending", tell James, and do not mark the milestone reviewed.
 4. **Parallel tasks in worktrees.** Independent tasks (no task needs another's output or edits
    the same files) may run in parallel, each in its own git worktree under
    `../SDG_wt/<TASK-ID>`, on its own branch, PR, QA and merge. Don't copy `data/` or `.venv`:
