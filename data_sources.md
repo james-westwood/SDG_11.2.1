@@ -1,0 +1,68 @@
+# Data sources
+
+The project's Google Cloud bucket (`11-2-1-all-data`) has been **deleted**, so the
+`data/` folder has to be rebuilt. `scripts/fetch_data.py` does most of it:
+
+```bash
+python scripts/fetch_data.py           # restore + download everything automatic
+python scripts/fetch_data.py --check   # list what is present / missing
+```
+
+`config.yaml` is set to `cloud_local: "local"`: every path below is relative to the
+repo root, exactly as the code reads it. `data/` is git-ignored.
+
+Checked 2026-12-09.
+
+## Downloaded by the pipeline itself
+
+| Path | Source | Used by |
+|---|---|---|
+| `data/stops/` (NaPTAN, refreshed if older than 7 days) | DfT NaPTAN API, `naptan_api` in config | all |
+| `data/england_bus_timetable/` (GTFS, whole of Great Britain) | DfT Bus Open Data Service, `eng_bus_timetable_data` in config | `time_table/SDG_bus_timetable.py` |
+
+## Automatic: `scripts/fetch_data.py`
+
+| Path | Source | How | Used by |
+|---|---|---|---|
+| `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS, OA (Dec 2011) boundaries EW BGC, attributes | git history | `eng_wales_pre_process.py` |
+| `data/RUC11_OA11_EW.csv` | ONS, Rural Urban Classification (2011) of OAs in EW | git history | `eng_wales_pre_process.py` |
+| `data/disability_status/nomis_QS303.csv` | Nomis, Census 2011 QS303EW (long-term health problem or disability), OA level | git history | `eng_wales_pre_process.py` |
+| `data/pop_weighted_centroids/2011/*.shp` | ONS, OA (Dec 2011) population weighted centroids | git history | `eng_wales_pre_process.py` |
+| `data/LA_shp/2011/LAD_Dec_2011_EW_BGC.shp` | ONS Open Geography Portal, LAD (Dec 2011) Boundaries EW BGC | ArcGIS query API | `eng_wales_pre_process.py` |
+| `data/LA_shp/2021/LAD_Dec_2021_UK_BGC.shp` | ONS Open Geography Portal, LAD (Dec 2021) Boundaries UK BGC | ArcGIS query API | `SDG_scotland.py`, `SDG_northern_ireland.py` |
+| `data/oa_la_mapping/2011/OA11_LSOA11_MSOA11_LAD11_EW_LU.csv` | ONS, OA (2011) to LSOA to MSOA to LAD (Dec 2011) lookup EW | ArcGIS query API | `eng_wales_pre_process.py` |
+| `data/oa_la_mapping/scotland/2021/PCD_OA_LSOA_MSOA_LAD_NOV21_UK_LU.csv` | ONS, Postcode to OA (2011) … LAD (Nov 2021) lookup UK | ONS zip download | `SDG_scotland.py` |
+| `data/population_estimates/2002-2012/*.xls` | ONS, Census output area population estimates mid-2002 to mid-2012, one file per English region + Wales | found on each region's ONS dataset page | `pre_processing/pop_estimates_cloud_pre_process.py` |
+
+The 2011 boundary/lookup files restored from git history are the exact files the code
+was written against. All four OA files have 181,408 output areas.
+
+## Manual
+
+These need a login, or have no stable direct link. Paths are where the code expects them.
+
+| Path | Source | Notes |
+|---|---|---|
+| `data/england_train_timetable/ttisf<NNN>.msn`, `.mca` | Rail Delivery Group timetable feed (CIF), <https://data.atoc.org/> | Free account. Set `train_msn_filename` / `train_mca_filename` in config to the release downloaded (the code was last run with 467). |
+| `data/england_train_timetable/station_locations.csv` | **Not recovered** (bucket only) | Columns `station_code, latitude, longitude`. Rebuild from NaPTAN rail stations (StopType `RLY`), keyed on TIPLOC. |
+| `data/KS101SC.csv` | Scotland's Census 2011, KS101SC (usual resident population), OA level | <https://www.scotlandscensus.gov.uk/search-the-census> |
+| `data/QS103_scotland_age.csv` | Scotland's Census 2011, QS103SC (age by single year), OA level | as above |
+| `data/disability_status/QS303_scotland.csv` | Scotland's Census 2011, QS303SC (long-term health problem or disability) | as above |
+| `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | Scottish Government Urban Rural Classification 2013–2014, OA 2011 lookup | gov.scot; old link is dead |
+| `data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp` | National Records of Scotland, 2011 OA population weighted centroids | NRS geography products; old link is dead |
+| `data/stops/NI/bus_stops_ni.csv` | OpenDataNI, Translink bus stop list | Config URL now returns a web page; update `NI_bus_stops_data` |
+| `data/stops/NI/train_stops_ni.csv` | OpenDataNI, NIR rail stations | as above, `NI_train_stops_data` |
+| `data/KS101NI.csv` | NISRA Census 2011 KS101NI, small areas | <https://www.nisra.gov.uk/statistics/census> |
+| `data/census-2011-qs103ni.xlsx` | NISRA Census 2011 QS103NI (age), small areas | as above |
+| `data/disability_status/qs303_ni.csv` | NISRA Census 2011 QS303NI, small areas | read with `skiprows=5` |
+| `data/population_estimates/SAPE20-SA-Totals.csv` | NISRA small area population estimates | <https://www.nisra.gov.uk/statistics/population/population-estimates-small-areas> |
+| `data/oa_la_mapping/NI/OA_to_SA.csv` | NISRA, 2001 OA to 2011 SA lookup (`COA2001_1`, `SA2011`) | <https://www.nisra.gov.uk/support/geography> |
+| `data/oa_la_mapping/11DC_Lookup_1_0.csv` | NISRA, SA2011 to 11 LGDs lookup | as above |
+| `data/pop_weighted_centroids/NI/NI_PWC_BNG.shp` | NISRA, SA2011 population weighted centroids (BNG) | <https://www.nisra.gov.uk/support/output-geography-census-2011/small-areas> |
+
+## Not inputs (regenerated by the pipeline)
+
+`data/eng_wales_preprocessed/*`, `data/england_*_timetable/*highly_serviced_stops*`,
+`data/whole_nation_<year>.feather`, `data/population_estimates/<year>/pop_estimate_*`,
+`data/data_output/*`. These were also in the bucket; run the pre-processing and
+timetable scripts to rebuild them.

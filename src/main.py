@@ -19,7 +19,7 @@ logger.setLevel(logging.INFO)
 
 make_new_highly_serviced_stops = False
 
-bucket = GCPBucket()
+from data_ingest import bucket, CLOUD_LOCAL  # lazy: no GCP needed in local mode
 
 if run_timetables:
     # check if highly serviced stops feather exists
@@ -29,7 +29,7 @@ if run_timetables:
     if not persistent_exists(hss_bus_path):
         logger.info('Running bus timetable pipeline')
         
-        if make_new_highly_serviced_stops:
+        if make_new_highly_serviced_stops or CLOUD_LOCAL != "cloud":
             logger.info('Making new highly serviced stops')
             runpy.run_module('time_table.SDG_bus_timetable', run_name='__main__')
         else:
@@ -41,7 +41,7 @@ if run_timetables:
     
     if not persistent_exists(hss_train_path):
         logger.info('Running train timetable pipeline')
-        if make_new_highly_serviced_stops:
+        if make_new_highly_serviced_stops or CLOUD_LOCAL != "cloud":
             logger.info('Making new highly serviced train stops')
             runpy.run_module('time_table.SDG_train_timetable', run_name='__main__')
         else:
