@@ -13,7 +13,7 @@
       "owner": "ralph",
       "description": "There is no test suite. Add one so every later task can be tested. Create pyproject.toml (no build backend needed; [tool.pytest.ini_options] only): testpaths=['tests'], pythonpath=['src'] (the code imports modules flat, e.g. `import data_ingest as di`), markers: data = 'needs real input files in data/; skipped when absent', slow. Default addopts '-m \"not data and not slow\"'. Create tests/__init__.py, tests/conftest.py with a fixture `repo_root` (Path) and an autouse fixture that chdir's to the repo root (config.yaml and data paths are relative). Add pytest to requirements.txt. Add tests/test_smoke.py: `import data_ingest` succeeds with cloud_local='local' and no files in secrets/; `data_ingest.CLOUD_LOCAL == 'local'`; using `data_ingest.bucket.get_file_names()` raises RuntimeError mentioning fetch_data.py. Environment: `uv venv --python 3.11 && uv pip install -r requirements.txt` (record this in CLAUDE.md, which already exists). Do NOT change any src/ code.",
       "acceptance_criteria": "`uv run --no-project pytest` (from the venv) runs and passes tests/test_smoke.py's three tests; `pytest -m data` selects zero tests without error; pyproject.toml has the markers and pythonpath.",
-      "completed": false,
+      "completed": true,
       "priority": 1
     },
     {
