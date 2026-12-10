@@ -76,6 +76,39 @@
       "note": "Original issue #435"
     },
     {
+      "id": "FIX-01",
+      "milestone": "M2",
+      "epic": "England & Wales 2011",
+      "title": "ew_input_validation",
+      "owner": "ralph",
+      "description": "From the M2 review (docs/reviews/M2.md findings 4, 7, 9, 10, 11). In src/pre_processing/eng_wales_pre_process.py: assert unique OA11CD on the centroid base and every side table; add validate='m:1' (or '1:1') to every OA merge; fail with the offending OA11CD codes if any OA ends up with null LAD11CD, null urb_rur_class/RUC11 code, or null population/disability/age values; assert centroid CRS is EPSG:27700 (and that stops Easting/Northing are used as 27700 in SDG_eng_wales.py); assert config age_lst is exactly '0'..'89','90+' in order. In src/pre_processing/pop_estimates_pre_process.py: reject Sex codes other than 1 or 2 and an OA11CD appearing in more than one regional file. Do not change the method.",
+      "acceptance_criteria": "Unit tests: each bad input (duplicate OA in RUC11, QS303, boundaries and centroids; missing RUC11 code; missing LAD; wrong CRS; reordered age_lst; Sex=3; OA in two regional files) raises a clear error naming the OA(s); good fixtures still pass. Real data still gives 181,408 OAs and 56,170,927 persons.",
+      "completed": false,
+      "priority": 4
+    },
+    {
+      "id": "FIX-02",
+      "milestone": "M2",
+      "epic": "England & Wales 2011",
+      "title": "disability_base",
+      "owner": "ralph",
+      "description": "From the M2 review (findings 2, 3, 13). QS303 disability counts are 2011 census usual residents, while the other breakdowns use mid-2011 estimates, so Disabled + Non-disabled differs from the LA population (Hartlepool 92,028 vs 92,088). Keep the census base (self-consistent percentages). Add a fixture OA where disab_ltd_lot + disab_ltd_little + disab_not_ltd != pop_count and assert the disability rows and percentages use the disability columns as their own denominator, never pop_count. Document the different base in docs (results/caveats). Fix the stale 'these tests are red' docstring in tests/test_sdg_eng_wales.py.",
+      "acceptance_criteria": "New test passes with a mismatched-base fixture; docs state the disability base; stale docstring removed.",
+      "completed": false,
+      "priority": 4
+    },
+    {
+      "id": "FIX-03",
+      "milestone": "M2",
+      "epic": "England & Wales 2011",
+      "title": "stale_stage_outputs",
+      "owner": "ralph",
+      "description": "From the M2 review (finding 8). src/main.py skips a stage when its output exists, even if its inputs are newer. Rebuild E&W pre-processing when pop_estimate_2011.xlsx (or any E&W input file) is newer than ew_df.geojson; rebuild the population workbook when any 2002-2012 .xls is newer than it.",
+      "acceptance_criteria": "tests/test_main.py: with output older than an input (set mtimes), the stage runs; with output newer, it is skipped.",
+      "completed": false,
+      "priority": 4
+    },
+    {
       "id": "TASK-H1",
       "milestone": "M3",
       "epic": "Input data",
@@ -181,7 +214,7 @@
       "epic": "QA",
       "title": "tram_capacity_research",
       "owner": "human",
-      "description": "Research point (James, 2026-12-09). The code treats NaPTAN stop types PLT, TMU and MET (tram and metro platforms/entrances) as high capacity (1000 m buffer); UN SDG 11.2.1 metadata lists trams under low capacity (500 m) alongside buses. Whether a stop is high or low capacity depends on the vehicles' capacity. Look into the actual UN/EU methodology and the capacity of UK trams (e.g. Manchester Metrolink, Sheffield Supertram, Nottingham, Croydon Tramlink, Edinburgh, West Midlands Metro) versus metro/light rail (DLR, Tyne and Wear Metro, London Underground). Decide per stop type (and, if needed, per network) and record the decision and sources in docs/.",
+      "description": "Research point (James, 2026-12-09). The code treats NaPTAN stop types PLT, TMU and MET (tram and metro platforms/entrances) as high capacity (1000 m buffer); UN SDG 11.2.1 metadata lists trams under low capacity (500 m) alongside buses. Whether a stop is high or low capacity depends on the vehicles' capacity. Look into the actual UN/EU methodology and the capacity of UK trams (e.g. Manchester Metrolink, Sheffield Supertram, Nottingham, Croydon Tramlink, Edinburgh, West Midlands Metro) versus metro/light rail (DLR, Tyne and Wear Metro, London Underground). Decide per stop type (and, if needed, per network) and record the decision and sources in docs/. Also decide whether ferry stops (NaPTAN FER, FBT, FTD; 1,141 active) and airports (AIR) count as public transport, and at which capacity. Without them the Isles of Scilly is 0 % served (its NaPTAN entries are only airports and ferry landings). See docs/reviews/M2.md.",
       "acceptance_criteria": "A short note in docs/ citing the UN/EU method text and vehicle capacities, with a decision for PLT, TMU and MET (and any per-network exceptions). If the decision changes the buffers, a follow-up ralph task is added to implement it with tests.",
       "completed": false,
       "priority": 10
