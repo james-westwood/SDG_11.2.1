@@ -1,6 +1,6 @@
 """TASK-05: England and Wales calculation (src/SDG_eng_wales.py), synthetic fixture.
 
-API these tests require (the module is currently module-level script code, so they are red):
+API these tests require:
 
     SDG_eng_wales.calculate(ew_df, stops_df, config, las=None) -> pd.DataFrame
         Pure, no file IO.
@@ -274,6 +274,99 @@ def test_served_plus_unserved_equals_total_and_percent_in_range(results):
     pct = results[results["Unit Measure"] == "percent"]["Value"].astype(float)
     assert len(pct) > 0
     assert ((pct >= 0) & (pct <= 100)).all()
+
+
+# ---- disability base differs from pop_count (FIX-02, M2 review findings 2, 3, 13) -----------
+#
+# QS303 disability counts are 2011 census usual residents; every other column is the mid-2011
+# estimate. So disab_ltd_lot + disab_ltd_little + disab_not_ltd != pop_count on real data
+# (Hartlepool: 92,028 vs 92,088). The fixture below reproduces that mismatch on purpose.
+# Disability rows and their percentages must use the disability columns as their own base.
+
+_MIS_LA = ("E06000003", "Gamma")
+
+
+def _mismatched_base_ew_df():
+    """Two OAs in LA Gamma. Age bins and sex sum to pop_count; disability does not.
+
+    G1: 400 m from bus1 (served). pop_count 100 (50 + 50), disability 10 + 10 + 70 = 90.
+    G2: 700 m from bus1 (unserved). pop_count 200 (100 + 100), disability 30 + 20 + 130 = 180.
+    Real totals: pop_count 300, served 100. Disability bases: Disabled 70 (served 20),
+    Non-disabled 200 (served 70). Disabled + Non-disabled = 270, not 300.
+    """
+    spec = [
+        # oa, x, male, female, age bins, lot, little, not_ltd
+        ("G1", 100400, 50, 50, {"25-29": 100}, 10, 10, 70),
+        ("G2", 100700, 100, 100, {"25-29": 200}, 30, 20, 130),
+    ]
+    rows = []
+    for oa, x, m, f, ages, lot, little, notl in spec:
+        row = {"OA11CD": oa, "LAD11CD": _MIS_LA[0], "LAD11NM": _MIS_LA[1],
+               "pop_count": m + f, "males_pop": m, "fem_pop": f,
+               "disab_ltd_lot": lot, "disab_ltd_little": little, "disab_not_ltd": notl,
+               "urb_rur_class": "urban", "geometry": Point(x, 200000)}
+        row.update({b: ages.get(b, 0) for b in AGE_BINS})
+        assert sum(ages.values()) == m + f  # age and sex are on the same base as pop_count
+        rows.append(row)
+    return gpd.GeoDataFrame(rows, geometry="geometry", crs="EPSG:27700")
+
+
+@pytest.fixture
+def mismatch_results(config):
+    ew = _mismatched_base_ew_df()
+    # Fixture guard: the disability base really differs from pop_count, so these tests cannot
+    # pass by accident on a tautological fixture (the flaw in finding 3).
+    disab_total = (ew["disab_ltd_lot"] + ew["disab_ltd_little"] + ew["disab_not_ltd"]).sum()
+    assert disab_total == 270 and ew["pop_count"].sum() == 300
+    return sdg.calculate(ew, _stops_df(), config)
+
+
+def test_mismatched_base_disabled_row_is_sum_of_disability_columns(mismatch_results):
+    # Disabled = lot + little: 20 + 50 = 70 in total (10+10 and 30+20), 20 served (G1 only).
+    _check(mismatch_results, "Gamma", 70, 20, **{"Disability Status": "Disabled"})
+
+
+def test_mismatched_base_non_disabled_row_is_not_ltd_column(mismatch_results):
+    # Non-disabled = not_ltd: 70 + 130 = 200 in total, 70 served (G1 only).
+    _check(mismatch_results, "Gamma", 200, 70, **{"Disability Status": "Non-disabled"})
+
+
+def test_mismatched_base_disability_rows_match_column_sums_over_oas(config):
+    # Derived straight from the fixture columns, not from hand-typed numbers.
+    ew = _mismatched_base_ew_df()
+    served_oas = ew["OA11CD"] == "G1"  # the only OA within 500 m of bus1 in this fixture
+    res = sdg.calculate(ew, _stops_df(), config)
+    disabled = ew["disab_ltd_lot"] + ew["disab_ltd_little"]
+    non_disabled = ew["disab_not_ltd"]
+    _check(res, "Gamma", int(disabled.sum()), int(disabled[served_oas].sum()),
+           **{"Disability Status": "Disabled"})
+    _check(res, "Gamma", int(non_disabled.sum()), int(non_disabled[served_oas].sum()),
+           **{"Disability Status": "Non-disabled"})
+
+
+def test_mismatched_base_disability_percentages_use_own_denominator(mismatch_results):
+    # Own base: Disabled 20/70 = 28.57 %, Non-disabled 70/200 = 35.00 %.
+    # Dividing by pop_count (300) would give 6.67 % and 23.33 % instead.
+    assert _get(mismatch_results, "Gamma", "Served", "percent",
+                **{"Disability Status": "Disabled"}) == pytest.approx(28.57, abs=0.006)
+    assert _get(mismatch_results, "Gamma", "Unserved", "percent",
+                **{"Disability Status": "Disabled"}) == pytest.approx(71.43, abs=0.006)
+    assert _get(mismatch_results, "Gamma", "Served", "percent",
+                **{"Disability Status": "Non-disabled"}) == pytest.approx(35.00, abs=0.006)
+    assert _get(mismatch_results, "Gamma", "Unserved", "percent",
+                **{"Disability Status": "Non-disabled"}) == pytest.approx(65.00, abs=0.006)
+
+
+def test_mismatched_base_la_total_row_still_uses_pop_count(mismatch_results):
+    # The LA total is the population: 300 people, 100 served, 200 unserved (33.33 % served).
+    _check(mismatch_results, "Gamma", 300, 100)
+    assert _get(mismatch_results, "Gamma", "Served", "percent") == pytest.approx(33.33, abs=0.006)
+
+
+def test_mismatched_base_sex_and_age_still_sum_to_pop_count(mismatch_results):
+    _check(mismatch_results, "Gamma", 150, 50, Sex="male")
+    _check(mismatch_results, "Gamma", 150, 50, Sex="female")
+    assert _get(mismatch_results, "Gamma", "", "individual", Age="25-29") == 300
 
 
 # ---- --las ----------------------------------------------------------------------------------

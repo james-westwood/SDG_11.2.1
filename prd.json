@@ -94,7 +94,7 @@
       "owner": "ralph",
       "description": "From the M2 review (findings 2, 3, 13). QS303 disability counts are 2011 census usual residents, while the other breakdowns use mid-2011 estimates, so Disabled + Non-disabled differs from the LA population (Hartlepool 92,028 vs 92,088). Keep the census base (self-consistent percentages). Add a fixture OA where disab_ltd_lot + disab_ltd_little + disab_not_ltd != pop_count and assert the disability rows and percentages use the disability columns as their own denominator, never pop_count. Document the different base in docs (results/caveats). Fix the stale 'these tests are red' docstring in tests/test_sdg_eng_wales.py.",
       "acceptance_criteria": "New test passes with a mismatched-base fixture; docs state the disability base; stale docstring removed.",
-      "completed": false,
+      "completed": true,
       "priority": 4
     },
     {

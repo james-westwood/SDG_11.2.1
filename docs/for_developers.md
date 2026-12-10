@@ -154,6 +154,8 @@ The calculation works as follows:
 
 The output is in long format, with one set of rows per local authority: the total population, the served and unserved counts and their percentages, then the same for each breakdown (sex, urban/rural, disability status and age).
 
+**Disability breakdown: population base.** The disability counts come from the 2011 census table QS303 (usual residents). Day-to-day activities limited a lot or a little count as Disabled, and not limited counts as Non-disabled. The local authority total and the sex, age and urban/rural breakdowns use the ONS mid-2011 population estimates. The two bases differ slightly, so Disabled + Non-disabled can differ from the total. For example, England & Wales has 56,075,912 census usual residents against 56,170,927 where the mid-2011 OA estimates sum to 56,170,927 (about 0.17 %), and Hartlepool has 92,028 against 92,088. Each disability percentage uses its own disability counts as the denominator, so the percentages are internally consistent. The counts are not rescaled to the mid-2011 total. See [Disability Data](data_quality.md#disability-data) in the data quality notes.
+
 A one-authority run (Hartlepool, `E06000001`) takes about 20 seconds. A full England & Wales run (348 LAs) takes about 45 seconds and peaks at about 0.7 GB.
 
 ## Population estimates (2011)
