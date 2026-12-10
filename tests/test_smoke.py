@@ -41,7 +41,7 @@ def test_bucket_access_raises_runtime_error_pointing_to_fetch_data() -> None:
 def test_marker_selection_with_no_matching_tests_exits_zero() -> None:
     """A -m expression that selects nothing exits 0 instead of 5 (no tests collected).
 
-Uses "data and slow" (no test carries both) so this never runs real-data tests: plain
+Uses "data and not data" (can never match) so this never runs real-data tests: plain
 `-m data` would execute tests/integration against data/ once those tests exist.
 """
     import subprocess
@@ -49,7 +49,7 @@ Uses "data and slow" (no test carries both) so this never runs real-data tests: 
 
     repo_root = Path(__file__).resolve().parent.parent
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-m", "data and slow", "-q", "-p", "no:cacheprovider"],
+        [sys.executable, "-m", "pytest", "-m", "data and not data", "-q", "-p", "no:cacheprovider"],
         cwd=repo_root,
         capture_output=True,
         text=True,

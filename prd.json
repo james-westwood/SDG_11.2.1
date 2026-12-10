@@ -60,7 +60,7 @@
       "owner": "ralph",
       "description": "Make src/SDG_eng_wales.py run end to end from the TASK-04 outputs and NaPTAN stops (downloaded automatically into data/stops/), writing config data_output/outfile (./data/data_output/SDG_11.2.1_results.csv). At this stage it uses ALL stops (highly serviced filtering is TASK-08). Wrap module-level code in main() as in TASK-04. Fix whatever breaks without changing the method: buffers are config low_cap_buffer=500 m (bus/coach/tram stops) and high_cap_buffer=1000 m (rail/metro), straight-line, EPSG:27700; a person counts as served if their OA population-weighted centroid falls inside any buffer. Add a `--las` CLI option (comma-separated LAD11CD) that limits the run to those local authorities, so a developer can do a quick run. Tests must use small synthetic fixtures under tests/fixtures/ (a few output areas), never the real files in data/ (gitignored, multi-GB). Real-data checks go in tests/integration/ marked @pytest.mark.data and skip when the input file is absent.",
       "acceptance_criteria": "tests/test_sdg_eng_wales.py: synthetic fixture with 3 OA centroids and 2 stops (one bus, one rail) checks: centroid 400 m from the bus stop is served, 700 m from bus only is not, 900 m from rail is served; served proportion = served pop / total pop per LA and for each sex/age/disability/urban-rural breakdown; proportions in [0,1]. tests/integration/test_ew_real.py (@pytest.mark.data @pytest.mark.slow): `--las E06000001` run writes a results CSV whose total population equals that LA's population from TASK-04 output.",
-      "completed": false,
+      "completed": true,
       "priority": 3
     },
     {
