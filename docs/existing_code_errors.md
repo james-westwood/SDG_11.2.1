@@ -49,6 +49,7 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 32 | `data_sources.md` | `station_locations.csv` described as keyed on TIPLOC; `SDG_train_timetable.py` joins MSN `crs_code` to `station_code`. | Anyone rebuilding the lost file from the docs would key it wrongly: every station gets NaN coordinates. | TASK-07 |
 | 33 | `SDG_train_timetable.py` | `config['station_locations']` builds a path, then `'station_locations.csv'` is hard-coded again. | Config value ignored. | open |
 | 34 | `SDG_train_timetable.py` | `msn_df.drop_duplicates(subset=['crs_code'])` keeps an arbitrary TIPLOC per CRS ("tiploc_code is unique, but crs_code isnt"). | The kept TIPLOC may not be the one with services: a station could drop out of the highly-serviced set. | open (TASK-08) |
+| 35 | `SDG_northern_ireland.py` | Never calls `do.reorder_final_df` and has no urban/rural split, so its CSV lacks the `Urban/Rural` column the E&W and Scotland outputs have. | Outputs could not be combined into one UK table. | TASK-12 (column added blank) |
 | 21 | `scripts/fetch_data.py` `_get` | Sleeps after the final 429 too. | Up to ~630 s wasted before raising. | open (minor) |
 
 ## Found, not yet fixed
