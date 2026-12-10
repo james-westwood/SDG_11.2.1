@@ -22,6 +22,16 @@ API under test (module loaded from scripts/qa_checks.py; flat functions, pandas 
   check_missing_las(results, census)    every census LA has results rows.
   check_served_unserved_sum(results)    served + unserved == total per LA.
   check_percent_consistency(results)    served percent == served/total*100 within 0.01.
+  All LA-level checks above ignore rows with a blank Local Authority (nation and UK rows
+  of the UK table), so those rows are only judged by check_nation_uk_sums.
+  check_nation_uk_sums(results) -> list[str]   (FIX-05)
+      Only meaningful when results has a Nation column (the UK table from
+      src/uk_table.combine_nations). Nation rows (Nation set, LA blank) and UK rows
+      (Nation "UK", LA blank) are compared with the LA rows they sum: each nation's count
+      rows equal the sum of its LA rows, and each UK count row equals the sum of the nation
+      rows, per breakdown (Sex, Age, Disability, Urban/Rural) and Series. Every nation or UK
+      percent row (Served / Unserved) equals 100*served/pop of its counts within 0.01.
+      A NaN nation or UK row (that nation absent from the UK table) is not a failure.
   extreme_las(results, n=10) -> (highest: DataFrame, lowest: DataFrame)
       LA-level served percent; each frame has columns la, percent, sorted
       descending / ascending; n rows (fewer if fewer LAs).
@@ -313,3 +323,342 @@ def test_main_roundtrip_through_csv_catches_missing_la(tmp_path):
     rp, cp = _write(tmp_path, r, make_census())
     out = tmp_path / "qa_report.md"
     assert qa.main(["--results", str(rp), "--census", str(cp), "--report", str(out)]) == 1
+
+
+
+# ---------- UK table: Nation column (FIX-05) ----------
+#
+# The UK fixtures are built with src/uk_table.combine_nations from tiny per-nation tables
+# with complete breakdowns (Served and Unserved for each sex), so every nation-total, UK and
+# percent row is the real shape of the UK table. make_results() is not used here: it has no
+# Unserved-by-sex rows, which makes combine_nations emit NaN percent rows for the sex breakdowns.
+
+_uk_spec = importlib.util.spec_from_file_location("uk_table_under_test", REPO_ROOT / "src" / "uk_table.py")
+uk = importlib.util.module_from_spec(_uk_spec)
+_uk_spec.loader.exec_module(uk)
+
+EW_LAS = [(f"EW{i:02d}", 1000 + 100 * i, 480 + 50 * i, 0.40 + 0.02 * i) for i in range(8)]
+SCOT_LAS = [(f"SC{i:02d}", 1500 + 100 * i, 730 + 40 * i, 0.40 + 0.02 * i) for i in range(4)]
+NI_LAS = [(f"NI{i:02d}", 900 + 100 * i, 440 + 40 * i, 0.45 + 0.02 * i) for i in range(3)]
+
+# check names from the E&W-only run (no Nation column); the UK run adds one more
+BASE_CHECKS = list(qa.run_checks(make_results(), make_census()).keys())
+
+
+def _nation_table(las):
+    """Long-format nation table: per LA, the _la_rows shape plus Unserved by sex."""
+    rows = []
+    for la, total, males, share in las:
+        served = round(total * share)
+        sm = round(males * 0.5)
+        sf = served - sm
+        rows += _la_rows(la, total, males, served)
+        rows.append(_row(la, sex="male", series="Unserved", value=males - sm))
+        rows.append(_row(la, sex="female", series="Unserved", value=(total - males) - sf))
+    return pd.DataFrame(rows, columns=COLS)
+
+
+def make_uk_results():
+    """UK table with E&W, Scotland and NI all present."""
+    return uk.combine_nations({
+        uk.EW: _nation_table(EW_LAS),
+        uk.SCOTLAND: _nation_table(SCOT_LAS),
+        uk.NI: _nation_table(NI_LAS),
+    })
+
+
+def make_uk_results_no_ni():
+    """UK table with Northern Ireland absent, so its UK rows are NaN by design."""
+    return uk.combine_nations({uk.EW: _nation_table(EW_LAS), uk.SCOTLAND: _nation_table(SCOT_LAS)})
+
+
+def make_uk_census(with_ni=True):
+    rows = [{"la": la, "nation": uk.EW, "census_pop": t} for la, t, _m, _s in EW_LAS]
+    rows += [{"la": la, "nation": uk.SCOTLAND, "census_pop": t} for la, t, _m, _s in SCOT_LAS]
+    if with_ni:
+        rows += [{"la": la, "nation": uk.NI, "census_pop": t} for la, t, _m, _s in NI_LAS]
+    return pd.DataFrame(rows)
+
+
+def _uk_mask(df, nation, la="", series="", sex="", measure="individual", year="2011"):
+    """Mask for exactly one row: a nation (or "UK") row when la is blank, else an LA row."""
+    m = (
+        (df["Year"].astype(str) == year)
+        & (df["Nation"] == nation)
+        & (df["Local Authority"] == la)
+        & (df["Series"] == series)
+        & (df["Sex"] == sex)
+        & (df["Unit Measure"] == measure)
+    )
+    assert m.sum() == 1, f"{nation!r} la={la!r} series={series!r} sex={sex!r} {measure} {year}: {m.sum()} rows"
+    return m
+
+
+def _uk_bump(df, nation, delta, **kw):
+    m = _uk_mask(df, nation, **kw)
+    df.loc[m, "Value"] = df.loc[m, "Value"].astype(float) + delta
+    return df
+
+
+def _nation_check(results):
+    fn = getattr(qa, "check_nation_uk_sums", None)
+    if fn is None:
+        pytest.fail("scripts/qa_checks.py has no check_nation_uk_sums() yet (FIX-05)")
+    return fn(results)
+
+
+def _extra_failures(res):
+    """Results of the checks that exist only when a Nation column is present."""
+    return {k: v for k, v in res.items() if k not in BASE_CHECKS}
+
+
+# ----- fixture sanity: hand-computed totals, so the fixture itself is checked -----
+
+def test_uk_fixture_has_nation_uk_and_la_rows_with_hand_totals():
+    t = make_uk_results()
+    assert "Nation" in t.columns
+    assert set(t["Nation"]) == {uk.EW, uk.SCOTLAND, uk.NI, uk.UK}
+    ew = sum(total for _la, total, _m, _s in EW_LAS)
+    sc = sum(total for _la, total, _m, _s in SCOT_LAS)
+    ni = sum(total for _la, total, _m, _s in NI_LAS)
+    assert float(t.loc[_uk_mask(t, uk.EW), "Value"].iloc[0]) == ew
+    assert float(t.loc[_uk_mask(t, uk.SCOTLAND), "Value"].iloc[0]) == sc
+    assert float(t.loc[_uk_mask(t, uk.NI), "Value"].iloc[0]) == ni
+    assert float(t.loc[_uk_mask(t, uk.UK), "Value"].iloc[0]) == ew + sc + ni
+
+
+# ----- good data passes -----
+
+def test_uk_good_data_passes_nation_uk_check():
+    assert _nation_check(make_uk_results()) == []
+
+
+def test_uk_good_data_passes_all_checks():
+    res = qa.run_checks(make_uk_results(), make_uk_census())
+    assert all(v == [] for v in res.values()), res
+    assert len(res) == len(BASE_CHECKS) + 1
+
+
+def test_uk_table_csv_roundtrip_passes(tmp_path):
+    p = tmp_path / "uk.csv"
+    make_uk_results().to_csv(p, index=False)  # blank LA and Sex become empty cells
+    back = qa.load_results(p)
+    assert _nation_check(back) == []
+    assert all(v == [] for v in qa.run_checks(back, make_uk_census()).values())
+
+
+def test_eandw_only_combined_table_passes_nation_check():
+    t = uk.combine_nations({uk.EW: _nation_table(EW_LAS)})
+    assert _nation_check(t) == []
+
+
+# ----- wrong nation total, wrong UK total, wrong breakdown -----
+
+def test_wrong_nation_total_fails_nation_check():
+    t = _uk_bump(make_uk_results(), uk.EW, 50)  # England and Wales persons, blank LA
+    out = _nation_check(t)
+    assert out and any(uk.EW in m for m in out)
+
+
+def test_wrong_uk_total_fails_nation_check():
+    t = _uk_bump(make_uk_results(), uk.UK, 50)  # UK persons (series blank), year 2011
+    out = _nation_check(t)
+    assert out
+    # the message must name the UK row and its breakdown/series ("total" = blank Series)
+    named = [m for m in out if "UK" in m and "total" in m.lower()]
+    assert named, out
+
+
+def test_wrong_nation_breakdown_row_fails_nation_check():
+    # Scotland, male, Served: a breakdown row, not the persons total
+    t = _uk_bump(make_uk_results(), uk.SCOTLAND, 10, series="Served", sex="male")
+    out = _nation_check(t)
+    assert out and any(uk.SCOTLAND in m for m in out)
+
+
+def test_wrong_nation_total_reported_by_run_checks():
+    t = _uk_bump(make_uk_results(), uk.EW, 50)
+    failing = {k: v for k, v in _extra_failures(qa.run_checks(t, make_uk_census())).items() if v}
+    assert len(failing) == 1, failing
+
+
+def test_wrong_uk_total_reported_by_run_checks():
+    t = _uk_bump(make_uk_results(), uk.UK, 50)
+    failing = {k: v for k, v in _extra_failures(qa.run_checks(t, make_uk_census())).items() if v}
+    assert len(failing) == 1, failing
+
+
+# ----- percent rows of nation and UK -----
+
+def test_wrong_nation_percent_fails_nation_check():
+    t = _uk_bump(make_uk_results(), uk.SCOTLAND, 5.0, series="Served", measure="percent")
+    out = _nation_check(t)
+    assert out and any(uk.SCOTLAND in m for m in out)
+
+
+def test_wrong_uk_percent_fails_nation_check():
+    t = _uk_bump(make_uk_results(), uk.UK, 5.0, series="Unserved", measure="percent")
+    out = _nation_check(t)
+    assert out and any("UK" in m for m in out)
+
+
+def test_nation_percent_within_rounding_passes():
+    t = _uk_bump(make_uk_results(), uk.SCOTLAND, 0.004, series="Served", measure="percent")
+    assert _nation_check(t) == []
+
+
+# ----- NaN UK rows when a nation is absent -----
+
+def test_uk_rows_nan_when_ni_absent_fixture_precondition():
+    t = make_uk_results_no_ni()
+    assert pd.isna(t.loc[_uk_mask(t, uk.UK), "Value"]).all()
+    assert pd.isna(t.loc[_uk_mask(t, uk.UK, series="Served", measure="percent"), "Value"]).all()
+
+
+def test_uk_nan_rows_for_absent_nation_are_not_failures():
+    assert _nation_check(make_uk_results_no_ni()) == []
+
+
+def test_uk_nan_rows_are_not_failures_in_run_checks():
+    res = qa.run_checks(make_uk_results_no_ni(), make_uk_census(with_ni=False))
+    assert all(v == [] for v in res.values()), res
+
+
+def test_nan_uk_rows_do_not_hide_wrong_present_nation_total():
+    t = _uk_bump(make_uk_results_no_ni(), uk.EW, 50)
+    out = _nation_check(t)
+    assert out and any(uk.EW in m for m in out)
+
+
+# ----- blank-LA rows are ignored by LA-level checks -----
+
+def test_blank_la_rows_do_not_fail_la_checks_on_uk_table():
+    t, c = make_uk_results(), make_uk_census()
+    assert qa.check_population_totals(t, c) == []
+    assert qa.check_proportions(t) == []
+    assert qa.check_sex_sum(t) == []
+    assert qa.check_missing_las(t, c) == []
+    assert qa.check_served_unserved_sum(t) == []
+    assert qa.check_percent_consistency(t) == []
+
+
+def test_wrong_nation_total_is_not_reported_by_la_checks():
+    t = _uk_bump(make_uk_results(), uk.EW, 50)
+    c = make_uk_census()
+    assert qa.check_population_totals(t, c) == []
+    assert qa.check_sex_sum(t) == []
+    assert qa.check_served_unserved_sum(t) == []
+    assert qa.check_percent_consistency(t) == []
+
+
+def test_extreme_las_ignores_blank_la_rows():
+    t = make_uk_results()
+    hi, lo = qa.extreme_las(t, n=100)
+    n_las = len(EW_LAS) + len(SCOT_LAS) + len(NI_LAS)
+    for frame in (hi, lo):
+        names = list(frame["la"])
+        assert len(names) == n_las, names
+        assert "" not in names
+        assert not {uk.EW, uk.SCOTLAND, uk.NI, uk.UK} & set(names)
+
+
+def test_blank_la_row_folded_into_la_fails():
+    # the England and Wales persons total (blank LA) is relabelled as EW03,
+    # so EW03 gets a second total row and the nation total goes missing
+    t = make_uk_results()
+    t.loc[_uk_mask(t, uk.EW), "Local Authority"] = "EW03"
+    out = qa.check_population_totals(t, make_uk_census())
+    assert out and any("EW03" in m for m in out)
+    assert _nation_check(t) != []
+
+
+def test_run_checks_adds_one_nation_check_only_when_nation_column_present():
+    plain = qa.run_checks(make_results(), make_census())
+    assert len(plain) == 6
+    assert all(v == [] for v in plain.values())
+    with_nation = qa.run_checks(make_uk_results(), make_uk_census())
+    assert len(_extra_failures(with_nation)) == 1
+
+
+def test_eandw_only_input_without_nation_column_keeps_six_checks_passing():
+    res = qa.run_checks(make_results(), make_census())
+    assert list(res) == BASE_CHECKS
+    assert all(v == [] for v in res.values()), res
+
+
+# ----- complete three-nation table: blanked values (FIX-05 rule) -----
+#
+# A NaN UK or nation value is only acceptable when a nation is absent (or lacks that
+# breakdown). On a complete table with all three nations, every blanked value must fail.
+
+def test_complete_table_blanked_uk_persons_value_fails():
+    t = make_uk_results()
+    t.loc[_uk_mask(t, uk.UK), "Value"] = float("nan")
+    out = _nation_check(t)
+    assert out and any("UK" in m for m in out), out
+
+
+def test_complete_table_missing_uk_rows_fails():
+    t = make_uk_results()
+    t = t[t["Nation"] != uk.UK].reset_index(drop=True)
+    out = _nation_check(t)
+    assert out and any("UK" in m for m in out), out
+
+
+def test_complete_table_blanked_scotland_persons_total_fails():
+    # Scotland's LA rows all have values, so a NaN nation total is a failure
+    t = make_uk_results()
+    t.loc[_uk_mask(t, uk.SCOTLAND), "Value"] = float("nan")
+    out = _nation_check(t)
+    assert out and any(uk.SCOTLAND in m for m in out), out
+
+
+def test_complete_table_blanked_nation_percent_row_fails():
+    # Scotland's Served percent is blank while its counts exist
+    t = make_uk_results()
+    t.loc[_uk_mask(t, uk.SCOTLAND, series="Served", measure="percent"), "Value"] = float("nan")
+    out = _nation_check(t)
+    assert out and any(uk.SCOTLAND in m for m in out), out
+
+
+# ----- multi-year: Year is part of the grouping key -----
+
+def _two_year_uk(delta_2012=0.0):
+    """UK table with the same nation tables for 2011 and 2012 (each year internally correct),
+    then optionally 2012 England and Wales persons total moved by delta_2012."""
+    def years(df):
+        parts = []
+        for y in (2011, 2012):
+            c = df.copy()
+            c["Year"] = y
+            parts.append(c)
+        return pd.concat(parts, ignore_index=True)
+
+    t = uk.combine_nations({
+        uk.EW: years(_nation_table(EW_LAS)),
+        uk.SCOTLAND: years(_nation_table(SCOT_LAS)),
+        uk.NI: years(_nation_table(NI_LAS)),
+    })
+    if delta_2012:
+        t = _uk_bump(t, uk.EW, delta_2012, year="2012")
+    return t
+
+
+def test_two_years_each_internally_correct_passes():
+    t = _two_year_uk()
+    assert set(t["Year"].astype(str)) == {"2011", "2012"}
+    assert _nation_check(t) == []
+
+
+def test_two_years_wrong_2012_total_fails():
+    t = _two_year_uk(delta_2012=1)  # England and Wales persons 2012 off by 1
+    assert _nation_check(t) != []
+
+
+def test_two_years_errors_that_cancel_across_years_still_fail():
+    # 2011 EW persons -1 and 2012 EW persons +1: totals over both years agree, so only
+    # a check whose grouping key includes Year can see the error
+    t = _two_year_uk()
+    t = _uk_bump(t, uk.EW, -1, year="2011")
+    t = _uk_bump(t, uk.EW, 1, year="2012")
+    assert _nation_check(t) != []

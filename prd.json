@@ -127,7 +127,7 @@
       "owner": "ralph",
       "description": "From docs/reviews/post-M2.md finding 7. scripts/qa_checks.py: LA checks must ignore rows with blank Local Authority (nation/UK rows in the UK table). When the input has a Nation column, add a check that each nation-total row equals the sum of its LA rows and the UK row equals the sum of nation totals (counts), and that every percent row equals 100*served/pop of its counts.",
       "acceptance_criteria": "tests/test_qa_checks.py: on a UK-table fixture, good data passes; a wrong nation total, a wrong UK total and a blank-LA row folded into an LA each fail; E&W-only input behaves as before.",
-      "completed": false,
+      "completed": true,
       "priority": 10
     },
     {
