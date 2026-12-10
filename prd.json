@@ -165,7 +165,7 @@
       "owner": "ralph",
       "description": "Add every manual input path from data_sources.md to scripts/fetch_data.py report() so `--check` shows ok/MISS for them too (MANUAL list already has the paths as strings; give each a list of concrete paths). Update the NI stop URLs in config.yaml if a current direct CSV link can be found on OpenDataNI; otherwise leave them and note it in data_sources.md.",
       "acceptance_criteria": "tests/test_fetch_data.py: report() includes each manual path and marks a present one ok.",
-      "completed": false,
+      "completed": true,
       "priority": 7
     },
     {

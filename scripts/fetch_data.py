@@ -120,28 +120,43 @@ STATION_LOCATIONS = "data/england_train_timetable/station_locations.csv"
 # ---------------------------------------------------------------------------
 # 3. Manual downloads (no stable direct link, or a login is needed)
 # ---------------------------------------------------------------------------
+# Each entry: (label, repo-relative paths (globs allowed), where to get them). Shown by report()
+# only; never part of missing_inputs(), so a run is not blocked by them.
 MANUAL = [
-    ("data/england_train_timetable/ttisf<NNN>.msn and .mca",
+    ("Rail Delivery Group timetable feed (CIF)",
+     ["data/england_train_timetable/ttisf*.msn", "data/england_train_timetable/ttisf*.mca"],
      "Rail Delivery Group timetable feed, https://data.atoc.org/ (free account). "
      "Set train_msn_filename / train_mca_filename in config.yaml to the release you download."),
-    ("data/KS101SC.csv, data/QS103_scotland_age.csv, data/disability_status/QS303_scotland.csv",
+    ("Scotland's Census 2011, output area tables",
+     ["data/KS101SC.csv", "data/QS103_scotland_age.csv", "data/disability_status/QS303_scotland.csv"],
      "Scotland's Census 2011, output area tables KS101SC, QS103SC, QS303SC: "
      "https://www.scotlandscensus.gov.uk/search-the-census"),
-    ("data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv",
+    ("Scottish Government Urban Rural Classification 2013-2014",
+     ["data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv"],
      "Scottish Government Urban Rural Classification 2013-2014, output area lookup (gov.scot / statistics.gov.scot)."),
-    ("data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp",
+    ("NRS 2011 output area population weighted centroids",
+     ["data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp"],
      "National Records of Scotland, 2011 output area population weighted centroids (NRS geography products)."),
-    ("data/stops/NI/bus_stops_ni.csv, data/stops/NI/train_stops_ni.csv",
+    ("OpenDataNI stop lists",
+     ["data/stops/NI/bus_stops_ni.csv", "data/stops/NI/train_stops_ni.csv"],
      "OpenDataNI (Translink bus stop list; NIR rail stations). The old direct CSV links in config.yaml now return web pages."),
-    ("data/KS101NI.csv, data/census-2011-qs103ni.xlsx, data/disability_status/qs303_ni.csv",
+    ("NISRA 2011 census tables",
+     ["data/KS101NI.csv", "data/census-2011-qs103ni.xlsx", "data/disability_status/qs303_ni.csv"],
      "NISRA 2011 census tables KS101NI, QS103NI, QS303NI (small areas): https://www.nisra.gov.uk/statistics/census"),
-    ("data/population_estimates/SAPE20-SA-Totals.csv",
+    ("NISRA small area population estimates",
+     ["data/population_estimates/SAPE20-SA-Totals.csv"],
      "NISRA small area population estimates: https://www.nisra.gov.uk/statistics/population/population-estimates-small-areas"),
-    ("data/oa_la_mapping/NI/OA_to_SA.csv, data/oa_la_mapping/11DC_Lookup_1_0.csv",
+    ("NISRA geography lookups",
+     ["data/oa_la_mapping/NI/OA_to_SA.csv", "data/oa_la_mapping/11DC_Lookup_1_0.csv"],
      "NISRA geography lookups (2001 OA to 2011 SA; SA2011 to 11 LGDs): https://www.nisra.gov.uk/support/geography"),
-    ("data/pop_weighted_centroids/NI/NI_PWC_BNG.shp",
+    ("NISRA small area 2011 population weighted centroids",
+     ["data/pop_weighted_centroids/NI/NI_PWC_BNG.shp"],
      "NISRA small area 2011 population weighted centroids: "
      "https://www.nisra.gov.uk/support/output-geography-census-2011/small-areas"),
+    ("NaPTAN rail station locations (built by the stations step)",
+     ["data/england_train_timetable/station_locations.csv"],
+     "Not a download: built by `python scripts/fetch_data.py --only stations` from the NaPTAN rail XML "
+     "and the newest data/stops/stops_<date>.csv."),
 ]
 
 
@@ -312,6 +327,11 @@ def _pop_regions_present() -> int:
     return len(list((REPO / POP_DIR).glob("*.xls*"))) if (REPO / POP_DIR).exists() else 0
 
 
+def _manual_present(path: str) -> bool:
+    """A manual path is present if it exists, or if a glob in it matches at least one file."""
+    return any(REPO.glob(path))
+
+
 def missing_inputs() -> list[str]:
     """Automatic inputs not yet on disk, as repo-relative paths (the MISS lines of report())."""
     missing = [p for p in _expected_paths() if not (REPO / p).exists()]
@@ -327,8 +347,11 @@ def report() -> None:
     n = _pop_regions_present()
     print(f"  {'ok  ' if n >= len(POP_REGIONS) else 'MISS'} {POP_DIR}/ ({n} of {len(POP_REGIONS)} regions)")
     print("\n[manual] download these yourself (details in data_sources.md):")
-    for path, where in MANUAL:
-        print(f"  - {path}\n      {where}")
+    for label, paths, where in MANUAL:
+        print(f"  {label}")
+        for path in paths:
+            print(f"  {'ok  ' if _manual_present(path) else 'MISS'} {path}")
+        print(f"      {where}")
 
 
 def main() -> int:
