@@ -261,7 +261,7 @@
       "owner": "ralph",
       "description": "Write the UK results in the SDG data team format (Excel + CSV, one row per breakdown combination, columns as on sdgdata.gov.uk indicator CSVs: Year, Series, Units, breakdown columns, Value) to data/data_output/sdg_format/. Keep the existing output too.",
       "acceptance_criteria": "tests/test_sdg_format.py: fixture results convert to the expected columns; Value is a percentage 0-100; one row per breakdown.",
-      "completed": false,
+      "completed": true,
       "priority": 12
     },
     {
