@@ -116,7 +116,7 @@
       "owner": "ralph",
       "description": "From docs/reviews/post-M2.md findings 3 and 4. In src/uk_table.py: (a) sum only the count measure ('individual'); raise ValueError naming the nation and measure if any other non-percent Unit Measure appears. (b) Reject breakdown labels outside the known sets (Sex: male, female; Age: the 19 E&W bins '0-4'..'90+'; Disability Status: Disabled, Non-disabled; Urban/Rural: Urban, Rural), naming nation, column and label. (c) Before summing to UK, check that for each nation and each single breakdown (Sex, Urban/Rural, Age; not Disability, whose census base differs: FIX-02) the category counts sum to the nation total within 0.5 persons; raise if not.",
       "acceptance_criteria": "tests/test_uk_table.py: a table with an extra measure raises; 'Male' (capitalised) raises naming Sex; a nation whose male+female != total raises; existing tests still pass; real E&W run unchanged.",
-      "completed": false,
+      "completed": true,
       "priority": 9
     },
     {

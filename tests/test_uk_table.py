@@ -29,6 +29,7 @@ Proposed API (src/uk_table.py, imported flat as ``import uk_table``):
         as an empty field).
 """
 import math
+import re
 
 import numpy as np
 import pandas as pd
@@ -320,3 +321,201 @@ def test_zero_population_percent_is_nan_not_zero_or_error():
             v = _get(out, nation, sex="female", series=s, measure="percent")
             assert math.isnan(float(v)), (nation, s, v)
     assert _get(out, "UK", series="Served", measure="percent") == 50.0
+
+
+# ---------------------------------------------------------------- FIX-04 guards
+# Rules under test (src/uk_table.py, from prd.json FIX-04):
+#   (a) only the count measure 'individual' is summed; any other non-percent
+#       Unit Measure raises, naming nation and measure.
+#   (b) breakdown labels must be in the known sets (blank = the total row is
+#       always allowed); anything else raises, naming nation, column and label.
+#   (c) for each nation and each of Sex, Urban/Rural, Age, the category counts
+#       must sum to the nation total within 0.5 persons, but ONLY when the
+#       nation has the breakdown's full category set (Sex: male+female;
+#       Urban/Rural: Urban+Rural; Age: all 19 bins). A partial set is not
+#       checked. Disability Status is never checked (census base differs, FIX-02).
+AGE_BINS = ['0-4', '5-9', '10-14', '15-19', '20-24', '25-29', '30-34', '35-39',
+            '40-44', '45-49', '50-54', '55-59', '60-64', '65-69', '70-74',
+            '75-79', '80-84', '85-89', '90+']
+
+
+def _names(*parts):
+    """pytest.raises match: the message must contain every part, in any order."""
+    return "(?s)" + "".join(f"(?=.*{re.escape(p)})" for p in parts)
+
+
+def _cat_table(spec):
+    """spec: (la, sex, age, disab, urban, pop, served), pop > 0.
+    A blank field means the total for that breakdown; each row set is one LA."""
+    rows = []
+    for la, sex, age, disab, urban, pop, served in spec:
+        uns = pop - served
+        for series, measure, val in [
+                ("", "individual", pop), ("Served", "individual", served),
+                ("Unserved", "individual", uns),
+                ("Served", "percent", round(100 * served / pop, 2)),
+                ("Unserved", "percent", round(100 * uns / pop, 2))]:
+            rows.append(["2011", sex, age, disab, la, urban, series, "Undefined",
+                         "Units", measure, val])
+    return pd.DataFrame(rows, columns=COLS)
+
+
+def _set_pop(df, sex, value, la="A"):
+    """Overwrite the population (total) count of one LA's Sex category."""
+    m = ((df["Local Authority"] == la) & (df["Sex"].fillna("") == sex)
+         & (df["Age"].fillna("") == "") & (df["Series"].fillna("") == "")
+         & (df["Unit Measure"] == "individual"))
+    assert m.sum() == 1, m.sum()
+    df.loc[m, "Value"] = value
+    return df
+
+
+# (a) measures
+@pytest.mark.parametrize("nation", [EW, SC])
+def test_extra_non_percent_measure_raises_naming_nation_and_measure(tables, nation):
+    df = tables[nation]
+    la = df["Local Authority"].iloc[0]
+    pop_rows = df[(df["Local Authority"] == la) & (df["Sex"] == "") & (df["Age"] == "")
+                  & (df["Series"] == "") & (df["Unit Measure"] == "individual")].copy()
+    pop_rows["Unit Measure"] = "households"
+    tables[nation] = pd.concat([df, pop_rows], ignore_index=True)
+    with pytest.raises(ValueError, match=_names(nation, "households")):
+        uk_table.combine_nations(tables)
+
+
+def test_count_measure_other_than_individual_raises(tables):
+    """Only 'individual' may be the count measure: a nation whose counts are all
+    'households' (plus percents) is rejected, not summed."""
+    ew = tables[EW]
+    ew.loc[ew["Unit Measure"] == "individual", "Unit Measure"] = "households"
+    with pytest.raises(ValueError, match=_names(EW, "households")):
+        uk_table.combine_nations(tables)
+
+
+# (b) labels
+def test_capitalised_Male_label_raises_naming_nation_column_and_label(tables):
+    tables[EW] = tables[EW].replace({"Sex": {"male": "Male"}})
+    with pytest.raises(ValueError, match=_names(EW, "Sex", "Male")):
+        uk_table.combine_nations(tables)
+
+
+def test_scotland_bad_label_names_scotland_not_england_and_wales(tables):
+    tables[SC] = tables[SC].replace({"Sex": {"female": "Female"}})
+    with pytest.raises(ValueError, match=_names(SC, "Sex", "Female")) as exc:
+        uk_table.combine_nations(tables)
+    assert EW not in str(exc.value)
+
+
+def test_age_label_outside_the_19_bins_raises(tables):
+    tables[EW] = tables[EW].replace({"Age": {"0-4": "100+"}})
+    with pytest.raises(ValueError, match=_names(EW, "Age", "100+")):
+        uk_table.combine_nations(tables)
+
+
+def test_disability_label_outside_set_raises(tables):
+    tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
+                             ("X", "", "", "Not disabled", "", 100, 90)])
+    with pytest.raises(ValueError, match=_names(EW, "Disability Status", "Not disabled")):
+        uk_table.combine_nations(tables)
+
+
+def test_urban_rural_label_outside_set_raises(tables):
+    tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
+                             ("X", "", "", "", "Suburban", 100, 90)])
+    with pytest.raises(ValueError, match=_names(EW, "Urban/Rural", "Suburban")):
+        uk_table.combine_nations(tables)
+
+
+def test_all_known_labels_accepted():
+    """Disabled, Non-disabled, Urban, Rural, male, female, 0-4..90+ and blank totals
+    are all valid; nothing raises and the labels reach the output."""
+    tabs = {EW: _cat_table([
+                ("X", "", "", "", "", 100, 90),
+                ("X", "", "", "Disabled", "", 40, 30),
+                ("X", "", "", "Non-disabled", "", 60, 60),
+                ("X", "", "", "", "Urban", 60, 50),
+                ("X", "", "", "", "Rural", 40, 40)]),
+            SC: _cat_table([("Y", "", "", "", "", 100, 90), ("Y", "male", "", "", "", 50, 45),
+                            ("Y", "female", "", "", "", 50, 45)]),
+            NI: _cat_table([("Z", "", "", "", "", 190, 100)] +
+                           [("Z", "", a, "", "", 10, 5) for a in AGE_BINS])}
+    out = uk_table.combine_nations(tabs)
+    assert set(out.loc[out["Nation"] == EW, "Disability Status"]) >= {"Disabled", "Non-disabled"}
+    assert set(out.loc[out["Nation"] == EW, "Urban/Rural"]) >= {"Urban", "Rural"}
+    assert set(out.loc[out["Nation"] == NI, "Age"]) - {""} == set(AGE_BINS)
+
+
+def test_nineteen_age_bins_full_set_accepted():
+    assert len(AGE_BINS) == 19 and AGE_BINS[0] == "0-4" and AGE_BINS[-1] == "90+"
+    tabs = {EW: _cat_table([("X", "", "", "", "", 190, 100)] +
+                           [("X", "", a, "", "", 10, 5) for a in AGE_BINS]),
+            SC: _table([("C", "", "", 300, 270), ("C", "male", "", 140, 130),
+                        ("C", "female", "", 160, 140)]),
+            NI: _table([("D", "", "", 100, 50), ("D", "male", "", 45, 20),
+                        ("D", "female", "", 55, 30)])}
+    out = uk_table.combine_nations(tabs)
+    assert _get(out, EW, age="90+", series="Served") == 5
+
+
+# (c) sums
+def test_sex_categories_not_summing_to_total_raises_naming_sex(tables):
+    tables[EW] = _set_pop(tables[EW], "female", 49)  # male 150 + female 149 != 300
+    with pytest.raises(ValueError, match=_names(EW, "Sex")):
+        uk_table.combine_nations(tables)
+
+
+def test_sex_check_is_per_nation(tables):
+    tables[SC] = _set_pop(tables[SC], "female", 150, la="C")  # 140 + 150 != 300
+    with pytest.raises(ValueError, match=_names(SC, "Sex")):
+        uk_table.combine_nations(tables)
+
+
+@pytest.mark.parametrize("female, raises", [(49.6, False), (49.4, True)])
+def test_sex_tolerance_is_half_a_person(tables, female, raises):
+    """Diff 0.4 persons is accepted, diff 0.6 is rejected (0.5 is the limit)."""
+    tables[EW] = _set_pop(tables[EW], "female", female)
+    if raises:
+        with pytest.raises(ValueError, match=_names(EW, "Sex")):
+            uk_table.combine_nations(tables)
+    else:
+        uk_table.combine_nations(tables)
+
+
+def test_urban_rural_full_set_not_summing_raises_naming_urban_rural(tables):
+    tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
+                             ("X", "", "", "", "Urban", 60, 50),
+                             ("X", "", "", "", "Rural", 39, 30)])  # 99 != 100
+    with pytest.raises(ValueError, match=_names(EW, "Urban/Rural")):
+        uk_table.combine_nations(tables)
+
+
+def test_age_full_set_not_summing_raises_naming_age(tables):
+    tables[EW] = _cat_table([("X", "", "", "", "", 190, 100)] +
+                            [("X", "", a, "", "", 10, 5) for a in AGE_BINS[:-1]] +
+                            [("X", "", "90+", "", "", 9, 5)])  # 189 != 190
+    with pytest.raises(ValueError, match=_names(EW, "Age")):
+        uk_table.combine_nations(tables)
+
+
+def test_partial_age_set_is_not_checked(tables):
+    """Rule: Age is checked only when all 19 bins are present. Two bins that sum
+    to 20 against a total of 100 are accepted (the existing fixtures rely on this)."""
+    tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
+                             ("X", "", "0-4", "", "", 10, 9),
+                             ("X", "", "5-9", "", "", 10, 9)])
+    uk_table.combine_nations(tables)
+
+
+def test_partial_sex_set_is_not_checked(tables):
+    """Rule: Sex is checked only when male AND female are present."""
+    tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
+                             ("X", "male", "", "", "", 50, 45)])
+    uk_table.combine_nations(tables)
+
+
+def test_disability_mismatch_is_not_checked(tables):
+    """Rule: Disability Status is never summed-checked (census base differs, FIX-02)."""
+    tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
+                             ("X", "", "", "Disabled", "", 30, 20),
+                             ("X", "", "", "Non-disabled", "", 60, 50)])  # 90 != 100
+    uk_table.combine_nations(tables)
