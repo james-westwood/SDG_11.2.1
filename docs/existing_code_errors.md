@@ -37,6 +37,13 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 19 | `data_transform.py` | `from convertbng.util import convert_bng`; convertbng 2.x moved it to `cutil`. | Import error (dependency drift, not a logic error). | TASK-04 |
 | 20 | `main.py` | Ran timetables and all three countries unconditionally at import, with bucket downloads. | No way to run E&W alone; importing ran the pipeline. | TASK-06 |
 | 22 | `data_ingest.persistent_exists` / `read_file_if_exists` | Runs `os.chdir(CWD)` on every call; `get_stops_file` ignores its `dir` argument and hard-codes `os.getcwd()/data/stops/Stops.feather`. | Relative paths resolve against the start-up directory, not the caller's; made a test read real data. | TASK-05 (callers resolve paths first); the chdir itself is still there |
+| 23 | `eng_wales_pre_process` (boundaries, lookup) | `drop_duplicates('OA11CD')` keeps the first row of a duplicated OA. | A duplicate with a different LAD is silently resolved to whichever row comes first. | FIX-01 |
+| 24 | `eng_wales_pre_process._build_parts` | Centroid, RUC11, QS303 and LA-name merges have no `validate`. | A duplicate OA in any of them multiplies rows: population counted twice. | FIX-01 |
+| 25 | `eng_wales_pre_process.load_urb_rur` | Anything not in the urban code list maps to "rural", including a null RUC11 code; an OA absent from RUC11 gets NaN and falls out of both Urban and Rural. | Missing codes are counted as rural, or dropped from the urban/rural breakdown. | FIX-01 |
+| 26 | `eng_wales_pre_process._build_parts` | Centroid CRS is overwritten with `config["default_crs"]`, never checked. | A centroid file in another CRS would be relabelled, not reprojected: every distance wrong. | FIX-01 |
+| 27 | `eng_wales_pre_process.load_urb_rur` | dtype key `RU11CD`; the column is `RUC11CD`. | dtype not applied (harmless). | FIX-01 |
+| 28 | `pop_estimates_pre_process.age_pop_by_sex` | Persons uses `Sex IN (1, 2)`; the sex tables use `Sex = 1` / `Sex = 2`. | Any other Sex code is silently dropped from every table. | FIX-01 |
+| 29 | `pop_estimates_pre_process` | An OA in two regional files is summed. | Double-counted population, no error. | FIX-01 |
 | 21 | `scripts/fetch_data.py` `_get` | Sleeps after the final 429 too. | Up to ~630 s wasted before raising. | open (minor) |
 
 ## Found, not yet fixed
