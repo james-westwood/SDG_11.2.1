@@ -45,6 +45,28 @@ def _norm_name(series):
             .str.lower())
 
 
+def _fmt_codes(codes, limit=20):
+    """Comma separated codes, truncated to the first ``limit``."""
+    codes = sorted(str(c) for c in codes)
+    text = ", ".join(codes[:limit])
+    return text + f" ... ({len(codes)} in total)" if len(codes) > limit else text
+
+
+def _assert_unique_oa(df, source):
+    """Raises ValueError naming the OA11CD values that appear more than once."""
+    dups = df.loc[df["OA11CD"].duplicated(keep=False), "OA11CD"].unique()
+    if len(dups):
+        raise ValueError(f"Duplicate OA11CD in {source}: {_fmt_codes(dups)}")
+
+
+def _check_age_lst(age_lst):
+    """The age columns must be exactly '0'..'89','90+', in order."""
+    expected = [str(i) for i in range(90)] + ['90+']
+    if [str(a) for a in age_lst] != expected:
+        raise ValueError("config age_lst must be exactly '0' to '89' then "
+                         f"'90+' in order, got {list(age_lst)}")
+
+
 # ---------------------------------------
 # Load and process each input in turn
 # ---------------------------------------
@@ -161,7 +183,9 @@ def load_oa_la_lookup(data_dir, config):
     if not paths:
         raise FileNotFoundError(
             f"No csv in {os.path.join(data_dir, 'oa_la_mapping', lookup_year)}")
-    return pd.read_csv(paths[0], usecols=["OA11CD", lad_name_col])
+    lookup = pd.read_csv(paths[0], usecols=["OA11CD", lad_name_col])
+    _assert_unique_oa(lookup, "the OA to local authority lookup")
+    return lookup
 
 
 def load_oa_boundaries(data_dir):
@@ -170,7 +194,9 @@ def load_oa_boundaries(data_dir):
         os.path.join(data_dir,
                      "Output_Areas__December_2011__Boundaries_EW_BGC.csv"),
         encoding="utf-8-sig")
-    return ew_oa_boundaries_df[['OA11CD', 'LAD11CD']]
+    ew_oa_boundaries_df = ew_oa_boundaries_df[['OA11CD', 'LAD11CD']]
+    _assert_unique_oa(ew_oa_boundaries_df, "the OA boundaries file")
+    return ew_oa_boundaries_df
 
 
 def _read_pop_sheet(path, sheet, usecols):
@@ -184,6 +210,7 @@ def load_population(data_dir, config):
     path = os.path.join(data_dir, "population_estimates", pop_year,
                         f"pop_estimate_{pop_year}.xlsx")
     age_lst = config['age_lst']
+    _check_age_lst(age_lst)
 
     # Read one sheet at a time, only the columns needed
     cols = ["OA11CD", "All Ages"]
@@ -195,6 +222,14 @@ def load_population(data_dir, config):
         columns={"All Ages": "males_pop"})
     females = _read_pop_sheet(path, f"Mid-{pop_year} Females", cols).rename(
         columns={"All Ages": "fem_pop"})
+
+    for name, sheet in (("persons", persons), ("males", males),
+                        ("females", females)):
+        _assert_unique_oa(sheet, f"the population {name} sheet")
+    persons_nulls = persons.loc[persons.isna().any(axis=1), "OA11CD"]
+    if len(persons_nulls):
+        raise ValueError("Null population or age values for OA11CD: "
+                         f"{_fmt_codes(persons_nulls)}")
 
     ew_pop_df = (persons.merge(males, on="OA11CD", how="left", validate="1:1")
                  .merge(females, on="OA11CD", how="left", validate="1:1"))
@@ -222,8 +257,18 @@ def load_centroids(data_dir, config):
     path = os.path.join(data_dir, 'pop_weighted_centroids', centroid_year)
     if os.path.isdir(path):
         path = di.get_shp_abs_path(path)
-    ew_pop_wtd_centr_df = di.geo_df_from_geospatialfile(path)
-    return ew_pop_wtd_centr_df[['OA11CD', 'geometry']]
+    # read directly: di.geo_df_from_geospatialfile relabels or reprojects
+    ew_pop_wtd_centr_df = gpd.read_file(path)
+
+    # The file's own CRS, before anything is relabelled with the config CRS
+    crs = ew_pop_wtd_centr_df.crs
+    if crs is None or crs.to_epsg() != 27700:
+        raise ValueError("Population weighted centroids must be in EPSG:27700 "
+                         f"(OSGB36 British National Grid), file CRS is {crs}")
+
+    ew_pop_wtd_centr_df = ew_pop_wtd_centr_df[['OA11CD', 'geometry']]
+    _assert_unique_oa(ew_pop_wtd_centr_df, "the population weighted centroids")
+    return ew_pop_wtd_centr_df
 
 
 def load_disability(data_dir):
@@ -250,14 +295,16 @@ def load_disability(data_dir):
     # the nomis export ends with footer lines that are not output areas
     ew_disability_df = ew_disability_df[
         ew_disability_df['OA11CD'].astype(str).str.match(r'^[EW]\d{8}$')]
-    return ew_disability_df.reset_index(drop=True)
+    ew_disability_df = ew_disability_df.reset_index(drop=True)
+    _assert_unique_oa(ew_disability_df, "the QS303 disability file")
+    return ew_disability_df
 
 
 def load_urb_rur(data_dir):
     """Urban or rural classification per OA."""
     ew_urb_rur_df = pd.read_csv(os.path.join(data_dir, 'RUC11_OA11_EW.csv'),
                                 dtype={'OA11CD': 'str',
-                                       'RU11CD': 'category'})
+                                       'RUC11CD': 'str'})
 
     # These are the codes (RUC11CD) mapping to rural and urban descriptions
     urban_dictionary = {'A1': 'Urban major conurbation',
@@ -266,6 +313,12 @@ def load_urb_rur(data_dir):
                         'C2': 'Urban city and town in a sparse setting'}
 
     # mapping to a simple urban or rural classification
+    _assert_unique_oa(ew_urb_rur_df, "the RUC11 file")
+    blank = ew_urb_rur_df.loc[ew_urb_rur_df.RUC11CD.isna()
+                              | (ew_urb_rur_df.RUC11CD.str.strip() == ""),
+                              "OA11CD"]
+    if len(blank):
+        raise ValueError(f"Blank RUC11CD for OA11CD: {_fmt_codes(blank)}")
     ew_urb_rur_df["urb_rur_class"] = (
         ew_urb_rur_df.RUC11CD.map(lambda x: "urban"
                                   if x in urban_dictionary.keys()
@@ -275,9 +328,31 @@ def load_urb_rur(data_dir):
     return ew_urb_rur_df[['OA11CD', 'urb_rur_class']]
 
 
+def _check_no_nulls(ew_df, ew_pop_df, ew_disability_df, lad_code_col,
+                    lad_name_col):
+    """Raises ValueError naming the OAs left without a local authority (code
+    missing, or not in the shapefile), urban/rural class, population, age or
+    disability values."""
+    checks = {
+        "local authority (LAD code missing or not in the shapefile)":
+            [lad_code_col, lad_name_col],
+        "urban/rural class (RUC11 blank or OA absent)": ["urb_rur_class"],
+        "population or age values":
+            [c for c in ew_pop_df.columns if c != "OA11CD"],
+        "disability values":
+            [c for c in ew_disability_df.columns if c != "OA11CD"],
+    }
+    for what, cols in checks.items():
+        bad = ew_df.loc[ew_df[cols].isna().any(axis=1), "OA11CD"]
+        if len(bad):
+            raise ValueError(f"No {what} for OA11CD: {_fmt_codes(bad)}")
+
+
 def _build_parts(data_dir, config):
     """Reads and processes every input; returns the final dataframe and the
     local authority and disability dataframes that are also exported."""
+    _check_age_lst(config['age_lst'])
+
     PreProcessLogger.info('Processing local authority data')
     ew_la_df = load_la(data_dir, config)
 
@@ -312,8 +387,8 @@ def _build_parts(data_dir, config):
     # Local authority code for each OA. The boundaries file gives it
     # directly; where it is absent, fall back to the lookup's name matched,
     # ignoring case and spacing, to the shapefile's names.
-    oa_lad = ew_oa_boundaries_df.drop_duplicates('OA11CD')
-    fallback = ew_oa_la_lookup_df.drop_duplicates('OA11CD').copy()
+    oa_lad = ew_oa_boundaries_df
+    fallback = ew_oa_la_lookup_df.copy()
     fallback['_key'] = _norm_name(fallback[lookup_name_col])
     names_key = la_names.assign(_key=_norm_name(la_names[lad_name_col]))
     fallback = fallback.merge(names_key[['_key', lad_code_col]],
@@ -322,22 +397,29 @@ def _build_parts(data_dir, config):
         columns={lad_code_col: '_lad_fallback'})
 
     # 1 output area centroids are the base: one row per OA
-    ew_df = ew_pop_wtd_centr_df.merge(oa_lad, on="OA11CD", how='left')
-    ew_df = ew_df.merge(fallback, on="OA11CD", how='left')
+    ew_df = ew_pop_wtd_centr_df.merge(oa_lad, on="OA11CD", how='left',
+                                      validate='1:1')
+    ew_df = ew_df.merge(fallback, on="OA11CD", how='left', validate='1:1')
     ew_df[lad_code_col] = ew_df[lad_code_col].fillna(ew_df['_lad_fallback'])
     ew_df = ew_df.drop(columns='_lad_fallback')
 
     # 2 Rural urban classification
-    ew_df = ew_df.merge(ew_urb_rur_df, on="OA11CD", how='left')
+    ew_df = ew_df.merge(ew_urb_rur_df, on="OA11CD", how='left',
+                        validate='1:1')
 
     # 3 Population data
-    ew_df = ew_df.merge(ew_pop_df, on="OA11CD", how='left')
+    ew_df = ew_df.merge(ew_pop_df, on="OA11CD", how='left', validate='1:1')
 
     # 4 Disability data
-    ew_df = ew_df.merge(ew_disability_df, on="OA11CD", how='left')
+    ew_df = ew_df.merge(ew_disability_df, on="OA11CD", how='left',
+                        validate='1:1')
 
     # 5 local authority names (geometry not needed)
-    ew_df = ew_df.merge(la_names, on=lad_code_col, how='left')
+    ew_df = ew_df.merge(la_names, on=lad_code_col, how='left',
+                        validate='m:1')
+
+    _check_no_nulls(ew_df, ew_pop_df, ew_disability_df, lad_code_col,
+                    lad_name_col)
 
     # Convert to geopandas df, centroids as the geometry
     ew_df = gpd.GeoDataFrame(ew_df, geometry='geometry',

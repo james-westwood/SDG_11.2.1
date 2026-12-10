@@ -190,6 +190,31 @@ def create_year_table(con: DuckDBPyConnection, year: int, config: dict) -> str:
     return table_name
 
 
+def _fmt_codes(codes, limit: int = 20) -> str:
+    """Comma separated codes, truncated to the first ``limit``."""
+    codes = sorted(str(c) for c in codes)
+    text = ", ".join(codes[:limit])
+    return text + f" ... ({len(codes)} in total)" if len(codes) > limit else text
+
+
+def validate_year_data(con: DuckDBPyConnection, year: int) -> None:
+    """Raises ValueError for Sex codes other than 1 or 2, or an OA in several regional files."""
+    where = f"ends_with(lower(sheet), '_{int(year)}')"
+    bad_sex = [r[0] for r in con.execute(
+        f"SELECT DISTINCT OA11CD FROM {CACHE_TABLE} WHERE {where} "
+        f"AND (Sex IS NULL OR Sex NOT IN (1, 2))").fetchall()]
+    if bad_sex:
+        raise ValueError(
+            f"Sex codes other than 1 or 2 in the population estimates for OA11CD: "
+            f"{_fmt_codes(bad_sex)}")
+    multi = [r[0] for r in con.execute(
+        f"SELECT OA11CD FROM {CACHE_TABLE} WHERE {where} "
+        f"GROUP BY OA11CD HAVING COUNT(DISTINCT source_file) > 1").fetchall()]
+    if multi:
+        raise ValueError(
+            f"OA11CD found in more than one regional file: {_fmt_codes(multi)}")
+
+
 def query_database(con, query, year=None):
     """Creates a temporary table with the results of the query and returns its name."""
     table_name = f"table_{uuid.uuid4().hex}_{year}"
@@ -315,6 +340,7 @@ def main(input_dir=DEFAULT_INPUT_DIR, db_path=DEFAULT_DB_PATH, output_path=None,
         for xls_file in xls_files:
             load_year_sheet(con, xls_file, year, config["age_lst"])
 
+        validate_year_data(con, year)
         year_table = create_year_table(con, year, config)
         tables = age_pop_by_sex(con, year_table, config=config, year=year)
         for table in tables.values():

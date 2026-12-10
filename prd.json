@@ -83,7 +83,7 @@
       "owner": "ralph",
       "description": "From the M2 review (docs/reviews/M2.md findings 4, 7, 9, 10, 11). In src/pre_processing/eng_wales_pre_process.py: assert unique OA11CD on the centroid base and every side table; add validate='m:1' (or '1:1') to every OA merge; fail with the offending OA11CD codes if any OA ends up with null LAD11CD, null urb_rur_class/RUC11 code, or null population/disability/age values; assert centroid CRS is EPSG:27700 (and that stops Easting/Northing are used as 27700 in SDG_eng_wales.py); assert config age_lst is exactly '0'..'89','90+' in order. In src/pre_processing/pop_estimates_pre_process.py: reject Sex codes other than 1 or 2 and an OA11CD appearing in more than one regional file. Do not change the method.",
       "acceptance_criteria": "Unit tests: each bad input (duplicate OA in RUC11, QS303, boundaries and centroids; missing RUC11 code; missing LAD; wrong CRS; reordered age_lst; Sex=3; OA in two regional files) raises a clear error naming the OA(s); good fixtures still pass. Real data still gives 181,408 OAs and 56,170,927 persons.",
-      "completed": false,
+      "completed": true,
       "priority": 4
     },
     {
