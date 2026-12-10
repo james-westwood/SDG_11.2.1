@@ -12,11 +12,23 @@ API under test. src/main.py is being rewritten to this contract:
   ``check_data() -> list[str]`` (missing paths), ``run_pop_estimates()``, ``run_ew_pre_process()``,
   ``run_timetables()``, ``run_country(name, las)``. ``run_country`` is called positionally.
 - Output checks read module globals ``POP_ESTIMATE_PATH`` and ``EW_PREPROCESSED_PATH``
-  (``pathlib.Path``) at call time. A stage whose output exists is skipped.
+  (``pathlib.Path``) at call time.
+- Input locations are module globals too, read at call time and patched by these tests (FIX-03):
+  ``POP_INPUT_DIR`` (``pathlib.Path``, the directory holding the 2002-2012 ``.xls`` inputs) and
+  ``EW_INPUT_PATHS`` (``list[pathlib.Path]``, the E&W inputs other than the population workbook).
+  Only ``.xls`` files directly in ``POP_INPUT_DIR`` count for the population rule. Missing input
+  files are ignored by the staleness check.
+- Staleness rules (mtime based, ``os.stat().st_mtime``):
+  - ``run_pop_estimates`` runs when ``POP_ESTIMATE_PATH`` is missing, or when any ``.xls`` in
+    ``POP_INPUT_DIR`` is newer than ``POP_ESTIMATE_PATH``. Otherwise it is skipped.
+  - ``run_ew_pre_process`` runs when ``EW_PREPROCESSED_PATH`` is missing, when
+    ``POP_ESTIMATE_PATH`` or any path in ``EW_INPUT_PATHS`` is newer than ``EW_PREPROCESSED_PATH``,
+    or when ``run_pop_estimates`` rebuilt the workbook earlier in the same run. Otherwise it is skipped.
 - ``load_config() -> dict`` with keys ``countries`` (default ``['eng_wales']``) and
   ``run_timetables`` (default ``False``).
 - Run order: check_data -> run_timetables (only when enabled) -> run_pop_estimates (if its output
-  is missing) -> run_ew_pre_process (if its output is missing) -> run_country for each country in order.
+  is missing or stale) -> run_ew_pre_process (if its output is missing or stale) -> run_country for
+  each country in order.
 - ``run_country('eng_wales', las)`` calls ``SDG_eng_wales.main(['--las', las])`` when ``las`` is given.
 - Each stage logs at INFO before it runs.
 
@@ -28,9 +40,11 @@ from __future__ import annotations
 
 import importlib.util
 import logging
+import os
 import runpy
 import subprocess
 import sys
+import time
 import types
 from pathlib import Path
 
@@ -128,6 +142,9 @@ def _install(
     cfg = DEFAULT_CONFIG if config is None else config
     monkeypatch.setattr(mod, "POP_ESTIMATE_PATH", pop_path)
     monkeypatch.setattr(mod, "EW_PREPROCESSED_PATH", ew_path)
+    # FIX-03 input locations: empty by default, so no existing test depends on data/.
+    monkeypatch.setattr(mod, "POP_INPUT_DIR", tmp_path / "inputs_2002_2012", raising=False)
+    monkeypatch.setattr(mod, "EW_INPUT_PATHS", [], raising=False)
     monkeypatch.setattr(mod, "load_config", lambda: dict(cfg))
     monkeypatch.setattr(mod, "check_data", spy("check_data", list(missing)))
     monkeypatch.setattr(mod, "run_timetables", spy("run_timetables"))
@@ -395,3 +412,170 @@ def test_config_yaml_declares_countries_and_run_timetables_defaults() -> None:
 
     assert cfg.get("countries") == ["eng_wales"]
     assert cfg.get("run_timetables") is False
+
+
+# ---------------------------------------------------------------------------
+# FIX-03: stale stage outputs are rebuilt, fresh ones are skipped
+# ---------------------------------------------------------------------------
+# Fixed epoch times, so mtimes never depend on when the test runs. HOUR apart keeps
+# the ordering unambiguous.
+HOUR = 3600
+MTIME_BASE = 1_700_000_000
+
+
+def _touch(path: Path, mtime: float, data: bytes = b"") -> Path:
+    """Create ``path`` (and parents) and set its mtime explicitly."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    os.utime(path, (mtime, mtime))
+    return path
+
+
+def _ew_inputs(tmp_path: Path) -> list[Path]:
+    base = tmp_path / "ew_inputs"
+    return [base / "RUC11_OA11_EW.csv", base / "LAD_Dec_2011_EW_BGC.shp"]
+
+
+def test_ew_pre_reruns_when_pop_workbook_is_newer_than_ew_output(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+    monkeypatch.setattr(main_mod, "EW_INPUT_PATHS", _ew_inputs(tmp_path), raising=False)
+    _touch(main_mod.EW_PREPROCESSED_PATH, MTIME_BASE)
+    _touch(main_mod.POP_ESTIMATE_PATH, MTIME_BASE + HOUR)
+    for path in _ew_inputs(tmp_path):
+        _touch(path, MTIME_BASE)
+
+    rc = main_mod.main([])
+
+    assert rc == 0
+    assert _order(calls) == [
+        "check_data",
+        "run_ew_pre_process",
+        "run_country(eng_wales)",
+    ], "ew_df.geojson is older than the population workbook, so E&W pre-processing must rerun"
+
+
+def test_ew_pre_reruns_when_an_ew_input_file_is_newer_than_ew_output(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+    inputs = _ew_inputs(tmp_path)
+    monkeypatch.setattr(main_mod, "EW_INPUT_PATHS", inputs, raising=False)
+    _touch(main_mod.EW_PREPROCESSED_PATH, MTIME_BASE)
+    _touch(main_mod.POP_ESTIMATE_PATH, MTIME_BASE - HOUR)
+    _touch(inputs[0], MTIME_BASE)
+    _touch(inputs[1], MTIME_BASE + HOUR)  # only the second E&W input is newer
+
+    main_mod.main([])
+
+    assert "run_ew_pre_process" in _order(calls), (
+        "an E&W input newer than ew_df.geojson must force E&W pre-processing to rerun"
+    )
+
+
+def test_ew_pre_is_skipped_when_ew_output_is_newer_than_all_its_inputs(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+    inputs = _ew_inputs(tmp_path)
+    monkeypatch.setattr(main_mod, "EW_INPUT_PATHS", inputs, raising=False)
+    _touch(main_mod.POP_ESTIMATE_PATH, MTIME_BASE + HOUR)
+    for path in inputs:
+        _touch(path, MTIME_BASE)
+    _touch(main_mod.EW_PREPROCESSED_PATH, MTIME_BASE + 2 * HOUR)  # newest of everything
+
+    main_mod.main([])
+
+    assert "run_ew_pre_process" not in _order(calls), (
+        "ew_df.geojson is newer than every E&W input, so pre-processing must be skipped"
+    )
+    assert _order(calls) == ["check_data", "run_country(eng_wales)"]
+
+
+def test_pop_stage_reruns_when_an_xls_in_input_dir_is_newer_than_workbook(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+    pop_in = tmp_path / "inputs_2002_2012"
+    monkeypatch.setattr(main_mod, "POP_INPUT_DIR", pop_in, raising=False)
+    _touch(main_mod.POP_ESTIMATE_PATH, MTIME_BASE)
+    _touch(pop_in / "mye_2002.xls", MTIME_BASE - HOUR)
+    _touch(pop_in / "mye_2012.xls", MTIME_BASE + HOUR)  # one .xls is newer than the workbook
+
+    main_mod.main([])
+
+    assert "run_pop_estimates" in _order(calls), (
+        "a 2002-2012 .xls newer than pop_estimate_2011.xlsx must trigger a population rebuild"
+    )
+    assert _order(calls).index("run_pop_estimates") < _order(calls).index("run_country(eng_wales)")
+
+
+def test_pop_stage_is_skipped_when_workbook_is_newer_than_every_xls(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+    pop_in = tmp_path / "inputs_2002_2012"
+    monkeypatch.setattr(main_mod, "POP_INPUT_DIR", pop_in, raising=False)
+    _touch(pop_in / "mye_2002.xls", MTIME_BASE)
+    _touch(pop_in / "mye_2012.xls", MTIME_BASE + HOUR)
+    _touch(main_mod.POP_ESTIMATE_PATH, MTIME_BASE + 2 * HOUR)
+    _touch(main_mod.EW_PREPROCESSED_PATH, MTIME_BASE + 3 * HOUR)
+
+    main_mod.main([])
+
+    assert "run_pop_estimates" not in _order(calls)
+
+
+def test_non_xls_files_in_input_dir_do_not_trigger_pop_rebuild(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+    pop_in = tmp_path / "inputs_2002_2012"
+    monkeypatch.setattr(main_mod, "POP_INPUT_DIR", pop_in, raising=False)
+    _touch(main_mod.POP_ESTIMATE_PATH, MTIME_BASE)
+    _touch(main_mod.EW_PREPROCESSED_PATH, MTIME_BASE + 2 * HOUR)
+    _touch(pop_in / "notes.csv", MTIME_BASE + HOUR)
+    _touch(pop_in / "mye_2012.xlsx", MTIME_BASE + HOUR)
+
+    main_mod.main([])
+
+    assert "run_pop_estimates" not in _order(calls), (
+        "only .xls files in the input dir are inputs to the population workbook"
+    )
+
+
+def test_rebuilt_pop_workbook_forces_ew_pre_even_when_ew_output_looks_fresh(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+    pop_in = tmp_path / "inputs_2002_2012"
+    inputs = _ew_inputs(tmp_path)
+    monkeypatch.setattr(main_mod, "POP_INPUT_DIR", pop_in, raising=False)
+    monkeypatch.setattr(main_mod, "EW_INPUT_PATHS", inputs, raising=False)
+    _touch(main_mod.POP_ESTIMATE_PATH, MTIME_BASE)
+    _touch(pop_in / "mye_2012.xls", MTIME_BASE + HOUR)
+    for path in inputs:
+        _touch(path, MTIME_BASE)
+    # ew_df.geojson is dated in the future, so after the rebuild the workbook (dated now)
+    # is still older than it. Only the "rebuilt in this run" rule can force a rerun.
+    future = time.time() + 24 * HOUR
+    _touch(main_mod.EW_PREPROCESSED_PATH, future)
+
+    def rebuild_pop(*args):
+        calls.append(("run_pop_estimates", args, len(caplog.records)))
+        main_mod.POP_ESTIMATE_PATH.write_bytes(b"rebuilt")  # the real stage rewrites the workbook
+
+    monkeypatch.setattr(main_mod, "run_pop_estimates", rebuild_pop)
+
+    main_mod.main([])
+
+    assert main_mod.POP_ESTIMATE_PATH.stat().st_mtime < main_mod.EW_PREPROCESSED_PATH.stat().st_mtime, (
+        "test premise: input mtimes alone must say ew_df.geojson is fresh"
+    )
+    assert _order(calls) == [
+        "check_data",
+        "run_pop_estimates",
+        "run_ew_pre_process",
+        "run_country(eng_wales)",
+    ], "a population workbook rebuilt in this run must force E&W pre-processing to rerun"

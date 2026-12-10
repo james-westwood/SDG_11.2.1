@@ -5,8 +5,9 @@
     .venv/bin/python src/main.py --las E06000001,E06000002
 
 Stages, in order: data check (scripts/fetch_data.py), timetables (if config
-run_timetables), population estimates and E&W pre-processing (each skipped when
-its output exists), then one run per country. Importing this module runs nothing.
+run_timetables), population estimates and E&W pre-processing (each run when its
+output is missing or an input is newer, otherwise skipped), then one run per
+country. Importing this module runs nothing.
 """
 
 import argparse
@@ -24,7 +25,17 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(Path(__file__).resolve().parent))
 
 POP_ESTIMATE_PATH = Path("data/population_estimates/2011/pop_estimate_2011.xlsx")
+POP_INPUT_DIR = Path("data/population_estimates/2002-2012")
 EW_PREPROCESSED_PATH = Path("data/eng_wales_preprocessed/ew_df.geojson")
+# E&W inputs other than the population workbook (data_sources.md); a directory counts by its newest file
+EW_INPUT_PATHS = [
+    Path("data/LA_shp/2011"),
+    Path("data/oa_la_mapping/2011"),
+    Path("data/Output_Areas__December_2011__Boundaries_EW_BGC.csv"),
+    Path("data/pop_weighted_centroids/2011"),
+    Path("data/disability_status/nomis_QS303.csv"),
+    Path("data/RUC11_OA11_EW.csv"),
+]
 BUS_HSS_PATH = Path("data/england_bus_timetable/bus_highly_serviced_stops.feather")
 TRAIN_HSS_PATH = Path("data/england_train_timetable/train_highly_serviced_stops.feather")
 
@@ -35,6 +46,27 @@ logger.setLevel(logging.INFO)
 def load_config() -> dict:
     with open(REPO_ROOT / "config.yaml", encoding="utf-8") as fh:
         return yaml.safe_load(fh)
+
+
+def newest_mtime_ns(path: Path) -> int | None:
+    """Modification time in ns of a file, or the newest file inside a directory. None if missing."""
+    if path.is_dir():
+        return max((p.stat().st_mtime_ns for p in path.rglob("*") if p.is_file()), default=None)
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return None
+
+
+def stage_reason(output: Path, inputs: list[Path]) -> str | None:
+    """Why a stage must run: its output is missing, or an input is newer. None means skip."""
+    out_mtime = newest_mtime_ns(output)
+    if out_mtime is None:
+        return f"{output} is missing"
+    newer = [p for p in inputs if (mtime := newest_mtime_ns(p)) is not None and mtime > out_mtime]
+    if newer:
+        return "newer input(s): " + ", ".join(str(p) for p in newer)
+    return None
 
 
 def check_data() -> list[str]:
@@ -106,17 +138,24 @@ def main(argv: list[str] | None = None) -> int:
         logger.info("Running timetables")
         run_timetables()
 
-    if not POP_ESTIMATE_PATH.exists():
-        logger.info("Running population estimates pre-processing")
+    pop_reason = stage_reason(POP_ESTIMATE_PATH, sorted(POP_INPUT_DIR.glob("*.xls")))
+    pop_rebuilt = False
+    if pop_reason:
+        logger.info(f"Running population estimates pre-processing: {pop_reason}")
+        before = newest_mtime_ns(POP_ESTIMATE_PATH)
         run_pop_estimates()
+        pop_rebuilt = newest_mtime_ns(POP_ESTIMATE_PATH) != before
     else:
-        logger.info("Population estimates already exist, skipping")
+        logger.info("Population estimates are up to date, skipping")
 
-    if not EW_PREPROCESSED_PATH.exists():
-        logger.info("Running England and Wales pre-processing")
+    ew_reason = stage_reason(EW_PREPROCESSED_PATH, [POP_ESTIMATE_PATH, *EW_INPUT_PATHS])
+    if ew_reason is None and pop_rebuilt:
+        ew_reason = "population workbook was rebuilt in this run"
+    if ew_reason:
+        logger.info(f"Running England and Wales pre-processing: {ew_reason}")
         run_ew_pre_process()
     else:
-        logger.info("England and Wales pre-processing output already exists, skipping")
+        logger.info("England and Wales pre-processing output is up to date, skipping")
 
     logger.info("Running country specific pipelines")
     for country in countries:
