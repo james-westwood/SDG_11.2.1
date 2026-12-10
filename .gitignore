@@ -139,6 +139,7 @@ dmypy.json
 *.txt
 *.xlsx
 *.xml
+!tests/fixtures/*.xml
 *.zip
 
 

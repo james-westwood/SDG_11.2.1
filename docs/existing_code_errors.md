@@ -46,6 +46,9 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 29 | `pop_estimates_pre_process` | An OA in two regional files is summed. | Double-counted population, no error. | FIX-01 |
 | 30 | `data_transform.disab_disagg` (Scotland/NI path) | Non-disabled = `pop_count - disabled`, and both are rescaled as `round(pop_count * census_share)`. | Different base from E&W; if census disabled exceeds the OA estimate, the share is > 1 and non-disabled goes negative. Unverified on real data. | open (TASK-10/11) |
 | 31 | `data_transform.disab_disagg` | `.astype(int)` after 0/0 when an OA has `pop_count` 0. | Crash. | open (TASK-10/11) |
+| 32 | `data_sources.md` | `station_locations.csv` described as keyed on TIPLOC; `SDG_train_timetable.py` joins MSN `crs_code` to `station_code`. | Anyone rebuilding the lost file from the docs would key it wrongly: every station gets NaN coordinates. | TASK-07 |
+| 33 | `SDG_train_timetable.py` | `config['station_locations']` builds a path, then `'station_locations.csv'` is hard-coded again. | Config value ignored. | open |
+| 34 | `SDG_train_timetable.py` | `msn_df.drop_duplicates(subset=['crs_code'])` keeps an arbitrary TIPLOC per CRS ("tiploc_code is unique, but crs_code isnt"). | The kept TIPLOC may not be the one with services: a station could drop out of the highly-serviced set. | open (TASK-08) |
 | 21 | `scripts/fetch_data.py` `_get` | Sleeps after the final 429 too. | Up to ~630 s wasted before raising. | open (minor) |
 
 ## Found, not yet fixed

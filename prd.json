@@ -127,7 +127,7 @@
       "owner": "ralph",
       "description": "Rebuild data/england_train_timetable/station_locations.csv (lost with the bucket; columns station_code, latitude, longitude). station_code must match the station codes the train timetable code uses: read src/time_table/ to find which code (TIPLOC or CRS) it joins on. Build it from NaPTAN rail stations (StopType 'RLY', or the RailReferences data in NaPTAN) and add a step to scripts/fetch_data.py that creates it.",
       "acceptance_criteria": "tests/test_station_locations.py: on a fixture NaPTAN extract, output has the three columns, no duplicate station_code, lat/lon within GB bounds; the code used matches what src/time_table reads (assert the column name the train pipeline joins on).",
-      "completed": false,
+      "completed": true,
       "priority": 5
     },
     {
