@@ -227,7 +227,7 @@
       "owner": "ralph",
       "description": "Add scripts/qa_checks.py (original issue #352) that reads the results and writes docs/qa_report.md: per-nation and per-LA population totals vs the 2011 census figures (tolerance 0.5%); proportions in [0,1]; males+females = persons; no LA missing; the 10 LAs with the highest and lowest proportions listed for a sense check. Exit non-zero if any check fails.",
       "acceptance_criteria": "tests/test_qa_checks.py: on a fixture results table, each check passes on good data and fails on a crafted bad row (pop mismatch, proportion 1.2, sex sum mismatch, missing LA).",
-      "completed": false,
+      "completed": true,
       "priority": 10,
       "note": "Original issues #352, #423"
     },
