@@ -1,0 +1,437 @@
+"""TASK-05: England and Wales calculation (src/SDG_eng_wales.py), synthetic fixture.
+
+API these tests require (the module is currently module-level script code, so they are red):
+
+    SDG_eng_wales.calculate(ew_df, stops_df, config, las=None) -> pd.DataFrame
+        Pure, no file IO.
+        ew_df    GeoDataFrame, one row per OA, EPSG:27700 centroid geometry, TASK-04 columns:
+                 OA11CD, LAD11CD, LAD11NM, pop_count, males_pop, fem_pop, age bins "0-4".."90+",
+                 disab_ltd_lot, disab_ltd_little, disab_not_ltd, urb_rur_class ("urban"/"rural").
+        stops_df plain DataFrame in raw NaPTAN layout (ATCOCode, NaptanCode, CommonName, Easting,
+                 Northing, StopType, Status). ALL stops are used (no highly-serviced filter yet).
+                 Capacity comes from StopType: BCT/BCS bus = low (500 m), RLY/MET rail/metro =
+                 high (1000 m).
+        config   dict from config.yaml (low_cap_buffer, high_cap_buffer, calculation_year).
+        las      optional list of LAD11CD; only those LAs are calculated and returned.
+        Returns the final long-format results table with the columns of data_output.reorder_final_df
+        (Year, Sex, Age, Disability Status, Local Authority, Urban/Rural, Series,
+        Observation Status, Unit Multiplier, Unit Measure, Value). Local Authority is LAD11NM.
+        Total rows have blank Sex/Age/Disability/Urban-Rural; Series "" is the group total,
+        "Served"/"Unserved" with Unit Measure "individual" are counts, with "percent" are percentages.
+        Sex values "male"/"female"; Disability Status "Disabled" (lot+little) / "Non-disabled"
+        (not limited); Urban/Rural "Urban"/"Rural".
+
+    SDG_eng_wales.main(argv=None)
+        Options: --las E06...,E08... (comma-separated LAD11CD), plus path overrides
+        --ew-df, --stops (Stops.feather), --output so tests never touch real data/outputs.
+        Defaults come from config.yaml.
+
+Boundary behaviour asserted: a centroid exactly on a buffer edge (500.0 m due north of a bus
+stop, 1000.0 m due east of a rail stop) IS served (inclusive, "inside or on the buffer").
+
+Fixture geometry (EPSG:27700, metres). Stops: bus1 BCT (100000,200000); bus2 BCS (100000,200200);
+rail RLY (110000,200000); bus3 BCT (120000,200000).
+LA A = E06000001 "Alpha", LA B = E06000002 "Beta" (the LA a stop "belongs" to is irrelevant to the
+method: served if the centroid is in ANY stop's buffer).
+"""
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import pytest
+import yaml
+from shapely.geometry import Point
+
+import SDG_eng_wales as sdg
+
+AGE_BINS = ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44",
+            "45-49", "50-54", "55-59", "60-64", "65-69", "70-74", "75-79", "80-84", "85-89",
+            "90+"]
+
+# (OA, LAD, x, y, male, female, {age: n}, lot, little, not_ltd, urb_rur, served?)
+_OAS = [
+    # LA A. A1: 400 m from bus1 and 447 m from bus2 (two stops, must count once).
+    ("A1", "A", 100400, 200000, 60, 40, {"0-4": 10, "25-29": 50, "65-69": 40}, 5, 15, 80, "urban"),
+    # A2: 700 m from bus1, 728 m from bus2, far from rail: not served.
+    ("A2", "A", 100700, 200000, 90, 110, {"5-9": 20, "25-29": 100, "85-89": 80}, 30, 20, 150, "rural"),
+    # A3: 900 m from rail: served (high capacity 1000 m).
+    ("A3", "A", 110900, 200000, 140, 160, {"0-4": 30, "40-44": 200, "90+": 70}, 10, 40, 250, "urban"),
+    # A4: exactly 1000.0 m from rail: boundary, served.
+    ("A4", "A", 111000, 200000, 25, 25, {"25-29": 50}, 0, 10, 40, "rural"),
+    # A5: 1100 m from rail: not served.
+    ("A5", "A", 110000, 201100, 30, 40, {"0-4": 20, "65-69": 50}, 7, 3, 60, "urban"),
+    # LA B. B1: 300 m from bus3: served.
+    ("B1", "B", 120300, 200000, 200, 200, {"0-4": 50, "25-29": 300, "65-69": 50}, 20, 30, 350, "urban"),
+    # B2: exactly 500.0 m due north of bus3: boundary, served.
+    ("B2", "B", 120000, 200500, 30, 50, {"5-9": 30, "25-29": 50}, 8, 2, 70, "rural"),
+    # B3: sits in LA B but 316 m from bus1 (a stop in LA A's area): served by the other LA's stop.
+    ("B3", "B", 100300, 199900, 70, 50, {"0-4": 20, "40-44": 100}, 12, 8, 100, "rural"),
+    # B4: far from everything: not served.
+    ("B4", "B", 130000, 210000, 250, 250, {"25-29": 500}, 50, 50, 400, "urban"),
+]
+_LA = {"A": ("E06000001", "Alpha"), "B": ("E06000002", "Beta")}
+
+
+@pytest.fixture(scope="module")
+def config():
+    with open("config.yaml", encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+def _ew_df():
+    rows = []
+    for oa, la, x, y, m, f, ages, lot, little, notl, ur in _OAS:
+        row = {"OA11CD": oa, "LAD11CD": _LA[la][0], "LAD11NM": _LA[la][1],
+               "pop_count": m + f, "males_pop": m, "fem_pop": f,
+               "disab_ltd_lot": lot, "disab_ltd_little": little, "disab_not_ltd": notl,
+               "urb_rur_class": ur, "geometry": Point(x, y)}
+        row.update({b: ages.get(b, 0) for b in AGE_BINS})
+        assert sum(ages.values()) == m + f == lot + little + notl  # fixture self-consistency
+        rows.append(row)
+    return gpd.GeoDataFrame(rows, geometry="geometry", crs="EPSG:27700")
+
+
+def _stops_df():
+    return pd.DataFrame({
+        "ATCOCode": ["bus1", "bus2", "rail", "bus3"],
+        "NaptanCode": ["b1", "b2", "r1", "b3"],
+        "CommonName": ["Bus One", "Bus Two", "Rail", "Bus Three"],
+        "Easting": [100000, 100000, 110000, 120000],
+        "Northing": [200000, 200200, 200000, 200000],
+        "StopType": ["BCT", "BCS", "RLY", "BCT"],
+        "Status": ["active"] * 4,
+    })
+
+
+@pytest.fixture
+def results(config):
+    return sdg.calculate(_ew_df(), _stops_df(), config)
+
+
+_BLANK = {"Sex": None, "Age": None, "Disability Status": None, "Urban/Rural": None}
+
+
+def _get(res, la, series, measure, **dims):
+    """Value for one cell; unspecified disaggregation columns must be blank."""
+    want = {**_BLANK, **dims}
+    mask = (res["Local Authority"] == la) & (res["Series"].fillna("") == series) \
+        & (res["Unit Measure"] == measure)
+    for col, v in want.items():
+        blank = res[col].isna() | (res[col].astype(str) == "")
+        mask &= blank if v is None else (res[col] == v)
+    sel = res[mask]
+    assert len(sel) == 1, f"expected exactly one row for {la} {series!r} {measure} {dims}, got {len(sel)}"
+    return float(sel["Value"].iloc[0])
+
+
+def _check(res, la, total, served, **dims):
+    assert _get(res, la, "", "individual", **dims) == total
+    assert _get(res, la, "Served", "individual", **dims) == served
+    assert _get(res, la, "Unserved", "individual", **dims) == total - served
+    assert _get(res, la, "Served", "percent", **dims) == pytest.approx(served / total * 100, abs=0.006)
+    assert _get(res, la, "Unserved", "percent", **dims) == pytest.approx(
+        (total - served) / total * 100, abs=0.006)
+
+
+# ---- per-LA totals --------------------------------------------------------------------------
+
+def test_la_totals_served_proportion(results):
+    # A: A1 100 + A3 300 + A4 50 served of 720; B: B1 400 + B2 80 + B3 120 of 1100
+    _check(results, "Alpha", 720, 450)
+    _check(results, "Beta", 1100, 600)
+
+
+def test_year_column_is_calculation_year(results):
+    assert set(results["Year"].astype(str)) == {"2011"}
+
+
+def test_output_columns_and_order(results):
+    assert list(results.columns) == [
+        "Year", "Sex", "Age", "Disability Status", "Local Authority", "Urban/Rural", "Series",
+        "Observation Status", "Unit Multiplier", "Unit Measure", "Value"]
+
+
+def test_only_the_two_las_appear(results):
+    assert set(results["Local Authority"]) == {"Alpha", "Beta"}
+
+
+# ---- buffers by capacity --------------------------------------------------------------------
+
+def test_bus_400m_served_700m_not_rail_900m_served(results):
+    # Isolated through the urban/rural split of A: urban = A1(400 m bus), A3(900 m rail),
+    # A5(1100 m rail, unserved); rural = A2(700 m bus, unserved), A4(1000 m rail edge).
+    _check(results, "Alpha", 470, 400, **{"Urban/Rural": "Urban"})
+    _check(results, "Alpha", 250, 50, **{"Urban/Rural": "Rural"})
+
+
+def test_bus_buffer_not_widened_to_rail_buffer(config):
+    # Only a bus stop: A3 (900 m from where the rail stop would be) is not near it; and an OA
+    # 900 m from a bus stop must NOT be served (low capacity is 500 m, not 1000 m).
+    ew = _ew_df()
+    ew = ew[ew.OA11CD.isin(["A1", "A2", "A3"])].copy()
+    ew.loc[ew.OA11CD == "A3", "geometry"] = Point(100900, 200000)  # 900 m from bus1
+    stops = _stops_df()[lambda d: d.ATCOCode == "bus1"]
+    res = sdg.calculate(ew, stops, config)
+    _check(res, "Alpha", 600, 100)  # only A1 (100); A3 (300) and A2 (200) unserved
+
+
+def test_rail_stop_does_not_serve_beyond_1000m(config):
+    ew = _ew_df()
+    ew = ew[ew.OA11CD.isin(["A3", "A5"])].copy()
+    ew.loc[ew.OA11CD == "A5", "geometry"] = Point(110000, 201000.5)  # 1000.5 m from rail
+    res = sdg.calculate(ew, _stops_df()[lambda d: d.ATCOCode == "rail"], config)
+    _check(res, "Alpha", 370, 300)
+
+
+def test_metro_stop_type_is_high_capacity(config):
+    ew = _ew_df()
+    ew = ew[ew.OA11CD == "A3"].copy()  # 900 m from (110000,200000)
+    stops = _stops_df()[lambda d: d.ATCOCode == "rail"].assign(StopType="MET")
+    res = sdg.calculate(ew, stops, config)
+    _check(res, "Alpha", 300, 300)
+
+
+def test_boundary_exactly_on_buffer_edge_is_served(results):
+    # B2 is exactly 500.0 m from bus3 (the only stop within 1 km of it): inclusive.
+    _check(results, "Beta", 200, 200, **{"Urban/Rural": "Rural"})  # B2 80 + B3 120
+    # A4 is exactly 1000.0 m from rail: included in Alpha rural served = 50 (see above).
+
+
+def test_stop_in_other_la_serves_centroid(results):
+    # B3 (LA B) is served only by bus1/bus2 near LA A's OAs; method is "inside any buffer".
+    # Beta served males: B1 200 + B2 30 + B3 70 = 300 (B3 contributes only via that stop).
+    _check(results, "Beta", 550, 300, Sex="male")
+
+
+def test_oa_near_two_stops_counted_once(config):
+    ew = _ew_df()
+    ew = ew[ew.OA11CD == "A1"].copy()  # within 500 m of bus1 AND bus2
+    res = sdg.calculate(ew, _stops_df()[lambda d: d.ATCOCode.isin(["bus1", "bus2"])], config)
+    _check(res, "Alpha", 100, 100)
+    assert _get(res, "Alpha", "Served", "percent") <= 100.0
+
+
+# ---- breakdowns -----------------------------------------------------------------------------
+
+def test_sex_breakdown(results):
+    _check(results, "Alpha", 345, 225, Sex="male")
+    _check(results, "Alpha", 375, 225, Sex="female")
+    _check(results, "Beta", 550, 300, Sex="male")
+    _check(results, "Beta", 550, 300, Sex="female")
+
+
+def test_age_breakdown(results):
+    alpha = {"0-4": (60, 40), "5-9": (20, 0), "25-29": (200, 100), "40-44": (200, 200),
+             "65-69": (90, 40), "85-89": (80, 0), "90+": (70, 70)}
+    beta = {"0-4": (70, 70), "5-9": (30, 30), "25-29": (850, 350), "40-44": (100, 100),
+            "65-69": (50, 50)}
+    for age, (tot, srv) in alpha.items():
+        _check(results, "Alpha", tot, srv, Age=age)
+    for age, (tot, srv) in beta.items():
+        _check(results, "Beta", tot, srv, Age=age)
+
+
+def test_age_bins_sum_to_la_total_and_served(results):
+    for la, tot, srv in [("Alpha", 720, 450), ("Beta", 1100, 600)]:
+        sub = results[(results["Local Authority"] == la) & results["Age"].notna()
+                      & (results["Unit Measure"] == "individual")]
+        sub = sub.assign(Value=sub["Value"].astype(float))
+        assert sub[sub.Series.fillna("") == ""]["Value"].sum() == tot
+        assert sub[sub.Series == "Served"]["Value"].sum() == srv
+
+
+def test_disability_breakdown(results):
+    _check(results, "Alpha", 140, 80, **{"Disability Status": "Disabled"})
+    _check(results, "Alpha", 580, 370, **{"Disability Status": "Non-disabled"})
+    _check(results, "Beta", 180, 80, **{"Disability Status": "Disabled"})
+    _check(results, "Beta", 920, 520, **{"Disability Status": "Non-disabled"})
+
+
+def test_urban_rural_breakdown_beta(results):
+    _check(results, "Beta", 900, 400, **{"Urban/Rural": "Urban"})
+    _check(results, "Beta", 200, 200, **{"Urban/Rural": "Rural"})
+
+
+def test_each_breakdown_sums_to_la_total(results):
+    for la, tot in [("Alpha", 720), ("Beta", 1100)]:
+        la_rows = results[(results["Local Authority"] == la) & (results["Unit Measure"] == "individual")]
+        la_rows = la_rows.assign(Value=la_rows["Value"].astype(float))
+        for col in ["Sex", "Disability Status", "Urban/Rural"]:
+            grp = la_rows[la_rows[col].notna() & (la_rows[col].astype(str) != "")]
+            assert grp[grp.Series.fillna("") == ""]["Value"].sum() == tot, col
+
+
+def test_served_plus_unserved_equals_total_and_percent_in_range(results):
+    ind = results[results["Unit Measure"] == "individual"].copy()
+    ind["Value"] = ind["Value"].astype(float)
+    key = ["Local Authority", "Sex", "Age", "Disability Status", "Urban/Rural"]
+    grp = ind.fillna({c: "" for c in key}).groupby(key)
+    for _, g in grp:
+        tot = g[g.Series.fillna("") == ""]["Value"].iloc[0]
+        srv = g[g.Series == "Served"]["Value"].iloc[0]
+        uns = g[g.Series == "Unserved"]["Value"].iloc[0]
+        assert srv + uns == tot
+        assert 0 <= srv <= tot
+    pct = results[results["Unit Measure"] == "percent"]["Value"].astype(float)
+    assert len(pct) > 0
+    assert ((pct >= 0) & (pct <= 100)).all()
+
+
+# ---- --las ----------------------------------------------------------------------------------
+
+def test_las_limits_calculation_to_listed_las(config):
+    res = sdg.calculate(_ew_df(), _stops_df(), config, las=["E06000001"])
+    assert set(res["Local Authority"]) == {"Alpha"}
+    _check(res, "Alpha", 720, 450)
+
+
+def test_las_second_la_only(config):
+    res = sdg.calculate(_ew_df(), _stops_df(), config, las=["E06000002"])
+    assert set(res["Local Authority"]) == {"Beta"}
+    # Beta's B3 is still served by stops outside the LA's own OAs
+    _check(res, "Beta", 1100, 600)
+
+
+def test_main_las_option_writes_only_listed_las(tmp_path, config):
+    ew_path = tmp_path / "ew_df.geojson"
+    stops_path = tmp_path / "Stops.feather"
+    out = tmp_path / "out.csv"
+    _ew_df().to_file(ew_path, driver="GeoJSON")
+    _stops_df().to_feather(stops_path)
+    sdg.main(["--las", "E06000002", "--ew-df", str(ew_path), "--stops", str(stops_path),
+              "--output", str(out)])
+    res = pd.read_csv(out)
+    assert set(res["Local Authority"]) == {"Beta"}
+    total = res[res["Sex"].isna() & res["Age"].isna() & res["Disability Status"].isna()
+                & res["Urban/Rural"].isna() & res["Series"].isna()
+                & (res["Unit Measure"] == "individual")]
+    assert float(total["Value"].iloc[0]) == 1100
+
+
+# ---- stop filtering (Status, StopType, coordinates) -------------------------------------------
+
+def _one_oa_one_stop(config, **stop_overrides):
+    """A1 (100 people) is 400 m from the single stop; returns (served, total) for Alpha."""
+    ew = _ew_df()
+    ew = ew[ew.OA11CD == "A1"].copy()
+    stop = {"ATCOCode": "s1", "NaptanCode": "s1", "CommonName": "S", "Easting": 100000.0,
+            "Northing": 200000.0, "StopType": "BCT", "Status": "active"}
+    stop.update(stop_overrides)
+    res = sdg.calculate(ew, pd.DataFrame([stop]), config)
+    return (_get(res, "Alpha", "Served", "individual"), _get(res, "Alpha", "", "individual"))
+
+
+@pytest.mark.parametrize("status", ["active", "pending", "new"])
+def test_stop_with_keepable_status_serves(config, status):
+    assert _one_oa_one_stop(config, Status=status) == (100, 100)
+
+
+@pytest.mark.parametrize("status", ["inactive", "del"])
+def test_stop_with_dead_status_does_not_serve(config, status):
+    assert _one_oa_one_stop(config, Status=status) == (0, 100)
+
+
+@pytest.mark.parametrize("status", [None, np.nan])
+def test_stop_with_missing_status_is_kept(config, status):
+    # docstring of time_table_utils.filter_stops: "active, pending, new and None" are kept.
+    assert _one_oa_one_stop(config, Status=status) == (100, 100)
+
+
+@pytest.mark.parametrize("stop_type", ["XXX", "FER"])
+def test_unmapped_stop_type_is_dropped_without_error(config, stop_type):
+    assert _one_oa_one_stop(config, StopType=stop_type) == (0, 100)
+
+
+def test_unmapped_stop_type_row_does_not_affect_mapped_stops(config):
+    stops = pd.concat([_stops_df(), _stops_df().iloc[[0]].assign(ATCOCode="x", StopType="XXX",
+                                                                 Easting=120000, Northing=210000)])
+    res = sdg.calculate(_ew_df(), stops, config)
+    _check(res, "Alpha", 720, 450)
+    _check(res, "Beta", 1100, 600)
+
+
+@pytest.mark.parametrize("col", ["Easting", "Northing"])
+def test_stop_with_nan_coordinate_is_dropped_without_error(config, col):
+    stops = pd.concat([_stops_df(), _stops_df().iloc[[0]].assign(ATCOCode="nan")],
+                      ignore_index=True)
+    stops[col] = stops[col].astype(float)
+    stops.loc[stops.ATCOCode == "nan", col] = np.nan
+    res = sdg.calculate(_ew_df(), stops, config)
+    _check(res, "Alpha", 720, 450)
+    _check(res, "Beta", 1100, 600)
+
+
+def test_only_nan_coordinate_stop_serves_nobody(config):
+    assert _one_oa_one_stop(config, Easting=np.nan) == (0, 100)
+
+
+# ---- main(): automatic NaPTAN download when the default stops file is absent -------------------
+
+@pytest.fixture
+def no_network(monkeypatch):
+    import requests
+
+    def _boom(*a, **k):
+        raise AssertionError("real network call attempted")
+    monkeypatch.setattr(requests, "get", _boom)
+    monkeypatch.setattr(requests.Session, "request", _boom)
+
+
+@pytest.fixture
+def fake_get_stops(monkeypatch):
+    calls = []
+
+    def fake(*args, **kwargs):
+        calls.append((args, kwargs))
+        return _stops_df()
+    monkeypatch.setattr(sdg.di, "get_stops_file", fake)
+    return calls
+
+
+def _write_ew(tmp_path):
+    p = tmp_path / "ew_df.geojson"
+    _ew_df().to_file(p, driver="GeoJSON")
+    return p
+
+
+def _call_arg(call, pos, name):
+    args, kwargs = call
+    return kwargs[name] if name in kwargs else args[pos]
+
+
+def _total_individual(res, la):
+    row = res[res["Sex"].isna() & res["Age"].isna() & res["Disability Status"].isna()
+              & res["Urban/Rural"].isna() & res["Series"].isna()
+              & (res["Unit Measure"] == "individual") & (res["Local Authority"] == la)]
+    return float(row["Value"].iloc[0])
+
+
+def test_main_downloads_stops_when_default_file_missing(tmp_path, monkeypatch, config,
+                                                         no_network, fake_get_stops):
+    # data_ingest.persistent_exists does os.chdir, so redirect the default path itself
+    default = tmp_path / "data" / "stops" / "Stops.feather"  # does not exist
+    monkeypatch.setattr(sdg, "DEFAULT_STOPS_PATH", str(default))
+    ew = _write_ew(tmp_path)
+    out = tmp_path / "out.csv"
+    sdg.main(["--ew-df", str(ew), "--output", str(out)])
+
+    assert len(fake_get_stops) == 1
+    call = fake_get_stops[0]
+    assert _call_arg(call, 0, "url") == config["naptan_api"]
+    assert str(_call_arg(call, 1, "dir")).replace("\\", "/").rstrip("/")== str(default.parent).replace("\\", "/").rstrip("/")
+    res = pd.read_csv(out)
+    # returned stops were used: expectations of the fixture (Alpha 450/720 served, Beta 600/1100)
+    served = res[res["Sex"].isna() & res["Age"].isna() & res["Disability Status"].isna()
+                 & res["Urban/Rural"].isna() & (res["Series"] == "Served")
+                 & (res["Unit Measure"] == "individual")].set_index("Local Authority")["Value"]
+    assert served["Alpha"] == 450 and served["Beta"] == 600
+    assert _total_individual(res, "Alpha") == 720 and _total_individual(res, "Beta") == 1100
+
+
+def test_main_does_not_download_when_explicit_stops_exists(tmp_path, no_network, fake_get_stops):
+    ew = _write_ew(tmp_path)
+    stops_path = tmp_path / "Stops.feather"
+    _stops_df().to_feather(stops_path)
+    out = tmp_path / "out.csv"
+    sdg.main(["--ew-df", str(ew), "--stops", str(stops_path), "--output", str(out)])
+    assert fake_get_stops == []
+    assert out.exists()

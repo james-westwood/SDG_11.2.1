@@ -59,14 +59,11 @@ def reshape_for_output(df, id_col, local_auth, id_rename=None):
     df["Unit Multiplier"] = "Units"
     df["Observation Status"] = "Undefined"
     # Rename the variables in the "variable" column
-    df["variable"].replace(
-        to_replace="Percentage served",
-        value="Served",
-        inplace=True)
-    df["variable"].replace(
-        to_replace="Percentage unserved",
-        value="Unserved",
-        inplace=True)
+    # (assigned, not inplace: inplace on a column is a silent no-op under
+    # pandas copy-on-write)
+    df["variable"] = df["variable"].replace(
+        {"Percentage served": "Served",
+         "Percentage unserved": "Unserved"})
     # Rename the "variable" col to "Series"
     df.rename(columns={"variable": "Series"}, inplace=True)
     # Rename "value" to "Value" as required

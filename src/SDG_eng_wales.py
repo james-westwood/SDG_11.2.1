@@ -1,324 +1,234 @@
+"""England and Wales SDG 11.2.1 calculation.
+
+An OA is served if its population-weighted centroid lies inside (or on the edge of) the buffer of
+ANY stop: 500 m around low-capacity stops, 1000 m around high-capacity stops, straight line in
+EPSG:27700. The stop's own local authority is irrelevant.
+"""
 # Core imports
+import argparse
+import logging
 import os
 import time
-import random
 
 # Third party imports
 import geopandas as gpd
+import numpy as np
 import pandas as pd
+import shapely
 import yaml
 
 # Module imports
-import geospatial_mods as gs
-import data_transform as dt
 import data_output as do
+import data_transform as dt
 import data_ingest as di
+from time_table import time_table_utils as ttu
 
-
-# Start pipeline
-start_time = time.time()
+logger = logging.getLogger(__name__)
 
 # Get current working directory
 CWD = os.getcwd()
 
 # Load config
 with open(os.path.join(CWD, "config.yaml"), encoding="utf-8") as yamlfile:
-    config = yaml.load(yamlfile, Loader=yaml.FullLoader)
-    module = os.path.basename(__file__)
-    print(f"Config loaded in {module}")
+    CONFIG = yaml.load(yamlfile, Loader=yaml.FullLoader)
+    print(f"Config loaded in {os.path.basename(__file__)}")
+
+AGE_BINS = ['0-4', '5-9', '10-14', '15-19', '20-24', '25-29', '30-34', '35-39',
+            '40-44', '45-49', '50-54', '55-59', '60-64', '65-69', '70-74',
+            '75-79', '80-84', '85-89', '90+']
+
+DEFAULT_STOPS_PATH = os.path.join("data", "stops", "Stops.feather")
+
+# Centroids are queried against the stop index in chunks to bound memory
+_CHUNK_SIZE = 50_000
 
 
-# Load years
-CALCULATION_YEAR = str(config["calculation_year"])
+def _stop_points(stops_df, config):
+    """Return the stops as shapely points with their buffer distance in metres.
 
-# Load constants
-OUTPUT_DIR = config["data_output"]
-OUTFILE = config['outfile']
-DEFAULT_CRS = config['default_crs']
-ENG_WALES_PREPROCESSED_OUTPUT = config["eng_wales_preprocessed_output"]
+    Stops with no capacity type (StopType not in the capacity map) or no
+    coordinates cannot be buffered and are dropped, with a logged count.
+    The caller's dataframe is not modified.
+    """
+    kept = ttu.filter_stops(stops_df)
+    if len(kept) < len(stops_df):
+        dropped = stops_df.drop(index=kept.index)
+        logger.info("Dropping %d stops by status/StopType: Status %s, StopType %s",
+                    len(dropped), dropped["Status"].value_counts(dropna=False).to_dict(),
+                    dropped["StopType"].value_counts(dropna=False).to_dict())
+    stops = ttu.add_stop_capacity_type(kept.copy())
+    no_capacity = stops["capacity_type"].isna()
+    if no_capacity.any():
+        counts = stops.loc[no_capacity, "StopType"].value_counts(dropna=False)
+        logger.warning("Dropping %d stops with no capacity type: %s",
+                       no_capacity.sum(), counts.to_dict())
+    stops = stops[~no_capacity]
+    no_coords = stops[["Easting", "Northing"]].isna().any(axis=1)
+    if no_coords.any():
+        logger.warning("Dropping %d stops with no coordinates", no_coords.sum())
+    stops = stops[~no_coords]
+
+    points = shapely.points(stops["Easting"].to_numpy(dtype=float),
+                            stops["Northing"].to_numpy(dtype=float))
+    distance = stops["capacity_type"].map({"low": config["low_cap_buffer"],
+                                           "high": config["high_cap_buffer"]})
+    return points, distance.to_numpy(dtype=float)
 
 
-# Load preprocessed datasets
-# --------------------------
+def _served_mask(centroids, stop_points, stop_distance):
+    """Boolean array: is each centroid within its buffer distance of any stop.
 
-stops_geo_df_path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT,
-                                 'stops_geo_df.geojson')
+    Uses a spatial index per buffer distance and an exact distance test, so a
+    centroid on the buffer edge is served (inclusive).
+    """
+    served = np.zeros(len(centroids), dtype=bool)
+    for distance in np.unique(stop_distance):
+        tree = shapely.STRtree(stop_points[stop_distance == distance])
+        for start in range(0, len(centroids), _CHUNK_SIZE):
+            chunk = centroids[start:start + _CHUNK_SIZE]
+            hits = tree.query(chunk, predicate="dwithin", distance=distance)
+            served[start + np.unique(hits[0])] = True
+    return served
 
-# Raise error if the file does not exist (should have been created by preprocessing)
+
+def _summarise(la_pop, served, columns, total_col=None):
+    """Total, served, unserved and percentages for each population column.
+
+    Same layout as data_transform.served_proportions_disagg (strings, one
+    column per category) so it can go to data_output.reshape_for_output.
+    """
+    sums = {}
+    for col in columns:
+        total = int(la_pop[col].sum())
+        servd = int(la_pop.loc[served, col].sum())
+        if total == 0:
+            sums[col] = {"Total": str(total), "Served": str(servd),
+                         "Unserved": str(total - servd),
+                         "Percentage served": "None",
+                         "Percentage unserved": "None"}
+        else:
+            sums[col] = dt._calc_proprtn_srvd_unsrvd(total, servd, total - servd)
+    return pd.DataFrame(sums)
 
 
-# Define paths to preprocessed data
-stops_geo_df_path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'stops_geo_df.geojson')
-ew_la_df_path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'ew_la_df.geojson')
-ew_df_path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'ew_df.geojson')
-ew_disability_df_path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT, 'ew_disability_df.feather')
+def _la_results(la_pop, served, la_name):
+    """Long-format results (totals and all disaggregations) for one LA."""
+    full_pop = int(la_pop["pop_count"].sum())
+    n_served = int(la_pop.loc[served, "pop_count"].sum())
+    not_served = full_pop - n_served
+    if full_pop:
+        pct_served = "{:.2f}".format(n_served / full_pop * 100)
+        pct_not_served = "{:.2f}".format(not_served / full_pop * 100)
+    else:
+        pct_served = pct_not_served = "None"
+    print(f"{la_name}: population {full_pop}, served {n_served}, "
+          f"not served {not_served}")
 
-# Create the dataframes
-stops_geo_df = di.read_file_if_exists(stops_geo_df_path, gpd.read_file)
-ew_la_df = di.read_file_if_exists(ew_la_df_path, gpd.read_file)
-ew_df = di.read_file_if_exists(ew_df_path, gpd.read_file)
-ew_disability_df = di.read_file_if_exists(ew_disability_df_path, lambda path: di.feath_to_df('ew_disability_df', path))
+    totals = pd.DataFrame({"All_pop": [full_pop], "Served": [n_served],
+                           "Unserved": [not_served],
+                           "Percentage served": [pct_served],
+                           "Percentage unserved": [pct_not_served]})
+    totals = totals.T.rename(columns={0: "Total"})
+    totals_out = do.reshape_for_output(totals, id_col="Total", local_auth=la_name)
+    # "Total" is not a disaggregation, so it has no column (blanks in the output)
+    totals_out = totals_out.drop("Total", axis=1)
 
+    # One column per category holding that category's population in each OA
+    pop = pd.DataFrame({
+        "male": la_pop["males_pop"],
+        "female": la_pop["fem_pop"],
+        "Disabled": la_pop["disab_ltd_lot"] + la_pop["disab_ltd_little"],
+        "Non-disabled": la_pop["disab_not_ltd"],
+        "Urban": la_pop["pop_count"].where(la_pop["urb_rur_class"] == "urban", 0),
+        "Rural": la_pop["pop_count"].where(la_pop["urb_rur_class"] == "rural", 0),
+    })
+    for age in AGE_BINS:
+        pop[age] = la_pop[age]
+
+    def reshaped(columns, id_col):
+        summary = _summarise(pop, served, columns)
+        return do.reshape_for_output(summary, id_col=id_col, local_auth=la_name)
+
+    frames = [totals_out,
+              reshaped(["male", "female"], "Sex"),
+              reshaped(["Urban", "Rural"], "Urban/Rural"),
+              reshaped(["Disabled", "Non-disabled"], "Disability Status"),
+              reshaped(AGE_BINS, "Age")]
+    # A percentage of a zero population is undefined: leave the row out
+    return [f[~((f["Unit Measure"] == "percent") & (f["Value"] == "None"))]
+            for f in frames]
+
+
+def calculate(ew_df, stops_df, config, las=None):
+    """Calculate the England and Wales results table. No file IO.
+
+    Args:
+        ew_df (gpd.GeoDataFrame): one row per OA with population-weighted
+            centroid geometry (EPSG:27700), LAD11CD/LAD11NM and the population,
+            age, disability and urban/rural columns from preprocessing.
+        stops_df (pd.DataFrame): raw NaPTAN stops (Easting, Northing, StopType).
+        config (dict): config.yaml (buffers, calculation_year).
+        las (list, optional): LAD11CD codes to calculate. Defaults to all.
+
+    Returns:
+        pd.DataFrame: long-format results in data_output.reorder_final_df order.
+    """
+    if las is not None:
+        unknown = set(las) - set(ew_df["LAD11CD"])
+        if unknown:
+            raise ValueError(f"LAD11CD not found in ew_df: {sorted(unknown)}")
+        ew_df = ew_df[ew_df["LAD11CD"].isin(las)]
+    ew_df = ew_df.reset_index(drop=True)
+
+    stop_points, stop_distance = _stop_points(stops_df, config)
+    served = _served_mask(ew_df.geometry.to_numpy(), stop_points, stop_distance)
+
+    frames = []
+    for _, la_idx in ew_df.groupby("LAD11CD", sort=True).groups.items():
+        la_pop = ew_df.loc[la_idx]
+        la_name = la_pop["LAD11NM"].iloc[0]
+        print(f"Processing: {la_name}")
+        frames.append(_la_results(la_pop, served[la_idx], la_name))
+
+    # Stack by disaggregation, as the output has always been ordered
+    final = pd.concat([pd.concat(group) for group in zip(*frames)])
+    final["Year"] = str(config["calculation_year"])
+    final = final.reset_index(drop=True)
+    return do.reorder_final_df(final)
+
+
+def _parse_args(argv):
+    out_default = os.path.join(CONFIG["data_output"], CONFIG["outfile"])
+    parser = argparse.ArgumentParser(description="SDG 11.2.1 England and Wales")
+    parser.add_argument("--las", help="comma-separated LAD11CD codes to calculate "
+                                      "(default: all)")
+    parser.add_argument("--ew-df", default=os.path.join(
+        CONFIG["eng_wales_preprocessed_output"], "ew_df.geojson"))
+    parser.add_argument("--stops", default=DEFAULT_STOPS_PATH)
+    parser.add_argument("--output", default=out_default)
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    """Read the inputs, run calculate and write the results CSV."""
+    start_time = time.time()
+    args = _parse_args(argv)
+    las = [c.strip() for c in args.las.split(",") if c.strip()] if args.las else None
+
+    ew_df = di.read_file_if_exists(args.ew_df, gpd.read_file)
+    if args.stops == DEFAULT_STOPS_PATH and not os.path.exists(args.stops):
+        # No local NaPTAN extract yet: download it (also writes data/stops/Stops.feather)
+        stops_df = di.get_stops_file(CONFIG["naptan_api"], os.path.dirname(args.stops))
+    else:
+        stops_df = di.read_file_if_exists(
+            args.stops, lambda path: di.feath_to_df("Stops", path))
+
+    results = calculate(ew_df, stops_df, CONFIG, las=las)
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    results.to_csv(args.output, index=False)
+    print(f"Time taken is {time.time() - start_time:.2f} seconds")
 
 
 if __name__ == "__main__":
-
-    lad_col = f'LAD{CALCULATION_YEAR[-2:]}NM'
-
-    # Unique list of LA's to iterate through
-    list_local_auth = ew_la_df[lad_col].unique()
-
-    # selecting random LA for dev purposes
-    # eventually will iterate through all LA's
-    # random_la = random.choice(list_local_auth)
-
-    # list_local_auth = ["Middlesborough"]
-
-
-    # define output dicts to capture dfs
-    total_df_dict = {}
-    sex_df_dict = {}
-    urb_rur_df_dict = {}
-    disab_df_dict = {}
-    age_df_dict = {}
-
-    for local_auth in list_local_auth:
-
-        print(f"Processing: {local_auth}")
-
-        # Get a polygon of the selected local authority
-        la_poly = gs.get_polygons_of_loccode(geo_df=ew_la_df,
-                                             dissolveby=lad_col,
-                                             search=local_auth)
-
-        # Creating a Geo Dataframe of only stops in selected la
-        stops_in_la_poly = gs.find_points_in_poly(geo_df=stops_geo_df,
-                                                  polygon_obj=la_poly)
-
-        # Create a buffer around the stops
-        stops_in_la_poly_buffer = gs.buffer_points(stops_in_la_poly)
-
-        # Subset population data to local authority
-        local_df = ew_df.loc[ew_df[lad_col] == local_auth]
-
-        # Convert population df into a geodataframe
-        local_df = gpd.GeoDataFrame(ew_df, geometry='geometry', crs=DEFAULT_CRS)
-
-        # Diasggregate disability data and join into population df
-        # --------------------------------------------------------
-        local_df = dt.disab_disagg(ew_disability_df, local_df)
-
-        # renaming the dodgy col names with their replacements
-        replacements = {"males_pop": "male",
-                        "fem_pop": "female"}
-        local_df.rename(columns=replacements, inplace=True)
-
-        # Extract the population served by public transport
-        # -------------------------------------------------
-
-        # find all the pop centroids which are in the buffered stops
-        pwc_in_stops_buffer_df = (
-            gs.find_points_in_poly(local_df, stops_in_la_poly_buffer)
-        )
-
-        # Dedupe the df because many OAs are appearing multiple times
-        # (i.e. they are served by multiple stops)
-        pwc_in_stops_buffer_df = (
-            pwc_in_stops_buffer_df.drop_duplicates(subset="OA11CD"))
-        
-        # Rename male female columns in pwc_in_stops_buffer_df
-        pwc_in_stops_buffer_df.rename(columns=replacements, inplace=True)
-
-        # Count the p.opulation served by public transport
-        served = pwc_in_stops_buffer_df.pop_count.sum()
-        full_pop = ew_df.pop_count.sum()
-        not_served = full_pop - served
-        pct_not_served = "{:.2f}".format(not_served / full_pop * 100)
-        pct_served = "{:.2f}".format(served / full_pop * 100)
-
-        print(
-            f"""The number of people who are served by public transport is {served}.\n
-                The full population of {local_auth} is calculated as {full_pop}
-                While the number of people who are not served is {not_served}""")
-
-        la_results_df = pd.DataFrame({"All_pop": [full_pop],
-                                      "Served": [served],
-                                      "Unserved": [not_served],
-                                      "Percentage served": [pct_served],
-                                      "Percentage unserved": [pct_not_served]})
-
-        # Reformat data for output
-        # ------------------------
-
-        # Re-orienting the df to what's accepted by the reshaper and renaming
-        # col
-        la_results_df = la_results_df.T.rename(columns={0: "Total"})
-
-        # Feeding the la_results_df to the reshaper
-        la_results_df_out = do.reshape_for_output(la_results_df,
-                                                  id_col="Total",
-                                                  local_auth=local_auth)
-
-        # Finally for the local authority totals the id_col can be dropped
-        # That's because the disaggregations each have their own column,
-        # but "Total" is not a disaggregation so doesn't have a column.
-        # It will simply show up as blanks (i.e. Total) in all disagg columns
-        la_results_df_out.drop("Total", axis=1, inplace=True)
-
-        # Output this iteration's df to the dict
-        total_df_dict[local_auth] = la_results_df_out
-
-        # Run the disaggregations
-        # -----------------------
-        # Age
-        # ---
-        grouped_age_bins = ['0-4', '5-9', '10-14', '15-19', '20-24',
-                            '25-29', '30-34', '35-39', '40-44', '45-49', '50-54',
-                            '55-59', '60-64', '65-69', '70-74', '75-79',
-                            '80-84', '85-89', '90+']
-
-        age_servd_df = (
-            dt.served_proportions_disagg(pop_df=ew_df,
-                                         pop_in_poly_df=pwc_in_stops_buffer_df,
-                                         cols_lst=grouped_age_bins)
-        )
-
-        # Feeding the results to the reshaper
-        age_servd_df_out = do.reshape_for_output(age_servd_df,
-                                                 id_col="Age",
-                                                 local_auth=local_auth)
-
-        age_df_dict[local_auth] = age_servd_df_out
-
-        # Sex
-        # ---
-        sex_cols = ['male', 'female']
-
-        sex_servd_df = dt.served_proportions_disagg(pop_df=ew_df,
-                                                    pop_in_poly_df=pwc_in_stops_buffer_df,
-                                                    cols_lst=sex_cols)
-
-        # Feeding the results to the reshaper
-        sex_servd_df_out = do.reshape_for_output(sex_servd_df,
-                                                 id_col="Sex",
-                                                 local_auth=local_auth)
-
-        sex_df_dict[local_auth] = sex_servd_df_out
-
-        # Disabled
-        # --------
-        disab_cols = ["number_disabled"]
-
-        disab_servd_df = (
-            dt.served_proportions_disagg(pop_df=ew_df,
-                                         pop_in_poly_df=pwc_in_stops_buffer_df,
-                                         cols_lst=disab_cols)
-        )
-
-        # Feeding the results to the reshaper
-        disab_servd_df_out = do.reshape_for_output(
-            disab_servd_df,
-            id_col=disab_cols[0],
-            local_auth=local_auth,
-            id_rename="Disability Status")
-
-        # The disability df is unusual. I think all rows correspond to people
-        # with disabilities only. There is no "not-disabled" status here
-        disab_servd_df_out.replace(to_replace="number_disabled",
-                                   value="Disabled",
-                                   inplace=True)
-
-        disab_df_dict[local_auth] = disab_servd_df_out
-
-        # Not disabled
-        # ------------
-        # Disability disaggregation - get disability results in disab_df_dict
-        disab_df_dict = dt.disab_dict(ew_df,
-                                      pwc_in_stops_buffer_df,
-                                      disab_df_dict,
-                                      local_auth)
-
-        # Urban and rural
-        # ---------------
-        urb_col = ["urb_rur_class"]
-
-        # Filtering by urban and rural to make 2 dfs
-        urb_df = ew_df[ew_df.urb_rur_class == "urban"]
-        rur_df = ew_df[ew_df.urb_rur_class == "rural"]
-
-        # Because these dfs a filtered to fewer rows, the
-        # pwc_in_stops_buffer_df must be filtered in the same way
-        urb_pop_in_poly_df = (urb_df.merge(pwc_in_stops_buffer_df,
-                                           on="OA11CD", how="left")
-                              .loc[:, ['OA11CD', 'pop_count_y']])
-
-        urb_pop_in_poly_df.rename(
-            columns={'pop_count_y': 'pop_count'}, inplace=True)
-
-        rur_pop_in_poly_df = (rur_df.merge(pwc_in_stops_buffer_df,
-                                           on="OA11CD", how="left")
-                              .loc[:, ['OA11CD', 'pop_count_y']])
-
-        rur_pop_in_poly_df.rename(
-            columns={'pop_count_y': 'pop_count'}, inplace=True)
-
-        urb_servd_df = dt.served_proportions_disagg(
-            pop_df=urb_df,
-            pop_in_poly_df=urb_pop_in_poly_df,
-            cols_lst=['pop_count'])
-
-        rur_servd_df = dt.served_proportions_disagg(
-            pop_df=rur_df,
-            pop_in_poly_df=rur_pop_in_poly_df,
-            cols_lst=['pop_count'])
-
-        # Renaming pop_count to either urban or rural
-        urb_servd_df.rename(columns={"pop_count": "Urban"}, inplace=True)
-        rur_servd_df.rename(columns={"pop_count": "Rural"}, inplace=True)
-
-        # Sending each to reshaper
-        urb_servd_df_out = do.reshape_for_output(urb_servd_df,
-                                                 id_col="Urban",
-                                                 local_auth=local_auth)
-        rur_servd_df_out = do.reshape_for_output(rur_servd_df,
-                                                 id_col="Rural",
-                                                 local_auth=local_auth)
-        # Renaming their columns to Urban/Rural
-        urb_servd_df_out.rename(columns={"Urban": "Urban/Rural"}, inplace=True)
-        rur_servd_df_out.rename(columns={"Rural": "Urban/Rural"}, inplace=True)
-
-        # Combining urban and rural dfs
-        urb_rur_servd_df_out = pd.concat([urb_servd_df_out, rur_servd_df_out])
-
-        urb_rur_df_dict[local_auth] = urb_rur_servd_df_out
-
-    # Outputting results to CSV
-    # -------------------------
-    # Create dataframes for dissaggregations accross all local authorities
-    all_la = pd.concat(total_df_dict.values())
-    sex_all_la = pd.concat(sex_df_dict.values())
-    urb_rur_all_la = pd.concat(urb_rur_df_dict.values())
-    disab_all_la = pd.concat(disab_df_dict.values())
-    age_all_la = pd.concat(age_df_dict.values())
-
-    output_tabs = {}
-
-    # Stacking the dataframes
-    all_results_dfs = [
-        all_la,
-        sex_all_la,
-        urb_rur_all_la,
-        disab_all_la,
-        age_all_la]
-    final_result = pd.concat(all_results_dfs)
-    final_result["Year"] = CALCULATION_YEAR
-
-    # Resetting index for gptables
-    final_result.reset_index(inplace=True)
-
-    # Outputting to CSV
-    final_result = do.reorder_final_df(final_result)
-    output_path = os.path.join(OUTPUT_DIR, OUTFILE)
-    final_result.to_csv(output_path, index=False)
-
-    print(f"Time taken is {time.time()-start_time:.2f} seconds")
+    main()
