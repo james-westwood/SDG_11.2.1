@@ -1,25 +1,37 @@
 name: build mkdocs pages
-# Trigger on pull request to master
+
+# Trigger on pull request to master (build only)
 on:
   pull_request:
     branches:
       - master
-# Trigger on push to master
+  # Trigger on push to master (build and deploy)
   push:
     branches:
       - master
-      
+
+# Serialise deploys so two runs never push gh-pages at the same time
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: 3.x
-      - run: pip install mkdocs mkdocstrings
-      - run: pip install mkdocstrings-python
-      - run: pip install --upgrade Pygments
-      - run: mkdocs gh-deploy --force --clean --verbose
-
-
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Build docs
+        if: github.event_name == 'pull_request'
+        run: mkdocs build --strict
+      - name: Deploy docs to gh-pages
+        if: github.event_name == 'push'
+        run: mkdocs gh-deploy --force --clean --verbose
