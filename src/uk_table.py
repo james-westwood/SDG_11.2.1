@@ -22,7 +22,18 @@ COLUMNS = ["Year", "Sex", "Age", "Disability Status", "Local Authority",
            "Unit Measure", "Value"]
 BREAKDOWN = ["Year", "Sex", "Age", "Disability Status", "Urban/Rural"]
 TEXT_COLUMNS = [c for c in COLUMNS if c != "Value"]
+COUNT = "individual"
 PERCENT = "percent"
+AGE_BINS = ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44",
+            "45-49", "50-54", "55-59", "60-64", "65-69", "70-74", "75-79", "80-84", "85-89",
+            "90+"]
+KNOWN_LABELS = {"Sex": ["male", "female"], "Age": AGE_BINS,
+                "Disability Status": ["Disabled", "Non-disabled"],
+                "Urban/Rural": ["Urban", "Rural"]}
+# breakdowns whose categories must sum to the nation total (Disability Status is not
+# checked: its census base differs, FIX-02)
+SUM_CHECKED = ["Sex", "Urban/Rural", "Age"]
+SUM_TOLERANCE = 0.5  # persons
 DEFAULT_OUTPUT = os.path.join("data", "data_output", "SDG_11.2.1_UK_2011.csv")
 DEFAULT_INPUTS = {
     EW: os.path.join("data", "data_output", "SDG_11.2.1_results.csv"),
@@ -47,12 +58,43 @@ def _clean(nation, df):
         raise ValueError(
             f"{nation}: table already has rows with a blank Local Authority; "
             "nation totals would be double counted")
+    bad_measures = sorted({str(m) for m in df["Unit Measure"] if m not in (COUNT, PERCENT)})
+    if bad_measures:
+        raise ValueError(
+            f"{nation}: Unit Measure {bad_measures} cannot be summed; only "
+            f"'{COUNT}' counts and '{PERCENT}' percentages are known")
+    for col, known in KNOWN_LABELS.items():
+        bad_labels = sorted(set(df[col]) - set(known) - {""})
+        if bad_labels:
+            raise ValueError(
+                f"{nation}: {col} has unknown label(s) {bad_labels}; expected one of {known}")
     return df.reset_index(drop=True)
+
+
+def _check_breakdown_sums(nation, df):
+    """Per year, category counts of Sex, Urban/Rural and Age must sum to the nation total.
+
+    Only single-breakdown rows (Series blank, Unit Measure individual) are used, and a
+    breakdown is checked only when its full category set is present.
+    """
+    counts = df[(df["Series"] == "") & (df["Unit Measure"] == COUNT)]
+    for col in SUM_CHECKED:
+        others = [c for c in KNOWN_LABELS if c != col]
+        single = counts[(counts[others] == "").all(axis=1)]
+        for year, grp in single.groupby("Year"):
+            if not set(KNOWN_LABELS[col]) <= set(grp[col]) - {""}:
+                continue
+            total = grp.loc[grp[col] == "", "Value"].sum()
+            parts = grp.loc[grp[col] != "", "Value"].sum()
+            if abs(parts - total) > SUM_TOLERANCE:
+                raise ValueError(
+                    f"{nation}: {col} categories sum to {parts:g} but the nation total "
+                    f"is {total:g} in {year} (difference over {SUM_TOLERANCE} persons)")
 
 
 def _count_totals(df):
     """Sum LA counts per breakdown: one row per breakdown with pop/served/unserved."""
-    counts = df[df["Unit Measure"] != PERCENT]
+    counts = df[df["Unit Measure"] == COUNT]
     # groupby only yields combinations present in the rows; min_count=1 keeps an
     # all-NaN group NaN instead of 0.
     wide = (counts.groupby(BREAKDOWN + ["Series"], dropna=False)["Value"]
@@ -114,6 +156,8 @@ def combine_nations(tables):
     breakdown or is absent from ``tables``).
     """
     cleaned = {n: _clean(n, df) for n, df in tables.items()}
+    for nation, df in cleaned.items():
+        _check_breakdown_sums(nation, df)
     frames, wides = [], {}
     template = None
     for nation, df in cleaned.items():
