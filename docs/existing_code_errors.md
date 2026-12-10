@@ -1,0 +1,46 @@
+# Mistakes found in the original code
+
+A running log of errors found in the inherited ONS code (and its unfinished #443 branch) while
+bringing it to v1.0. Each entry gives where it was, what was wrong, what it did to the results, and
+the task that fixed it. "Effect on results" matters most: it says whether figures produced by the
+old code would have been wrong.
+
+Started 2026-12-10 at James's request. Add to it whenever a task finds another one.
+
+## Calculation (affects the indicator)
+
+| # | Where | Mistake | Effect on results | Fixed in |
+|---|-------|---------|-------------------|----------|
+| 1 | `SDG_eng_wales.py` LA loop | Stops were clipped to the LA polygon (`find_points_in_poly(stops_geo_df, la_poly)`) before buffering. | A centroid near an LA boundary was not served by a stop just over the boundary. Against the method ("inside *any* buffer"); understated access in boundary OAs. | TASK-05 |
+| 2 | `SDG_eng_wales.py` LA loop | Per-LA figures used the whole `ew_df`: `gpd.GeoDataFrame(ew_df…)`, `full_pop = ew_df.pop_count.sum()`, `pop_df=ew_df` in every disaggregation. | Every LA's totals and breakdowns were computed over all of England & Wales, not the LA. | TASK-05 |
+| 3 | `data_transform.served_proportions_disagg` | Every column other than male/female took its denominator from `pop_count`. | Age-band and disability proportions were divided by the whole LA population, not the band's own population: badly understated. | TASK-05 (replaced) |
+| 4 | `time_table_utils.filter_stops` | `(stops_df["Status"] is None)` is always `False`. | Stops with no Status were dropped, against the docstring ("keep active, pending or new"). | TASK-05 |
+| 5 | `SDG_eng_wales.py` (stops) | NaPTAN stops were not filtered by Status on the all-stops path. | Inactive and deleted stops counted as serving people: overstated access. | TASK-05 |
+| 6 | `eng_wales_pre_process.py` | `highly_serviced_train_stops = highly_serviced_bus_stops[column_filter]`. | Bus stops were relabelled as train stations and real stations were dropped: 1000 m buffers around bus stops and missing rail coverage. | TASK-04 |
+| 7 | `eng_wales_pre_process.py` final merge | Disability (QS303) was read but never joined to `ew_df`. | No disability breakdown in the joined table. | TASK-04 |
+| 8 | `eng_wales_pre_process.py` | `how='right'` merge on the LA *name*. | Added rows for LAs with no OAs; any name mismatch (case, spacing) dropped OAs silently. | TASK-04 |
+| 9 | `SDG_eng_wales.py` | LAs selected with `str.contains(name)`. | An LA name contained in another pulled in extra polygons. | TASK-05 |
+| 10 | `pop_estimates_cloud_pre_process.py` (#443) | `age_pop_by_sex` returned `(male, female, persons)` but `main()` unpacked `(persons, male, female)`. | Persons, Males and Females sheets would have been written under the wrong names. | TASK-03 |
+| 11 | `data_output.reshape_for_output` | `df["variable"].replace(..., inplace=True)` on a column is a silent no-op under pandas copy-on-write. | Output Series read "Percentage served/unserved" instead of "Served/Unserved". | TASK-05 |
+
+## Data loading and plumbing (crashes or silent misreads)
+
+| # | Where | Mistake | Effect | Fixed in |
+|---|-------|---------|--------|----------|
+| 12 | `pop_estimates_cloud_pre_process.py` | Picked the 2011 table by list index (`yearly_table_names[9]`). | Wrong year if sheet order differs. ONS sheet names also differ in case between files (`Wales_2011`, `north_east_2011`). | TASK-03 |
+| 13 | same | DuckDB `LIKE '%\_2011'` with no `ESCAPE` clause. | Matched nothing. | TASK-03 |
+| 14 | same | `pd.ExcelFile` on the .xls files parses every sheet of a workbook. | 20 GB RSS; the OOM killer took the terminal (2026-12-09). | TASK-03 (xlrd `on_demand`, one sheet at a time) |
+| 15 | same | Module-level `bucket = GCPBucket()`. | Import failed without credentials; the bucket is deleted. | TASK-03 |
+| 16 | `data_ingest.get_whole_nation_pop_df` | `["OA11CD","All Ages"].append(...)` returns `None`, so `usecols` was ignored; the filename regex can't match `pop_estimate_2011.xlsx`; it writes a feather cache under `data/`. | Read every column; could not find the 2011 file; stale-cache risk. | TASK-04 (bypassed; helper now unused) |
+| 17 | `eng_wales_pre_process.py` | `ul_la_file = dvc.uppercase_column_names(...)`: the function works in place and returns `None`. | Crash. | TASK-04 |
+| 18 | `eng_wales_pre_process.py` | Merges left both `LAD11CD_pop` and `LAD11CD_la`. | No single `LAD11CD` column downstream. | TASK-04 |
+| 19 | `data_transform.py` | `from convertbng.util import convert_bng`; convertbng 2.x moved it to `cutil`. | Import error (dependency drift, not a logic error). | TASK-04 |
+| 20 | `main.py` | Ran timetables and all three countries unconditionally at import, with bucket downloads. | No way to run E&W alone; importing ran the pipeline. | TASK-06 |
+| 21 | `scripts/fetch_data.py` `_get` | Sleeps after the final 429 too. | Up to ~630 s wasted before raising. | open (minor) |
+
+## Found, not yet fixed
+
+- **Joins without duplicate guards** (`eng_wales_pre_process._build_parts`): no `validate="m:1"`, so a repeated OA11CD in RUC11, QS303 or the boundaries CSV would duplicate an OA silently. None in the real data today (181,408 unique). For the M2 review.
+- **Duplicate OAs across regional population files, and Sex codes other than 1 or 2**, are not rejected in `pop_estimates_pre_process`. Not present in the real data. For the M2 review.
+- **Stale outputs reused by `main.py`**: pre-processing is skipped whenever `ew_df.geojson` exists, even if the population workbook was rebuilt after it. For the M2 review.
+- **Tram capacity** (PLT/TMU/MET treated as high capacity) is a method question, not a mistake: see TASK-R1.
