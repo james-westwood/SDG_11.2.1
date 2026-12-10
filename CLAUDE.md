@@ -78,5 +78,8 @@ These rules override the shared orchestrator defaults for this repo only.
    that might touch real data must say this. Large inputs are read one workbook and one sheet at
    a time (xlrd `on_demand=True`), never `sheet_name=None` or a whole workbook in memory.
    (On 2026-12-09 a TASK-03 run reached 20 GB RSS and the OOM killer took the whole terminal.)
-6. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
+6. **Log mistakes in the original code.** When a task finds an error in the inherited code, add it to
+   `docs/existing_code_errors.md` (where, mistake, effect on results, fixed in). Briefings to
+   test-writer, code-writer and qa-reviewer ask them to report such mistakes.
+7. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
    report what James needs to do.
