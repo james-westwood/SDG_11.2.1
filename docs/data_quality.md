@@ -35,7 +35,9 @@ Urban/Rural classification uses a 2011 classification applied to the current OA 
   
 ## Disability Data
 
-The disability data used iis from the 2011 census, therefore a proportion is applied to population estimates for subsequent years. This method was suggested by the ONS Geo Spatial Department. These demographics might have changed since then.
+The disability data used iis from the 2011 census. Scotland and Northern Ireland use the legacy method: census disability shares are applied to population estimates for subsequent years (`disab_disagg` in `src/data_transform.py`). This method was suggested by the ONS Geo Spatial Department. These demographics might have changed since then.
+
+England & Wales uses the QS303 census counts as they are (census usual residents), with each disability percentage using its own counts as the denominator. The local authority totals and the other breakdowns use ONS mid-2011 population estimates. The two bases differ slightly, so Disabled + Non-disabled can differ from the total (Hartlepool: 92,028 against 92,088). The counts are not rescaled. See [the population base note](for_developers.md#england-wales-calculation) in the developer guide.
 
 The definition used for disability is the [GSS harmonized disability data](https://gss.civilservice.gov.uk/policy-store/measuring-disability-for-the-equality-act-2010/). The UN [definition](https://unstats.un.org/sdgs/metadata/files/Metadata-11-02-01.pdf) appears to be much wider for disability. This could lead to different output statistics when aggregating up.
 
