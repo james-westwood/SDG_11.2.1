@@ -2,6 +2,10 @@
 calculation_year: 2011
 ew_oa_lookup_year: 2011
 
+# Pipeline run (src/main.py)
+countries: ['eng_wales']  # Scotland and NI inputs are not available yet
+run_timetables: false  # needs the rail CIF feed (TASK-H1)
+
 # Data
 data_dir:  "./data"
 data_output: "./data/data_output"
