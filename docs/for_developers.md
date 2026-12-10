@@ -225,3 +225,28 @@ A real run takes about 15 minutes and peaks at about 0.9 GB. To cap memory on Li
   the percentage is computed from those.
 - **Gaps:** if a nation lacks a breakdown, or a nation file is missing, the UK value for it is
   blank (not 0), because a partial figure would describe only part of the UK.
+
+## SDG format output
+
+`src/sdg_format.py` rewrites the UK table in the layout the SDG data team uses on sdgdata.gov.uk
+(open-sdg). Run `python src/sdg_format.py` from the repo root. It reads
+`data/data_output/SDG_11.2.1_UK_2011.csv` and writes `indicator_11-2-1.csv` and
+`indicator_11-2-1.xlsx` (same content, sheet 1) to `data/data_output/sdg_format/` (override with
+`--input` and `--outdir`). The existing UK table CSV is kept unchanged.
+
+- **Format:** checked against `ONSdigital/sdg-data` `indicator_11-1-1.csv`, whose header is
+  `Year,Series,Units,<breakdowns>,Observation status,GeoCode,Value`.
+- **Columns:** `Year`, `Series`, `Units`, `Country`, `Local authority`, `Sex`, `Age`,
+  `Disability status`, `Urban or rural`, `Observation status`, `Value`. One row per breakdown
+  combination.
+- **GeoCode:** omitted, because the results carry no local authority codes.
+- **Rows:** served percentages only. Counts and unserved rows are not written.
+- **Blanks:** a breakdown that does not apply is blank, never `Total` or `UK`. The UK headline
+  row and UK breakdown rows have a blank `Country`; nation rows have `Country` set and a blank
+  `Local authority`.
+- **Missing values:** rows whose `Value` is missing are omitted, so a UK figure for a breakdown
+  that a nation lacks does not appear.
+- **Units and status:** `Units` is `Percentage (%)`; `Series` is one constant string ending
+  `(%)`; `Observation status` is `Normal value` on every row.
+- **Publication status:** indicator 11.2.1 has no data on sdgdata.gov.uk, and UK uploads have been
+  paused since September 2023. This output is prepared for when they resume, not yet published.
