@@ -250,7 +250,7 @@
       "owner": "ralph",
       "description": "README.md: what the project is, the finish-point caveat (2011 population against current stops/timetables), how to get the data (fetch_data.py + data_sources.md), how to run (main.py), how to run tests. Update docs/ (MkDocs) for the local workflow, remove GCP bucket instructions, add the QA report page, and check `mkdocs build --strict` passes.",
       "acceptance_criteria": "`mkdocs build --strict` exits 0; README sections present; grep finds no remaining instructions to use the deleted bucket in README or docs/.",
-      "completed": false,
+      "completed": true,
       "priority": 12
     },
     {

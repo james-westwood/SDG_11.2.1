@@ -1,6 +1,5 @@
 site_name: SDG 11.2.1 Documentation
-site_url: https://sdg-11-2-1.github.io/
-repo_url: https://github.com/ONSdigital/SDG_11.2.1/
+repo_url: https://github.com/james-westwood/SDG_11.2.1/
 repo_name: SDG 11.2.1
 theme: readthedocs
 nav:
@@ -8,8 +7,15 @@ nav:
   - About: about.md
   - Data Quality: data_quality.md
   - Data Description: data_description.md
-  - Methodology: methodology.md
+  - Methodology:
+    - method_intro.md
+    - main_method.md
+    - method_timetable.md
   - EU and UK Methodology Comparison: comparison_to_EU_method.md
+  - QA Report: qa_report.md
+  - Reviews:
+    - reviews/M2.md
+  - Known Errors in the Original Code: existing_code_errors.md
   - Developers Guide: 
     - for_developers.md
     - Code Reference:
@@ -24,10 +30,20 @@ nav:
         - SDG_bus_timetable.md
         - SDG_train_timetable.md
         - time_table_utils.md
-    - building_docs.md  
+    - building_docs.md
+exclude_docs: |
+  developers_guide.md
+  reviews/M2_deepseek_raw.md
 plugins:
   - search
-  - mkdocstrings
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            docstring_options:
+              warn_unknown_params: false
+              warn_missing_types: false
+              returns_named_value: false
 markdown_extensions:
   - footnotes
   
