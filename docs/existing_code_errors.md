@@ -44,6 +44,8 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 27 | `eng_wales_pre_process.load_urb_rur` | dtype key `RU11CD`; the column is `RUC11CD`. | dtype not applied (harmless). | FIX-01 |
 | 28 | `pop_estimates_pre_process.age_pop_by_sex` | Persons uses `Sex IN (1, 2)`; the sex tables use `Sex = 1` / `Sex = 2`. | Any other Sex code is silently dropped from every table. | FIX-01 |
 | 29 | `pop_estimates_pre_process` | An OA in two regional files is summed. | Double-counted population, no error. | FIX-01 |
+| 30 | `data_transform.disab_disagg` (Scotland/NI path) | Non-disabled = `pop_count - disabled`, and both are rescaled as `round(pop_count * census_share)`. | Different base from E&W; if census disabled exceeds the OA estimate, the share is > 1 and non-disabled goes negative. Unverified on real data. | open (TASK-10/11) |
+| 31 | `data_transform.disab_disagg` | `.astype(int)` after 0/0 when an OA has `pop_count` 0. | Crash. | open (TASK-10/11) |
 | 21 | `scripts/fetch_data.py` `_get` | Sleeps after the final 429 too. | Up to ~630 s wasted before raising. | open (minor) |
 
 ## Found, not yet fixed
