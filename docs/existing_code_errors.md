@@ -36,6 +36,7 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 18 | `eng_wales_pre_process.py` | Merges left both `LAD11CD_pop` and `LAD11CD_la`. | No single `LAD11CD` column downstream. | TASK-04 |
 | 19 | `data_transform.py` | `from convertbng.util import convert_bng`; convertbng 2.x moved it to `cutil`. | Import error (dependency drift, not a logic error). | TASK-04 |
 | 20 | `main.py` | Ran timetables and all three countries unconditionally at import, with bucket downloads. | No way to run E&W alone; importing ran the pipeline. | TASK-06 |
+| 22 | `data_ingest.persistent_exists` / `read_file_if_exists` | Runs `os.chdir(CWD)` on every call; `get_stops_file` ignores its `dir` argument and hard-codes `os.getcwd()/data/stops/Stops.feather`. | Relative paths resolve against the start-up directory, not the caller's; made a test read real data. | TASK-05 (callers resolve paths first); the chdir itself is still there |
 | 21 | `scripts/fetch_data.py` `_get` | Sleeps after the final 429 too. | Up to ~630 s wasted before raising. | open (minor) |
 
 ## Found, not yet fixed
