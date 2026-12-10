@@ -208,3 +208,20 @@ A real run takes about 15 minutes and peaks at about 0.9 GB. To cap memory on Li
 5. **Country pipelines**, one per country in `countries` (or `--countries`), writing `data/data_output/SDG_11.2.1_results.csv`. England & Wales runs `src/SDG_eng_wales.py`; see [England & Wales calculation](#england-wales-calculation). The Scotland (`SDG_scotland.py`) and Northern Ireland (`SDG_northern_ireland.py`) pipelines are not available yet.
      
 
+
+## UK table
+
+`src/uk_table.py` combines the England and Wales, Scotland and Northern Ireland results into
+`data/data_output/SDG_11.2.1_UK_2011.csv`. Run `python src/uk_table.py` from the repo root.
+
+- **Inputs:** `SDG_11.2.1_results.csv` (E&W), `SC_results.csv` and `NI_results.csv`, all in
+  `data/data_output/` (override with `--ew`, `--scotland`, `--ni`, `--output`). A missing file is
+  skipped with a warning.
+- **Columns:** a `Nation` column first, then the usual 11 output columns, the same for every
+  nation. A breakdown column a nation lacks is added blank (NI has no urban/rural split).
+- **Nation totals:** rows with a blank `Local Authority`, summed from LA counts, with percentages
+  recomputed from the counts (never averaged). Input tables must not already contain such rows.
+- **UK rows (`Nation` = `UK`):** summed served and unserved counts over summed population, then
+  the percentage is computed from those.
+- **Gaps:** if a nation lacks a breakdown, or a nation file is missing, the UK value for it is
+  blank (not 0), because a partial figure would describe only part of the UK.
