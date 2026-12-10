@@ -11,13 +11,14 @@ script recreates its contents from three places, in order of preference:
 3. **Manual downloads.** Anything that needs a login or has no stable link is
    listed at the end with where to get it. See data_sources.md.
 
-NaPTAN stops and the bus timetables (BODS GTFS) are not handled here: the
-pipeline downloads those itself.
+NaPTAN stops and the bus timetables (BODS GTFS) are not downloaded here: the
+pipeline does that itself. The ``stations`` step only adds the NaPTAN rail (ATCO
+area 910) XML and builds station_locations.csv from it and the newest stops CSV.
 
 Usage (from the repo root, in a full clone with history):
     python scripts/fetch_data.py            # fetch everything automatic
     python scripts/fetch_data.py --check    # only report what is present/missing
-    python scripts/fetch_data.py --only git,geo,pop
+    python scripts/fetch_data.py --only git,geo,pop,stations
 
 Each step skips files that already exist, so it is safe to re-run.
 """
@@ -111,6 +112,11 @@ POP_REGIONS = {
 }
 POP_DIR = "data/population_estimates/2002-2012"
 
+# 2d. station_locations.csv (station_code = CRS) from the NaPTAN rail XML + the stops CSV
+NAPTAN_RAIL_URL = "https://naptan.api.dft.gov.uk/v1/access-nodes?atcoAreaCodes=910&dataFormat=xml"
+NAPTAN_RAIL_XML = "data/stops/naptan_rail_910.xml"
+STATION_LOCATIONS = "data/england_train_timetable/station_locations.csv"
+
 # ---------------------------------------------------------------------------
 # 3. Manual downloads (no stable direct link, or a login is needed)
 # ---------------------------------------------------------------------------
@@ -118,9 +124,6 @@ MANUAL = [
     ("data/england_train_timetable/ttisf<NNN>.msn and .mca",
      "Rail Delivery Group timetable feed, https://data.atoc.org/ (free account). "
      "Set train_msn_filename / train_mca_filename in config.yaml to the release you download."),
-    ("data/england_train_timetable/station_locations.csv",
-     "Columns station_code, latitude, longitude. Not recovered; it was only in the bucket. "
-     "Can be rebuilt from NaPTAN rail stations (StopType RLY) joined on TIPLOC/CRS."),
     ("data/KS101SC.csv, data/QS103_scotland_age.csv, data/disability_status/QS303_scotland.csv",
      "Scotland's Census 2011, output area tables KS101SC, QS103SC, QS303SC: "
      "https://www.scotlandscensus.gov.uk/search-the-census"),
@@ -263,8 +266,46 @@ def fetch_pop() -> None:
         time.sleep(10)  # ONS returns 429 if pages are fetched quickly
 
 
+def fetch_stations(stops_csv, rail_xml, out) -> Path:
+    """Build station_locations.csv (station_code = CRS, latitude, longitude) and return its path."""
+    import pandas as pd
+
+    sys.path.insert(0, str(REPO / "src"))
+    import station_locations as sl
+
+    stops = pd.read_csv(stops_csv, low_memory=False,
+                        usecols=["ATCOCode", "StopType", "Status", "Latitude", "Longitude"])
+    df = sl.build_station_locations(stops, sl.parse_rail_refs(rail_xml))
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out, index=False)
+    return out
+
+
+def fetch_stations_step() -> None:
+    print("\n[stations] station_locations.csv from NaPTAN rail (ATCO area 910)")
+    dest = REPO / STATION_LOCATIONS
+    if dest.exists():
+        print(f"  ok   {STATION_LOCATIONS}")
+        return
+    xml = REPO / NAPTAN_RAIL_XML
+    if not xml.exists():
+        xml.parent.mkdir(parents=True, exist_ok=True)
+        part = xml.with_name(xml.name + ".part")
+        part.write_bytes(_get(NAPTAN_RAIL_URL).content)
+        part.replace(xml)
+        print(f"  got  {NAPTAN_RAIL_XML}")
+    stops = sorted((REPO / "data" / "stops").glob("stops_*.csv"))
+    if not stops:
+        print("  MISS data/stops/stops_<date>.csv (run the pipeline once to download NaPTAN stops)")
+        return
+    fetch_stations(stops[-1], xml, dest)
+    print(f"  got  {STATION_LOCATIONS}  (from {stops[-1].name})")
+
+
 def _expected_paths() -> list[str]:
-    return [o for _, o in GIT_FILES] + [l["out"] for l in GEO_LAYERS] + [i["out"] for i in ONS_ZIPS]
+    return ([o for _, o in GIT_FILES] + [l["out"] for l in GEO_LAYERS]
+            + [i["out"] for i in ONS_ZIPS] + [STATION_LOCATIONS])
 
 
 def _pop_regions_present() -> int:
@@ -293,10 +334,12 @@ def report() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="only report what is present")
-    ap.add_argument("--only", default="git,geo,pop", help="comma list of: git, geo, pop")
+    ap.add_argument("--only", default="git,geo,pop,stations",
+                    help="comma list of: git, geo, pop, stations")
     args = ap.parse_args()
     if not args.check:
-        steps = {"git": fetch_git, "geo": fetch_geo, "pop": fetch_pop}
+        steps = {"git": fetch_git, "geo": fetch_geo, "pop": fetch_pop,
+                 "stations": fetch_stations_step}
         for s in args.only.split(","):
             steps[s.strip()]()
     report()

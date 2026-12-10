@@ -44,7 +44,7 @@ These need a login, or have no stable direct link. Paths are where the code expe
 | Path | Source | Notes |
 |---|---|---|
 | `data/england_train_timetable/ttisf<NNN>.msn`, `.mca` | Rail Delivery Group timetable feed (CIF), <https://data.atoc.org/> | Free account. Set `train_msn_filename` / `train_mca_filename` in config to the release downloaded (the code was last run with 467). |
-| `data/england_train_timetable/station_locations.csv` | **Not recovered** (bucket only) | Columns `station_code, latitude, longitude`. Rebuild from NaPTAN rail stations (StopType `RLY`), keyed on TIPLOC. |
+| `data/england_train_timetable/station_locations.csv` | NaPTAN rail XML (ATCO area 910, <https://naptan.api.dft.gov.uk/v1/access-nodes?atcoAreaCodes=910&dataFormat=xml>) for the CRS codes, plus the NaPTAN stops CSV `data/stops/stops_<date>.csv` for coordinates | Columns `station_code, latitude, longitude`; `station_code` is the 3-letter CRS (the train pipeline joins it to the MSN `crs_code`). Built by `python scripts/fetch_data.py --only stations`. |
 | `data/KS101SC.csv` | Scotland's Census 2011, KS101SC (usual resident population), OA level | <https://www.scotlandscensus.gov.uk/search-the-census> |
 | `data/QS103_scotland_age.csv` | Scotland's Census 2011, QS103SC (age by single year), OA level | as above |
 | `data/disability_status/QS303_scotland.csv` | Scotland's Census 2011, QS303SC (long-term health problem or disability) | as above |
