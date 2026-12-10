@@ -105,7 +105,7 @@
       "owner": "ralph",
       "description": "From the M2 review (finding 8). src/main.py skips a stage when its output exists, even if its inputs are newer. Rebuild E&W pre-processing when pop_estimate_2011.xlsx (or any E&W input file) is newer than ew_df.geojson; rebuild the population workbook when any 2002-2012 .xls is newer than it.",
       "acceptance_criteria": "tests/test_main.py: with output older than an input (set mtimes), the stage runs; with output newer, it is skipped.",
-      "completed": false,
+      "completed": true,
       "priority": 4
     },
     {
