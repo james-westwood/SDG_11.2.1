@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import os
+import re
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -276,3 +277,180 @@ def test_report_population_dir_is_ok_only_with_all_regions(
     line = next(l for l in out.splitlines() if fetch_data.POP_DIR in l)
     assert line.split()[0] == expected_status
     assert f"({n_files} of {len(fetch_data.POP_REGIONS)} regions)" in line
+
+
+# ---------------------------------------------------------------------------
+# (e) manual inputs in report() (TASK-09)
+#
+# API these tests rely on (to be provided by scripts/fetch_data.py):
+#
+#   MANUAL: list of (label: str, paths: list[str], where: str)
+#       paths are repo-relative to fetch_data.REPO. A path may be a glob
+#       (e.g. "data/england_train_timetable/ttisf*.msn"), which is ok when at
+#       least one file matches; this stands in for the "ttisf<NNN>" placeholder
+#       in data_sources.md, since the release number is set in config.yaml.
+#   report(): prints, after the automatic section, a "[manual]" section with one
+#       "  ok   <path>" or "  MISS <path>" line per path in MANUAL, followed by
+#       the "where" text. Every path resolves against fetch_data.REPO, so tests
+#       point REPO at tmp_path.
+#   missing_inputs(): does NOT include manual paths. main.check_data() aborts a
+#       run on any entry, and an England & Wales run does not need the Scotland
+#       or NI files, so manual inputs are reported but never block the run.
+# ---------------------------------------------------------------------------
+_DOC_MANUAL_HEADING = "## Manual"
+_DOC_NOT_INPUTS_HEADING = "## Not inputs"
+
+
+def _doc_manual_paths() -> list[str]:
+    """Every concrete path in the Manual table of data_sources.md, in document order.
+
+    A cell such as "`...ttisf<NNN>.msn`, `.mca`" gives two paths: a bare ".mca" reuses the
+    directory and stem of the previous path. "<NNN>" becomes "*" (the glob MANUAL uses).
+    """
+    text = (REPO_ROOT / "data_sources.md").read_text(encoding="utf-8")
+    section = text.split(_DOC_MANUAL_HEADING, 1)[1].split(_DOC_NOT_INPUTS_HEADING, 1)[0]
+    paths: list[str] = []
+    for line in section.splitlines():
+        if not line.startswith("|") or set(line) <= set("|- "):
+            continue
+        first_cell = line.strip().strip("|").split("|")[0].strip()
+        if first_cell == "Path":
+            continue
+        prev = None
+        for tick in re.findall(r"`([^`]+)`", first_cell):
+            if tick.startswith("."):
+                tick = prev.rsplit(".", 1)[0] + tick
+            paths.append(tick)
+            prev = tick
+    return [p.replace("<NNN>", "*") for p in paths]
+
+
+def _create_for(root: Path, rel: str) -> None:
+    """Create a file that satisfies repo-relative path rel (globs get a sample match)."""
+    concrete = rel.replace("*", "467")
+    (root / concrete).parent.mkdir(parents=True, exist_ok=True)
+    (root / concrete).write_bytes(b"x")
+
+
+def test_doc_manual_table_parser_finds_all_17_concrete_paths() -> None:
+    """Guard on the test helper itself: data_sources.md Manual table has 17 concrete paths."""
+    paths = _doc_manual_paths()
+    assert len(paths) == 17, paths
+    assert "data/england_train_timetable/ttisf*.msn" in paths
+    assert "data/england_train_timetable/ttisf*.mca" in paths
+
+
+def test_every_manual_entry_in_data_sources_md_appears_in_report_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+
+    fetch_data.report()
+    statuses = _status_lines(capsys.readouterr().out)
+
+    for doc_path in _doc_manual_paths():
+        assert doc_path in statuses, f"report() does not list {doc_path} from data_sources.md"
+        assert statuses[doc_path] == "MISS", doc_path  # tmp_path is empty
+
+
+def test_report_lists_every_path_in_MANUAL_with_ok_or_MISS(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+
+    fetch_data.report()
+    statuses = _status_lines(capsys.readouterr().out)
+
+    manual_paths = [p for _label, paths, _where in fetch_data.MANUAL for p in paths]
+    assert manual_paths, "MANUAL has no paths"
+    for p in manual_paths:
+        assert statuses.get(p) == "MISS", f"{p} not reported as MISS in an empty tree"
+
+
+def test_MANUAL_entries_are_label_list_of_paths_where_triples() -> None:
+    """Each MANUAL entry carries a list of concrete paths, not one combined string."""
+    assert fetch_data.MANUAL, "MANUAL is empty"
+    for entry in fetch_data.MANUAL:
+        assert len(entry) == 3, entry
+        label, paths, where = entry
+        assert isinstance(label, str) and label.strip()
+        assert isinstance(paths, list) and paths, entry
+        assert all(isinstance(p, str) and p and "," not in p for p in paths), paths
+        assert isinstance(where, str) and where.strip()
+
+
+def test_report_marks_present_manual_file_ok_and_absent_one_MISS(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    present = "data/KS101SC.csv"
+    absent = "data/QS103_scotland_age.csv"
+    (tmp_path / present).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / present).write_text("OA,count\n")
+
+    fetch_data.report()
+    statuses = _status_lines(capsys.readouterr().out)
+
+    assert statuses[present] == "ok"
+    assert statuses[absent] == "MISS"
+
+
+def test_report_marks_every_manual_path_ok_when_all_are_present(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    doc_paths = _doc_manual_paths()
+    for p in doc_paths:
+        _create_for(tmp_path, p)
+
+    fetch_data.report()
+    statuses = _status_lines(capsys.readouterr().out)
+
+    for p in doc_paths:
+        assert statuses.get(p) == "ok", p
+
+
+def test_report_glob_entry_is_ok_for_matching_file_and_MISS_for_its_sibling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Edge: ttisf<NNN>.msn is present for one release, the matching .mca is not."""
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    _create_for(tmp_path, "data/england_train_timetable/ttisf*.msn")
+
+    fetch_data.report()
+    statuses = _status_lines(capsys.readouterr().out)
+
+    assert statuses["data/england_train_timetable/ttisf*.msn"] == "ok"
+    assert statuses["data/england_train_timetable/ttisf*.mca"] == "MISS"
+
+
+def test_missing_inputs_excludes_manual_paths_when_they_are_absent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Decision: manual inputs never appear in missing_inputs(), so check_data() does not abort."""
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+
+    missing = fetch_data.missing_inputs()
+
+    # station_locations.csv is in the Manual table of data_sources.md but is built by the
+    # automatic "stations" step, so it is legitimately an automatic input.
+    manual_only = [p for p in _doc_manual_paths() if p != fetch_data.STATION_LOCATIONS]
+    assert len(manual_only) == 16
+    for p in manual_only:
+        assert p not in missing, p
+
+
+def test_missing_inputs_is_empty_for_an_England_and_Wales_only_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression guard: with every automatic input present and no manual files, nothing blocks."""
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    for p in fetch_data._expected_paths():
+        (tmp_path / p).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / p).write_bytes(b"x")
+    pop_dir = tmp_path / fetch_data.POP_DIR
+    pop_dir.mkdir(parents=True, exist_ok=True)
+    for i in range(len(fetch_data.POP_REGIONS)):
+        (pop_dir / f"region_{i}.xls").write_bytes(b"x")
+
+    assert fetch_data.missing_inputs() == []
