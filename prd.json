@@ -109,6 +109,28 @@
       "priority": 4
     },
     {
+      "id": "FIX-04",
+      "milestone": "M4",
+      "epic": "Scotland & NI",
+      "title": "uk_table_guards",
+      "owner": "ralph",
+      "description": "From docs/reviews/post-M2.md findings 3 and 4. In src/uk_table.py: (a) sum only the count measure ('individual'); raise ValueError naming the nation and measure if any other non-percent Unit Measure appears. (b) Reject breakdown labels outside the known sets (Sex: male, female; Age: the 19 E&W bins '0-4'..'90+'; Disability Status: Disabled, Non-disabled; Urban/Rural: Urban, Rural), naming nation, column and label. (c) Before summing to UK, check that for each nation and each single breakdown (Sex, Urban/Rural, Age; not Disability, whose census base differs: FIX-02) the category counts sum to the nation total within 0.5 persons; raise if not.",
+      "acceptance_criteria": "tests/test_uk_table.py: a table with an extra measure raises; 'Male' (capitalised) raises naming Sex; a nation whose male+female != total raises; existing tests still pass; real E&W run unchanged.",
+      "completed": false,
+      "priority": 9
+    },
+    {
+      "id": "FIX-05",
+      "milestone": "M5",
+      "epic": "QA",
+      "title": "qa_on_uk_table",
+      "owner": "ralph",
+      "description": "From docs/reviews/post-M2.md finding 7. scripts/qa_checks.py: LA checks must ignore rows with blank Local Authority (nation/UK rows in the UK table). When the input has a Nation column, add a check that each nation-total row equals the sum of its LA rows and the UK row equals the sum of nation totals (counts), and that every percent row equals 100*served/pop of its counts.",
+      "acceptance_criteria": "tests/test_qa_checks.py: on a UK-table fixture, good data passes; a wrong nation total, a wrong UK total and a blank-LA row folded into an LA each fail; E&W-only input behaves as before.",
+      "completed": false,
+      "priority": 10
+    },
+    {
       "id": "TASK-H1",
       "milestone": "M3",
       "epic": "Input data",
@@ -136,7 +158,7 @@
       "epic": "Highly serviced stops",
       "title": "highly_serviced_stops",
       "owner": "ralph",
-      "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06–20) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison.",
+      "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06–20) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison. Also (post-M2 review finding 5): log the number and codes of stations dropped by drop_duplicates(crs_code) and by the missing-coordinates dropna; pick the TIPLOC with services rather than the first per CRS (errors log #34).",
       "acceptance_criteria": "tests/time_table/test_highly_serviced.py: synthetic GTFS with one stop served every 30 min 06–20 (kept), one served every 2 h (dropped), one served only at weekends (dropped); same idea for a 3-station CIF fixture. tests/test_sdg_eng_wales.py: with use_highly_serviced true, a centroid near only a dropped stop is not served.",
       "completed": false,
       "priority": 6,
