@@ -71,7 +71,7 @@
       "owner": "ralph",
       "description": "Make src/main.py the documented single entry point for E&W (original issue #435: script order). Order: fetch-data check (call scripts/fetch_data.py report logic; stop with a clear message listing missing files), pop estimates (TASK-03) if data/population_estimates/2011/pop_estimate_2011.xlsx is missing, E&W pre-processing if its outputs are missing, then the country pipelines in config `countries`. Add a `--countries` override and `--las` pass-through. Do not run timetables unless config run_timetables is true. Log each stage.",
       "acceptance_criteria": "tests/test_main.py: with each stage function patched, main runs stages in order, skips a stage whose output exists, and exits non-zero naming the missing inputs when the data check fails.",
-      "completed": false,
+      "completed": true,
       "priority": 4,
       "note": "Original issue #435"
     },

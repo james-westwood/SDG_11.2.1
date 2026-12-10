@@ -1,0 +1,397 @@
+"""Tests for src/main.py, the single entry point for the E&W pipeline (TASK-06, #435).
+
+API under test. src/main.py is being rewritten to this contract:
+
+- ``main(argv: list[str] | None = None) -> int``. Returns 0 on success. When ``check_data()``
+  reports missing inputs it returns 1 (return code, not SystemExit), logs and prints every
+  missing path, and runs no later stage.
+- Importing ``src/main.py`` runs nothing: no stage function, no runpy, no pipeline module import.
+- Options: ``--countries a,b`` (comma-separated; overrides config ``countries``; order kept).
+  ``--las CODES`` (raw string) is passed as the second positional argument of ``run_country``.
+- Stage functions, looked up as module globals at call time so tests can patch them:
+  ``check_data() -> list[str]`` (missing paths), ``run_pop_estimates()``, ``run_ew_pre_process()``,
+  ``run_timetables()``, ``run_country(name, las)``. ``run_country`` is called positionally.
+- Output checks read module globals ``POP_ESTIMATE_PATH`` and ``EW_PREPROCESSED_PATH``
+  (``pathlib.Path``) at call time. A stage whose output exists is skipped.
+- ``load_config() -> dict`` with keys ``countries`` (default ``['eng_wales']``) and
+  ``run_timetables`` (default ``False``).
+- Run order: check_data -> run_timetables (only when enabled) -> run_pop_estimates (if its output
+  is missing) -> run_ew_pre_process (if its output is missing) -> run_country for each country in order.
+- ``run_country('eng_wales', las)`` calls ``SDG_eng_wales.main(['--las', las])`` when ``las`` is given.
+- Each stage logs at INFO before it runs.
+
+No test reads real data: every stage is patched, output paths point into tmp_path, and runpy is
+replaced by a recorder for the whole module.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import logging
+import runpy
+import subprocess
+import sys
+import types
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+MAIN_PATH = REPO_ROOT / "src" / "main.py"
+
+# Modules that importing src/main.py must not pull in (they run pipelines or read data).
+PIPELINE_MODULES = (
+    "SDG_eng_wales",
+    "SDG_scotland",
+    "SDG_northern_ireland",
+    "pre_processing.eng_wales_pre_process",
+    "pre_processing.pop_estimates_pre_process",
+    "time_table.SDG_bus_timetable",
+    "time_table.SDG_train_timetable",
+)
+
+DEFAULT_CONFIG = {"countries": ["eng_wales"], "run_timetables": False}
+MISSING_EXAMPLE = [
+    "data/RUC11_OA11_EW.csv",
+    "data/LA_shp/2011/LAD_Dec_2011_EW_BGC.shp",
+]
+
+
+# ---------------------------------------------------------------------------
+# Import helpers
+# ---------------------------------------------------------------------------
+@pytest.fixture
+def real_runs(monkeypatch: pytest.MonkeyPatch) -> list:
+    """Record every runpy / subprocess call. Nothing is executed for real."""
+    calls: list = []
+
+    def _record(*args, **kwargs):
+        calls.append((args, kwargs))
+        return None
+
+    monkeypatch.setattr(runpy, "run_module", _record)
+    monkeypatch.setattr(subprocess, "run", _record)
+    monkeypatch.setattr(subprocess, "Popen", _record)
+    return calls
+
+
+def _load_main():
+    spec = importlib.util.spec_from_file_location("sdg_main_under_test", MAIN_PATH)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def main_mod(monkeypatch: pytest.MonkeyPatch, real_runs: list):
+    """src/main.py imported fresh for each test, with pipeline imports blocked."""
+    for name in PIPELINE_MODULES:
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    return _load_main()
+
+
+# ---------------------------------------------------------------------------
+# Stage harness
+# ---------------------------------------------------------------------------
+def _install(
+    monkeypatch: pytest.MonkeyPatch,
+    mod,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    *,
+    missing=(),
+    config=None,
+    pop_present: bool = False,
+    ew_present: bool = False,
+) -> list[tuple[str, tuple, int]]:
+    """Patch every stage, the config and the output paths. Returns the call log.
+
+    Each entry is (stage name, positional args, number of log records when called).
+    """
+    calls: list[tuple[str, tuple, int]] = []
+
+    def spy(name, result=None):
+        def _stage(*args):
+            calls.append((name, args, len(caplog.records)))
+            return result
+
+        return _stage
+
+    pop_path = tmp_path / "pop_estimate_2011.xlsx"
+    ew_path = tmp_path / "ew_df.geojson"
+    if pop_present:
+        pop_path.write_bytes(b"")
+    if ew_present:
+        ew_path.write_bytes(b"")
+
+    cfg = DEFAULT_CONFIG if config is None else config
+    monkeypatch.setattr(mod, "POP_ESTIMATE_PATH", pop_path)
+    monkeypatch.setattr(mod, "EW_PREPROCESSED_PATH", ew_path)
+    monkeypatch.setattr(mod, "load_config", lambda: dict(cfg))
+    monkeypatch.setattr(mod, "check_data", spy("check_data", list(missing)))
+    monkeypatch.setattr(mod, "run_timetables", spy("run_timetables"))
+    monkeypatch.setattr(mod, "run_pop_estimates", spy("run_pop_estimates"))
+    monkeypatch.setattr(mod, "run_ew_pre_process", spy("run_ew_pre_process"))
+    monkeypatch.setattr(mod, "run_country", spy("run_country"))
+    caplog.set_level(logging.INFO)
+    return calls
+
+
+def _order(calls) -> list[str]:
+    """Stage names in call order; run_country entries include the country name."""
+    labels = []
+    for name, args, _ in calls:
+        labels.append(f"run_country({args[0]})" if name == "run_country" else name)
+    return labels
+
+
+def _country_args(calls) -> list[tuple]:
+    return [args for name, args, _ in calls if name == "run_country"]
+
+
+# ---------------------------------------------------------------------------
+# (a) order of stages
+# ---------------------------------------------------------------------------
+def test_all_stages_run_in_order_when_outputs_are_missing(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+
+    rc = main_mod.main([])
+
+    assert rc == 0
+    assert _order(calls) == [
+        "check_data",
+        "run_pop_estimates",
+        "run_ew_pre_process",
+        "run_country(eng_wales)",
+    ]
+
+
+# ---------------------------------------------------------------------------
+# (b) skipping when the output already exists
+# ---------------------------------------------------------------------------
+def test_pop_stage_is_skipped_when_pop_estimate_output_exists(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, pop_present=True)
+
+    main_mod.main([])
+
+    assert "run_pop_estimates" not in _order(calls)
+    assert _order(calls) == ["check_data", "run_ew_pre_process", "run_country(eng_wales)"]
+
+
+def test_ew_pre_stage_is_skipped_when_ew_preprocessed_output_exists(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, ew_present=True)
+
+    main_mod.main([])
+
+    assert "run_ew_pre_process" not in _order(calls)
+    assert _order(calls) == ["check_data", "run_pop_estimates", "run_country(eng_wales)"]
+
+
+def test_both_preprocessing_stages_skipped_when_both_outputs_exist(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, pop_present=True, ew_present=True)
+
+    main_mod.main([])
+
+    assert _order(calls) == ["check_data", "run_country(eng_wales)"]
+
+
+# ---------------------------------------------------------------------------
+# (c) data check failure
+# ---------------------------------------------------------------------------
+def test_data_check_failure_returns_1_names_each_missing_path_and_runs_no_later_stage(
+    main_mod, monkeypatch, tmp_path, caplog, capsys
+) -> None:
+    calls = _install(
+        monkeypatch, main_mod, tmp_path, caplog, missing=MISSING_EXAMPLE, config={
+            "countries": ["eng_wales"],
+            "run_timetables": True,
+        }
+    )
+
+    rc = main_mod.main([])
+
+    assert rc == 1, "a failed data check must give a non-zero return code"
+    assert _order(calls) == ["check_data"], "no stage may run after a failed check"
+    out = capsys.readouterr()
+    message = caplog.text + out.out + out.err
+    for path in MISSING_EXAMPLE:
+        assert path in message, f"missing path {path!r} not named in log or output"
+
+
+# ---------------------------------------------------------------------------
+# (d) --countries override
+# ---------------------------------------------------------------------------
+def test_countries_flag_overrides_config_and_keeps_given_order(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    config = {"countries": ["eng_wales", "northern_ireland"], "run_timetables": False}
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, config=config)
+
+    main_mod.main(["--countries", "scotland,eng_wales"])
+
+    assert _order(calls)[-2:] == ["run_country(scotland)", "run_country(eng_wales)"]
+    assert _order(calls).count("run_country(northern_ireland)") == 0
+    assert _order(calls).count("run_country(eng_wales)") == 1
+
+
+def test_countries_flag_with_one_country_runs_only_that_country(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    config = {"countries": ["eng_wales", "scotland"], "run_timetables": False}
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, config=config)
+
+    main_mod.main(["--countries", "northern_ireland"])
+
+    assert _order(calls)[-1] == "run_country(northern_ireland)"
+    assert [a[0] for a in _country_args(calls)] == ["northern_ireland"]
+
+
+# ---------------------------------------------------------------------------
+# (e) --las pass-through
+# ---------------------------------------------------------------------------
+def test_las_is_passed_through_to_run_country_for_eng_wales(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+
+    main_mod.main(["--las", "E06000001,E06000002"])
+
+    assert _country_args(calls) == [("eng_wales", "E06000001,E06000002")]
+
+
+def test_without_las_flag_run_country_gets_none(main_mod, monkeypatch, tmp_path, caplog) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog)
+
+    main_mod.main([])
+
+    assert _country_args(calls) == [("eng_wales", None)]
+
+
+def test_run_country_eng_wales_calls_sdg_eng_wales_main_with_las_argv(
+    main_mod, monkeypatch
+) -> None:
+    received: list = []
+    fake = types.ModuleType("SDG_eng_wales")
+    fake.main = lambda argv=None: received.append(argv) or 0
+    monkeypatch.setitem(sys.modules, "SDG_eng_wales", fake)
+
+    main_mod.run_country("eng_wales", "E06000001,E06000002")
+
+    assert received == [["--las", "E06000001,E06000002"]]
+
+
+def test_run_country_eng_wales_without_las_passes_no_las_token(main_mod, monkeypatch) -> None:
+    received: list = []
+    fake = types.ModuleType("SDG_eng_wales")
+    fake.main = lambda argv=None: received.append(argv) or 0
+    monkeypatch.setitem(sys.modules, "SDG_eng_wales", fake)
+
+    main_mod.run_country("eng_wales", None)
+
+    assert len(received) == 1
+    assert "--las" not in (received[0] or [])
+
+
+# ---------------------------------------------------------------------------
+# (f) timetables
+# ---------------------------------------------------------------------------
+def test_timetables_run_before_preprocessing_when_enabled(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    config = {"countries": ["eng_wales"], "run_timetables": True}
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, config=config)
+
+    main_mod.main([])
+
+    order = _order(calls)
+    assert "run_timetables" in order
+    assert order.index("run_timetables") < order.index("run_pop_estimates")
+    assert order.index("run_timetables") < order.index("run_ew_pre_process")
+
+
+def test_timetables_do_not_run_when_config_disables_them(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    config = {"countries": ["eng_wales"], "run_timetables": False}
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, config=config)
+
+    main_mod.main([])
+
+    assert "run_timetables" not in _order(calls)
+
+
+def test_timetables_do_not_run_when_config_has_no_run_timetables_key(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, config={})
+
+    main_mod.main([])
+
+    assert "run_timetables" not in _order(calls)
+
+
+def test_config_without_countries_key_defaults_to_eng_wales_only(
+    main_mod, monkeypatch, tmp_path, caplog
+) -> None:
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, config={})
+
+    main_mod.main([])
+
+    assert _country_args(calls) == [("eng_wales", None)]
+
+
+# ---------------------------------------------------------------------------
+# (g) import has no side effects
+# ---------------------------------------------------------------------------
+def test_importing_main_runs_nothing(monkeypatch, real_runs, capsys) -> None:
+    for name in PIPELINE_MODULES:
+        monkeypatch.delitem(sys.modules, name, raising=False)
+
+    _load_main()
+
+    out = capsys.readouterr()
+    assert real_runs == [], f"importing src/main.py ran: {real_runs!r}"
+    assert out.out == "" and out.err == "", "importing src/main.py printed output"
+    imported = [name for name in PIPELINE_MODULES if name in sys.modules]
+    assert imported == [], f"importing src/main.py imported pipeline modules: {imported}"
+
+
+# ---------------------------------------------------------------------------
+# Logging, constants and config defaults
+# ---------------------------------------------------------------------------
+def test_each_stage_logs_before_it_runs(main_mod, monkeypatch, tmp_path, caplog) -> None:
+    config = {"countries": ["eng_wales"], "run_timetables": True}
+    calls = _install(monkeypatch, main_mod, tmp_path, caplog, config=config)
+
+    main_mod.main([])
+
+    counts = [count for _, _, count in calls]
+    assert counts[0] > 0, "first stage ran without any log line before it"
+    assert all(later > earlier for earlier, later in zip(counts, counts[1:])), (
+        f"some stage ran without a log line since the previous stage: {counts}"
+    )
+
+
+def test_output_path_constants_point_at_expected_outputs(main_mod) -> None:
+    pop = Path(main_mod.POP_ESTIMATE_PATH).as_posix()
+    ew = Path(main_mod.EW_PREPROCESSED_PATH).as_posix()
+
+    assert pop.endswith("data/population_estimates/2011/pop_estimate_2011.xlsx")
+    assert ew.endswith("data/eng_wales_preprocessed/ew_df.geojson")
+
+
+def test_config_yaml_declares_countries_and_run_timetables_defaults() -> None:
+    with open(REPO_ROOT / "config.yaml", encoding="utf-8") as fh:
+        cfg = yaml.safe_load(fh)
+
+    assert cfg.get("countries") == ["eng_wales"]
+    assert cfg.get("run_timetables") is False

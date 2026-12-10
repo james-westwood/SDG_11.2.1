@@ -103,6 +103,59 @@ To be able to contribute to the project via Git, you will need to add the email 
     
     git config --global user.name "username"
 
+## Running the pipeline
+
+`src/main.py` is the single entry point. Run it from the repository root, using the project virtual environment:
+
+        PYTHONPATH=src .venv/bin/python src/main.py
+
+It takes two optional arguments:
+
+- `--countries`: comma-separated list of countries, overriding `countries` in `config.yaml` (default `['eng_wales']`). Scotland and Northern Ireland inputs are not available yet.
+- `--las`: comma-separated LAD11CD codes, to limit the England & Wales run to those local authorities for a quick run:
+
+        PYTHONPATH=src .venv/bin/python src/main.py --countries eng_wales --las E06000001,E06000002
+
+The results table is written to `data/data_output/SDG_11.2.1_results.csv`. Run `src/main.py --help` for the argument help text.
+
+Two settings in `config.yaml` control the run:
+
+- `countries`: the default country list, used when `--countries` is not given.
+- `run_timetables`: `false` by default. Set it to `true` to build the bus and train highly serviced stops. This needs the rail timetable (CIF) file, which is not yet in place.
+
+A full run is memory heavy, so on Linux wrap it in a systemd scope to cap memory:
+
+        systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python src/main.py
+
+The stages, and when each is skipped, are listed in [What main.py runs, in order](#what-mainpy-runs-in-order). To force a rebuild of a pre-processing output (for example after changing an input), delete it first:
+
+- `data/population_estimates/2011/pop_estimate_2011.xlsx` rebuilds the population estimates.
+- `data/eng_wales_preprocessed/ew_df.geojson` rebuilds the England & Wales pre-processing.
+
+## England & Wales calculation
+
+`src/SDG_eng_wales.py` calculates the England & Wales table. `main.py` calls it with the `--las` value. You can also run it directly from the repository root:
+
+        PYTHONPATH=src .venv/bin/python src/SDG_eng_wales.py --las E06000001
+
+Its options are:
+
+- `--las`: comma-separated LAD11CD codes. Default: all local authorities. An unknown code stops the run with an error.
+- `--ew-df`: the pre-processed output area file. Default `data/eng_wales_preprocessed/ew_df.geojson`.
+- `--stops`: the NaPTAN stops file. Default `data/stops/Stops.feather`.
+- `--output`: the results CSV. Default `data/data_output/SDG_11.2.1_results.csv`.
+
+The calculation works as follows:
+
+- **Stops used.** Stops with status active, pending or new are kept. Bus and coach stop types (`BCE`, `BST`, `BCQ`, `BCS`, `BCT`) are low capacity, with a 500 m buffer. Rail, metro and tram stop types (`RSE`, `RLY`, `RPL`, `TMU`, `MET`, `PLT`) are high capacity, with a 1,000 m buffer. Stops with any other StopType, or without coordinates, are dropped and the counts are logged.
+- **Highly serviced stops are not applied yet.** The run uses every stop above, not only those with a weekday 06:00–20:00 frequency, so its figures are not yet the UN definition. Treat the results as provisional until the highly serviced filter is added (see the roadmap, M3).
+- **Served.** An output area counts as served if its population-weighted centroid lies within the buffer of any stop. Distances are straight-line in EPSG:27700, and a centroid exactly on the buffer edge counts as served. The local authority a stop belongs to does not matter.
+- **Stops file.** If `data/stops/Stops.feather` does not exist and `--stops` is not given, the NaPTAN extract is downloaded from the `naptan_api` URL in `config.yaml` and saved there. Otherwise the existing file is read.
+
+The output is in long format, with one set of rows per local authority: the total population, the served and unserved counts and their percentages, then the same for each breakdown (sex, urban/rural, disability status and age).
+
+A one-authority run (Hartlepool, `E06000001`) takes about 20 seconds. A full England & Wales run (348 LAs) takes about 45 seconds and peaks at about 0.7 GB.
+
 ## Population estimates (2011)
 
 The 2011 population estimates are built from the archived ONS output area estimates (mid-2002 to mid-2012, one `.xls` workbook per English region and Wales). This runs locally; there is no cloud bucket.
@@ -141,28 +194,15 @@ A real run takes about 15 minutes and peaks at about 0.9 GB. To cap memory on Li
 
         systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python -m pre_processing.eng_wales_pre_process
 
-## Order to run the script
-In order to generate the output data, run the scripts in the order given below from the main directory of the repository.
+## What main.py runs, in order
+`src/main.py` runs these stages in the order given below, from the repository root. Each per-stage section above is the reference for running that stage on its own.
 
-**time_table** directory
-
-    SDG_bus_timetable.py
-    
-    SDG_train_timetable.py
-
-**pre_processing** directory
-
-    pop_estimates_pre_process.py (see [Population estimates (2011)](#population-estimates-2011))
-
-    eng_wales_pre_process.py (see [England & Wales pre-processing](#england-wales-pre-processing))
-   
-    
-After running the scripts above, we can finally run the main scripts given below (can be found in main directory of the repository)
-
-    SDG_eng_wales.py
-   
-    SDG_scotland.py
-   
-    SDG_ni.py
+1. **Data check.** The same check as `python scripts/fetch_data.py --check`. If any automatic input is missing, it lists the missing files and exits with status 1, and nothing else runs. Fetch the data first (see `data_sources.md`).
+2. **Timetables** (only if `run_timetables: true` in `config.yaml`). Runs the `time_table` scripts below, unless the highly serviced stop files already exist:
+    - `time_table/SDG_bus_timetable.py`
+    - `time_table/SDG_train_timetable.py`
+3. **Population estimates** (skipped if `data/population_estimates/2011/pop_estimate_2011.xlsx` exists). See [Population estimates (2011)](#population-estimates-2011).
+4. **England & Wales pre-processing** (skipped if `data/eng_wales_preprocessed/ew_df.geojson` exists). See [England & Wales pre-processing](#england-wales-pre-processing).
+5. **Country pipelines**, one per country in `countries` (or `--countries`), writing `data/data_output/SDG_11.2.1_results.csv`. England & Wales runs `src/SDG_eng_wales.py`; see [England & Wales calculation](#england-wales-calculation). The Scotland (`SDG_scotland.py`) and Northern Ireland (`SDG_northern_ireland.py`) pipelines are not available yet.
      
 

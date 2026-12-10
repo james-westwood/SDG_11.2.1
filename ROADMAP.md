@@ -64,7 +64,7 @@ Issue numbers are the original ONS ones (rebuilt list in the vault note "SDG 11.
 
 - [x] Finish `pop_estimates_pre_process.py` (#443 stopped mid-change: "pre-changing ew_df to la_df"); rename it, since it no longer has anything to do with the cloud
 - [x] `eng_wales_pre_process.py` runs and writes `data/eng_wales_preprocessed/`
-- [ ] `SDG_eng_wales.py` writes the E&W results table
+- [x] `SDG_eng_wales.py` writes the E&W results table
 
 **Done when:** one command produces the E&W 2011 table with all breakdowns.
 
@@ -93,7 +93,7 @@ Issue numbers are the original ONS ones (rebuilt list in the vault note "SDG 11.
 
 ### M6: Release (#418, #435)
 
-- [ ] Document the run order (#435) and a single entry point
+- [x] Document the run order (#435) and a single entry point
 - [ ] README: what it is, how to get the data, how to run, the caveats
 - [ ] Docs site published (MkDocs, GitHub Pages)
 - [ ] Output tables in the SDG data team format

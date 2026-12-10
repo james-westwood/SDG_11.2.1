@@ -263,12 +263,27 @@ def fetch_pop() -> None:
         time.sleep(10)  # ONS returns 429 if pages are fetched quickly
 
 
+def _expected_paths() -> list[str]:
+    return [o for _, o in GIT_FILES] + [l["out"] for l in GEO_LAYERS] + [i["out"] for i in ONS_ZIPS]
+
+
+def _pop_regions_present() -> int:
+    return len(list((REPO / POP_DIR).glob("*.xls*"))) if (REPO / POP_DIR).exists() else 0
+
+
+def missing_inputs() -> list[str]:
+    """Automatic inputs not yet on disk, as repo-relative paths (the MISS lines of report())."""
+    missing = [p for p in _expected_paths() if not (REPO / p).exists()]
+    if _pop_regions_present() < len(POP_REGIONS):
+        missing.append(f"{POP_DIR}/")
+    return missing
+
+
 def report() -> None:
     print("\n[check] expected inputs")
-    expected = [o for _, o in GIT_FILES] + [l["out"] for l in GEO_LAYERS] + [i["out"] for i in ONS_ZIPS]
-    for p in expected:
+    for p in _expected_paths():
         print(f"  {'ok  ' if (REPO / p).exists() else 'MISS'} {p}")
-    n = len(list((REPO / POP_DIR).glob("*.xls*"))) if (REPO / POP_DIR).exists() else 0
+    n = _pop_regions_present()
     print(f"  {'ok  ' if n >= len(POP_REGIONS) else 'MISS'} {POP_DIR}/ ({n} of {len(POP_REGIONS)} regions)")
     print("\n[manual] download these yourself (details in data_sources.md):")
     for path, where in MANUAL:
