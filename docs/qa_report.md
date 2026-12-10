@@ -19,6 +19,8 @@ relative population tolerance (default 0.005, i.e. 0.5 %) and `--report` the out
 - **Served + unserved = total:** the served and unserved counts add up to the total population.
 - **Served percent consistent with counts:** the served percentage matches served divided by
   total, within 0.01 percentage points.
+- **Nation and UK totals sum their parts:** only for a UK table with a `Nation` column; nation rows
+  equal the sum of their LA rows, UK rows the sum of the nations, and nation/UK percents match their counts.
 
 Running it with the default `--report` overwrites this page, so keep the prose above if you regenerate the report.
 

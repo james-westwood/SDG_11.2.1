@@ -19,6 +19,7 @@ import pandas as pd
 
 LA_COL = "Local Authority"
 DEMOG_COLS = ["Sex", "Age", "Disability Status", "Urban/Rural"]
+NATIONS = ("England and Wales", "Scotland", "Northern Ireland")
 PERCENT_TOLERANCE = 0.01  # percentage points, for served percent vs counts
 COUNT_TOLERANCE = 0.5  # persons, for sums of counts
 MAX_LISTED = 50  # failure messages shown per check in the report
@@ -32,10 +33,18 @@ def _blank(series: pd.Series) -> pd.Series:
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
     """Copy with text columns stripped, blanks as "", and Value numeric."""
     out = df.copy()
-    for col in [LA_COL, "Series", "Unit Measure", *DEMOG_COLS]:
+    text_cols = [LA_COL, "Series", "Unit Measure", *DEMOG_COLS]
+    if "Nation" in out.columns:
+        text_cols.append("Nation")
+    for col in text_cols:
         out[col] = out[col].where(~_blank(out[col]), "").astype(str).str.strip()
     out["Value"] = pd.to_numeric(out["Value"], errors="coerce")
     return out
+
+
+def _la_level(df: pd.DataFrame) -> pd.DataFrame:
+    """Rows of a cleaned table that belong to a local authority (blank-LA rows are nation/UK)."""
+    return df[df[LA_COL] != ""]
 
 
 def load_results(path) -> pd.DataFrame:
@@ -54,7 +63,7 @@ def _la_rows(results: pd.DataFrame, series: str, measure: str, sex: str = "") ->
 
     Duplicated rows are summed, so a double count shows up as a mismatch.
     """
-    df = _clean(results)
+    df = _la_level(_clean(results))
     mask = (
         (df["Series"] == series)
         & (df["Unit Measure"] == measure)
@@ -98,7 +107,7 @@ def check_population_totals(results, census, tolerance=0.005) -> list[str]:
 
 
 def check_proportions(results) -> list[str]:
-    df = _clean(results)
+    df = _la_level(_clean(results))
     pct = df[df["Unit Measure"] == "percent"]
     bad = pct[pct["Value"].isna() | (pct["Value"] < 0) | (pct["Value"] > 100)]
     return [
@@ -123,7 +132,7 @@ def check_sex_sum(results) -> list[str]:
 
 
 def check_missing_las(results, census) -> list[str]:
-    present = set(_clean(results)[LA_COL])
+    present = set(_la_level(_clean(results))[LA_COL])
     return [f"{la}: no rows in results" for la in census["la"] if la not in present]
 
 
@@ -156,6 +165,86 @@ def check_percent_consistency(results) -> list[str]:
     return failures
 
 
+def check_nation_uk_sums(results) -> list[str]:
+    """Nation rows sum their LA rows, UK rows sum the nations, nation/UK percents match counts.
+
+    Everything is compared per Year and breakdown. A blank nation value is accepted only when
+    all that nation's LA values for the combination are blank; a blank or missing UK value only
+    when a nation is absent or lacks the combination (as uk_table.combine_nations produces).
+    """
+    df = _clean(results)
+    if "Nation" not in df.columns:
+        return []
+    df["Year"] = df["Year"].astype(str) if "Year" in df.columns else ""
+    key = ["Nation", "Year", "Sex", "Age", "Disability Status", "Urban/Rural"]
+    ukey = key[1:] + ["Series"]
+    counts = df[df["Unit Measure"] != "percent"]
+    pcts = df[df["Unit Measure"] == "percent"]
+    la_counts, agg_counts = counts[counts[LA_COL] != ""], counts[counts[LA_COL] == ""]
+    failures: list[str] = []
+
+    def label(nation, year, sex, age, dis, ur, series):
+        names = ("year", "sex", "age", "disability", "urban/rural")
+        parts = [f"{n}={v}" for n, v in zip(names, (year, sex, age, dis, ur)) if v]
+        return f"{nation}: {series or 'total'}" + (f" ({', '.join(parts)})" if parts else "")
+
+    def total(frame, by):
+        return frame.groupby(by)["Value"].sum(min_count=1)
+
+    # nation rows vs the sum of their LA rows
+    la_sums = total(la_counts, key + ["Series"])
+    nation_rows = agg_counts[agg_counts["Nation"] != "UK"]
+    nation_vals = total(nation_rows, key + ["Series"])
+    for k, la_sum in la_sums.items():
+        if pd.isna(la_sum):
+            continue  # nothing to sum: a blank nation value is fine
+        val = nation_vals.get(k)
+        if val is None:
+            failures.append(f"{label(*k)}: no nation total row "
+                            f"(LA rows sum to {la_sum:g})")
+        elif pd.isna(val):
+            failures.append(f"{label(*k)}: nation total is blank but LA rows sum to {la_sum:g}")
+        elif abs(val - la_sum) > COUNT_TOLERANCE:
+            failures.append(f"{label(*k)}: nation row {val:g} != sum of LAs {la_sum:g}")
+
+    # UK rows vs the sum of the nation rows
+    nation_sums = total(nation_rows, ukey)
+    uk_vals = total(agg_counts[agg_counts["Nation"] == "UK"], ukey)
+    present = {
+        k: set(g.loc[g["Value"].notna(), "Nation"])
+        for k, g in nation_rows.groupby(ukey)
+    }
+    for k in sorted(set(nation_sums.index) | set(uk_vals.index)):
+        val, summed = uk_vals.get(k), nation_sums.get(k)
+        complete = len(present.get(k, set()) & set(NATIONS)) == len(NATIONS)
+        if val is None or pd.isna(val):
+            if complete:
+                what = "no UK row" if val is None else "UK value blank"
+                failures.append(f"{label('UK', *k)}: {what} but all nations have values")
+        elif summed is None or pd.isna(summed) or abs(val - summed) > COUNT_TOLERANCE:
+            shown = "missing" if summed is None or pd.isna(summed) else f"{summed:g}"
+            failures.append(f"{label('UK', *k)}: UK row {val:g} != sum of nations {shown}")
+
+    # nation and UK percent rows vs their own counts
+    pops = total(agg_counts[agg_counts["Series"] == ""], key)
+    parts = total(agg_counts, key + ["Series"])
+    for _, r in pcts[pcts[LA_COL] == ""].iterrows():
+        k = tuple(r[c] for c in key)
+        pop, part = pops.get(k), parts.get(k + (r["Series"],))
+        if pop is None or pd.isna(pop) or pop <= 0:
+            continue
+        name = label(*k, r["Series"])
+        if pd.isna(r["Value"]):
+            failures.append(f"{name}: percent is blank but counts exist")
+            continue
+        if part is None or pd.isna(part):
+            continue
+        expected = 100 * part / pop
+        if abs(r["Value"] - expected) > PERCENT_TOLERANCE:
+            failures.append(f"{name}: percent {r['Value']} vs {expected:.2f} from counts")
+    return failures
+
+
 def extreme_las(results, n=10) -> tuple[pd.DataFrame, pd.DataFrame]:
     pct = _la_rows(results, "Served", "percent").dropna()
     frame = pct.rename("percent").rename_axis("la").reset_index()
@@ -165,7 +254,7 @@ def extreme_las(results, n=10) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def run_checks(results, census, tolerance=0.005) -> dict[str, list[str]]:
-    return {
+    checks = {
         "Population totals vs census": check_population_totals(results, census, tolerance),
         "Percentages in 0-100": check_proportions(results),
         "Males + females = persons": check_sex_sum(results),
@@ -173,6 +262,9 @@ def run_checks(results, census, tolerance=0.005) -> dict[str, list[str]]:
         "Served + unserved = total": check_served_unserved_sum(results),
         "Served percent consistent with counts": check_percent_consistency(results),
     }
+    if "Nation" in results.columns:
+        checks["Nation and UK totals sum their parts"] = check_nation_uk_sums(results)
+    return checks
 
 
 def _md_table(frame: pd.DataFrame, fmt: dict[str, str]) -> list[str]:
