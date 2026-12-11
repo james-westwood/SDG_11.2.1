@@ -411,7 +411,7 @@ def test_config_yaml_declares_countries_and_run_timetables_defaults() -> None:
         cfg = yaml.safe_load(fh)
 
     assert cfg.get("countries") == ["eng_wales"]
-    assert cfg.get("run_timetables") is False
+    assert cfg.get("run_timetables") is True  # headline figure needs the highly-serviced stop files
 
 
 # ---------------------------------------------------------------------------

@@ -121,7 +121,7 @@ The results table is written to `data/data_output/SDG_11.2.1_results.csv`. Run `
 Two settings in `config.yaml` control the run:
 
 - `countries`: the default country list, used when `--countries` is not given.
-- `run_timetables`: `false` by default. Set it to `true` to build the bus and train highly serviced stops. This needs the rail timetable (CIF) file, which is not yet in place.
+- `run_timetables`: `false` by default. Set it to `true` to build the bus and train highly serviced stops. This needs the rail timetable (CIF) files in `data/england_train_timetable/`, which are downloaded by hand (see `data_sources.md`).
 
 A full run is memory heavy, so on Linux wrap it in a systemd scope to cap memory:
 
@@ -148,7 +148,7 @@ Its options are:
 The calculation works as follows:
 
 - **Stops used.** Stops with status active, pending or new are kept. Bus and coach stop types (`BCE`, `BST`, `BCQ`, `BCS`, `BCT`) are low capacity, with a 500 m buffer. Rail, metro and tram stop types (`RSE`, `RLY`, `RPL`, `TMU`, `MET`, `PLT`) are high capacity, with a 1,000 m buffer. Stops with any other StopType, or without coordinates, are dropped and the counts are logged.
-- **Highly serviced stops are not applied yet.** The run uses every stop above, not only those with a weekday 06:00–20:00 frequency, so its figures are not yet the UN definition. Treat the results as provisional until the highly serviced filter is added (see the roadmap, M3).
+- **Highly serviced stops.** With `use_highly_serviced: true` (the default), only bus and rail stops that are in the two highly serviced outputs are used. Tram, metro and light rail stops are always used. Coach stops are dropped. Set it to `false` for an all-stops comparison. See [Highly serviced stops](method_timetable.md).
 - **Served.** An output area counts as served if its population-weighted centroid lies within the buffer of any stop. Distances are straight-line in EPSG:27700, and a centroid exactly on the buffer edge counts as served. The local authority a stop belongs to does not matter.
 - **Stops file.** If `data/stops/Stops.feather` does not exist and `--stops` is not given, the NaPTAN extract is downloaded from the `naptan_api` URL in `config.yaml` and saved there. Otherwise the existing file is read.
 

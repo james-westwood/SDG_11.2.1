@@ -38,9 +38,35 @@ AGE_BINS = ['0-4', '5-9', '10-14', '15-19', '20-24', '25-29', '30-34', '35-39',
             '75-79', '80-84', '85-89', '90+']
 
 DEFAULT_STOPS_PATH = os.path.join("data", "stops", "Stops.feather")
+BUS_HSS_PATH = os.path.join("data", "england_bus_timetable",
+                            "bus_highly_serviced_stops.feather")
+TRAIN_HSS_PATH = os.path.join("data", "england_train_timetable",
+                              "train_highly_serviced_stops.feather")
+
+# Tram, metro and light rail stops have no timetable in either highly serviced
+# output, so they are never filtered by use_highly_serviced
+_UNFILTERED_STOP_TYPES = ["TMU", "MET", "PLT"]
 
 # Centroids are queried against the stop index in chunks to bound memory
 _CHUNK_SIZE = 50_000
+
+
+def _filter_highly_serviced(stops_df, bus_hss, train_hss):
+    """Keep only the highly serviced stops (plus tram/metro, which are unfiltered).
+
+    Bus stops are matched on ATCOCode, rail (RLY) stops on their TIPLOC (the
+    ATCOCode after the "9100" prefix). Coach stops and any other stop are dropped.
+    """
+    stop_type = stops_df["StopType"]
+    atco = stops_df["ATCOCode"].astype(str)
+    is_rail = stop_type == "RLY"
+    tiploc = atco.str.removeprefix("9100")
+    keep = (~is_rail & atco.isin(set(bus_hss["ATCOCode"]))
+            & (stop_type != "BCQ"))
+    keep |= is_rail & tiploc.isin(set(train_hss["tiploc_code"]))
+    keep |= stop_type.isin(_UNFILTERED_STOP_TYPES)
+    logger.info("Highly serviced stops: keeping %d of %d stops", keep.sum(), len(stops_df))
+    return stops_df[keep]
 
 
 def _stop_points(stops_df, config):
@@ -159,7 +185,7 @@ def _la_results(la_pop, served, la_name):
             for f in frames]
 
 
-def calculate(ew_df, stops_df, config, las=None):
+def calculate(ew_df, stops_df, config, las=None, bus_hss=None, train_hss=None):
     """Calculate the England and Wales results table. No file IO.
 
     Args:
@@ -169,10 +195,19 @@ def calculate(ew_df, stops_df, config, las=None):
         stops_df (pd.DataFrame): raw NaPTAN stops (Easting, Northing, StopType).
         config (dict): config.yaml (buffers, calculation_year).
         las (list, optional): LAD11CD codes to calculate. Defaults to all.
+        bus_hss (pd.DataFrame, optional): bus highly serviced stops (ATCOCode).
+        train_hss (pd.DataFrame, optional): train highly serviced stations
+            (tiploc_code). Both are required when config["use_highly_serviced"]
+            is true; they are ignored otherwise.
 
     Returns:
         pd.DataFrame: long-format results in data_output.reorder_final_df order.
     """
+    if config.get("use_highly_serviced", False):
+        if bus_hss is None or train_hss is None:
+            raise ValueError("use_highly_serviced is true but the bus and train "
+                             "highly serviced stops were not given")
+        stops_df = _filter_highly_serviced(stops_df, bus_hss, train_hss)
     if las is not None:
         unknown = set(las) - set(ew_df["LAD11CD"])
         if unknown:
@@ -223,7 +258,19 @@ def main(argv=None):
         stops_df = di.read_file_if_exists(
             args.stops, lambda path: di.feath_to_df("Stops", path))
 
-    results = calculate(ew_df, stops_df, CONFIG, las=las)
+    bus_hss = train_hss = None
+    if CONFIG.get("use_highly_serviced", False):
+        # Built by time_table/SDG_bus_timetable.py and SDG_train_timetable.py
+        for path in (BUS_HSS_PATH, TRAIN_HSS_PATH):
+            if not os.path.exists(path):
+                raise FileNotFoundError(
+                    f"Highly serviced stops file not found: {path}. Run "
+                    "time_table/SDG_bus_timetable.py and SDG_train_timetable.py, "
+                    "or set use_highly_serviced: false in config.yaml.")
+        bus_hss = di.feath_to_df("bus_highly_serviced_stops", BUS_HSS_PATH)
+        train_hss = di.feath_to_df("train_highly_serviced_stops", TRAIN_HSS_PATH)
+
+    results = calculate(ew_df, stops_df, CONFIG, las=las, bus_hss=bus_hss, train_hss=train_hss)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     results.to_csv(args.output, index=False)

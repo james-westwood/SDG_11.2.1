@@ -13,6 +13,7 @@ nav:
     - method_timetable.md
   - EU and UK Methodology Comparison: comparison_to_EU_method.md
   - QA Report: qa_report.md
+  - Limitations: limitations.md
   - Reviews:
     - reviews/M2.md
   - Known Errors in the Original Code: existing_code_errors.md

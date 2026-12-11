@@ -1,114 +1,120 @@
-# Timetable-based filtering of transport nodes
+# Highly serviced stops (timetable filter)
 
-The frequency of service at transport nodes, such as stops and stations, plays a critical role in promoting sustainable and efficient transportation systems. By filtering these nodes based on their timetable frequency, we can identify areas with infrequent service, where accessibility and reliability may be compromised. Our method filters out any nodes with a frequency of less than 1 service per hour, between the hours of 6am to 8pm on weekdays. This is equivalent to a service every 60 minutes, which is a common threshold for low-frequency service in many cities around the world.
+The UN method counts a person as served only if a public transport stop nearby is **highly
+serviced**. A stop is highly serviced if it has a departure in every clock hour of the day. This
+page says exactly what the code does. The code is in `src/time_table/`.
 
-We aim to produce accurate statistics which contribute to the achievement of SDG 11.2.1 by creating a sustainable and inclusive transport system that provides frequent and reliable services to all individuals, thereby improving accessibility and promoting sustainable urban and rural mobility.
+## The rule
 
-## Parsing Train Timetable Data
+A stop is highly serviced if it has **at least one departure in every clock hour from 06:00 to
+19:59 on the test date**. That is 14 hours: 06, 07, ..., 19. A departure from 06:00 to 06:59
+counts for the 06 hour, and so on.
 
-Train timetable data plays a crucial role in the filtering methodology for transport nodes based on timetable frequency. In our project, we utilize train timetable data obtained from the Association of Train Operating Companies (ATOC). This data is provided in the CIF (Common Interface Format) format and is updated on a weekly basis, reflecting the most recent train schedules. To facilitate data analysis and processing, a data dictionary containing file and field descriptions is made available by ATOC which the code in our parser was based on.
+- **The test date.** The test runs on one date only: `timetable_date` in `config.yaml`. It is
+  currently **Wednesday 16 December 2026**. `timetable_day` must name the same weekday, or the run
+  stops with an error.
+- **The hours.** `early_timetable_hour` (06) and `late_timetable_hour` (20) set the window. The end
+  hour is not included.
+- **Headline and comparison.** `use_highly_serviced: true` (the default) counts only highly serviced
+  stops. This is the headline figure. `use_highly_serviced: false` counts all active stops. It is
+  kept for comparison.
 
-To access the train timetable data, users are required to download the latest CIF files from ATOC. However, due to the fact that file names are changing with each update, it is not feasible to automatically retrieve the data each time the pipeline is run. To address this, our project incorporates the SDG_train_timetable module, which pre-processes the user-downloaded CIF files and saves the output in a format that is ready to be utilised within the main data pipeline.
+The result describes that one day. See the [limitations](limitations.md#the-highly-serviced-test).
 
-The train timetable data that is released by ATOC has multiple datasets, but for the purpose of our analysis we are only interested in two specific files: the .msn (Master Station Names) and .mca files. These files provide essential information, such as station names and unique identifiers, which we later use in the filtering process and to locate the stations accurately. The location data within the CIF files is represented in the form of grid references, without the corresponding 100km grid square information which makes it impossibly to plot the station locations accurately. To address this issue, we ultimately used the TIPLOC codes, which meant that we could join our train data back onto Naptan data - see the section "Locating Stations with Tiploc Codes" for more details.
+## Which stop types are checked
 
-The two files (.msn and .mca) have specific structures that contain valuable information for our analysis. To process the data more efficiently, we parsed the data from each file into their respective dataframes.
+| Stop type (NaPTAN) | Checked against the timetable? | Buffer |
+|---|---|---|
+| Bus stops: `BCE`, `BST`, `BCS`, `BCT` | Yes, bus timetable (GTFS) | 500 m |
+| Rail stations: `RLY` | Yes, rail timetable (CIF) | 1,000 m |
+| Tram, metro, light rail: `TMU`, `MET`, `PLT` | No. Always counted | 1,000 m |
+| Coach stops: `BCQ` | Dropped when `use_highly_serviced` is true | 500 m (all-stops run only) |
+| Rail platforms and entrances: `RPL`, `RSE` | Not matched. Dropped when the filter is on | 1,000 m (all-stops run only) |
+| Ferry, air and other types | Not counted | not used |
 
-Within the .msn file, we focused on extracting the departure times (scheduled) for each stop. If the departure time was empty, we disregarded any attempts to extract public or scheduled pass times, as they were deemed irrelevant for our filtering methodology. Additionally, any entries marked as BSD (Backward Set Data) were ignored, as these entries indicate that the data has been deleted or replaced.
+Tram, metro and light rail stops are assumed to run at least hourly, so the filter does not test
+them. Stops must also have a status of active, pending or new (see `filter_stops`).
 
-In the case of time values with an 'H' appended were rounded up or down half a minute.
+## Which departures count
 
-To streamline the analysis, any records with empty times were removed from the dataset. This ensured that only relevant and complete records were included in subsequent filtering and analysis processes. Furthermore, we filtered the records to include only activities with the code 'T' (i.e., timing), as other activities were considered extraneous to the timetable frequency analysis.
+### Rail (CIF timetable)
 
-By organizing and filtering the data based on these criteria, we were able to create a refined dataset of rail stations based on the frequency of the service at each station which aligns with SDG 11.2.1 methodology.
+A rail call counts as a departure if its activity code is one of:
 
-## Locating Stations with Tiploc Codes
+- `TB`: the train starts here (origin station).
+- `T`: the train stops to take up and set down passengers (an intermediate station).
+- `U`: the train stops to take up passengers only.
 
-During our data analysis, a mismatch was discovered between the number of stations listed in the external location data file and the number of station codes (CRS codes) obtained from the National Rail database. This mismatch was due to the fact that the external location data file contained stations that were no longer in operation. 
+A terminus (`TF`) and set-down only (`D`) do not count. A station where a train only arrives is not
+served by that train.
 
-Our method used TIPLOC codes to locate stations geographically; Tiploc means “timing point locations” and are a unique identifier for train stations (and other points). We used them because we found that they were embedded in Atoccode, which was in the Naptan data that we used for all stop and station locations. By extracting [4:] in the Atcocode column, you get the Tiploc code - which was useful for joining back onto train data, so we got (lat, lon) locations. 
+Only schedules that run on the test date are used. The date must fall between the schedule's start
+and end dates, and the bit for that weekday must be set. For each train UID, the STP indicator (in
+the `BS` record) then decides which schedules count on that date. The lowest-ranked type wins:
 
+1. `C` (cancellation): removes every schedule with that UID on the date.
+2. `O` (overlay): if the UID has an overlay, only the overlay's calls count.
+3. `N` (new): if the UID has no overlay, only the new schedules count.
+4. `P` (permanent): counts only if the UID has no cancellation, overlay or new schedule on the date.
 
-# Parsing the Bus Timetable Data
+This means a new schedule (`N`) replaces the permanent one for the same UID on the same date. See the
+[limitations](limitations.md#the-highly-serviced-test).
 
-# Bus Timetable Data
+Each station is identified by its TIPLOC. Where several TIPLOCs share a CRS code, the station keeps
+the TIPLOC that has services on the date. If none has services, the first one in the file is kept.
+Rows dropped this way are logged with their CRS codes. A station with no coordinates in
+`station_locations.csv` is also dropped and logged. The station's position is the NaPTAN rail stop
+for its TIPLOC.
 
-To complement the train timetable data, we also incorporate bus timetable data into our filtering methodology. The bus timetable data is sourced from the Bus Open Data Service managed by the Department for Transport (DFT). This service provides access to up-to-date information on bus schedules across the country. The dataset is updated daily at approximately 06:00 GMT, and we specifically download the GTFS (General Transit Feed Specification) schedule dataset, which is provided in the form of zipped text files.
+### Bus (GTFS timetable)
 
-It is important to note that the process of downloading the bus timetable data is separate from the main pipeline of our methodology. This means that it is a one-time task and not automatically performed as part of the regular data processing. To download new data, the user needs to:
+A bus stop time counts as a departure if its departure time falls in the window (06 to 19 hours).
+Only trips whose service runs on the test date are used. A service runs on the date if either:
 
-a) update the filename in the configuration file
-b) set the download flag to true. 
+- the `calendar.txt` start date is on or before the date, the end date is on or after it, the flag for
+  that weekday is 1, and `calendar_dates.txt` has no removal (exception type 2) for the date; or
+- `calendar_dates.txt` adds it for the date (exception type 1).
 
-With these changes if the current data is more than seven days old, the latest dataset is automatically downloaded to ensure that the analysis incorporates the most recent bus schedule information.
+The stop is matched on its NaPTAN ATCO code, which is the GTFS `stop_id`. Its position comes from
+NaPTAN. Stops with no coordinates are dropped.
 
-For comprehensive documentation of the available files and field names, users can refer to the data dictionaries provided by the Bus Open Data Service. These resources offer detailed insights into the structure and meanings of the various files within the GTFS schedule dataset.
+The GTFS `pickup_type` field is not read, so a stop where buses only set down passengers still
+counts. See the [limitations](limitations.md#the-highly-serviced-test).
 
-The bus timetable data consists of multiple files, each serving a specific purpose within the dataset. An overview of the available files is as follows:
+## Where the data comes from
 
-1. `Agency.txt`: This file provides information about the transit agency, including its name, URL, and contact details.
+- **Stops:** NaPTAN (DfT), downloaded by the pipeline (current active stops).
+- **Bus timetable:** DfT Bus Open Data Service (BODS) GTFS for Great Britain. The pipeline downloads
+  it when the local copy is missing or more than seven days old.
+- **Rail timetable:** the Rail Delivery Group timetable (CIF), release RJTTF045, from the Rail Data
+  Marketplace. This is a manual download. Put the `.MSN` and `.MCA` files in
+  `data/england_train_timetable/` and name them in `config.yaml`. The licence and attribution are in
+  [data_sources.md](https://github.com/james-westwood/SDG_11.2.1/blob/master/data_sources.md).
+- **Station coordinates:** `station_locations.csv`, keyed by CRS code (see `data_sources.md`).
 
-2. `Stops.txt`: Contains a list of all the bus stops, along with their unique identifiers, names, and geographical coordinates.
+The `.MSN` file gives each station's TIPLOC and CRS code. The `.MCA` file gives the schedules and
+their calls.
 
-3. `Routes.txt`: Describes the routes taken by buses, including their unique identifiers, names, and associated agencies.
+## Running it
 
-4. `Trips.txt`: Provides details about individual trips made by buses, including their unique identifiers, routes, and associated service IDs.
+Each script writes a feather and a CSV file of the highly serviced stops. `src/SDG_eng_wales.py`
+reads them. Run the scripts from the repository root:
 
-5. `Stop Times.txt`: Contains the timetable information for each stop, including the arrival and departure times for buses.
+    PYTHONPATH=src .venv/bin/python src/time_table/SDG_bus_timetable.py
+    PYTHONPATH=src .venv/bin/python src/time_table/SDG_train_timetable.py
 
-6. `Calendar.txt`: Describes the service availability for each day of the week, specifying the start and end dates for each service.
+The outputs are:
 
-7. `Calendar Dates.txt`: Provides additional service availability information, including exceptions or changes to the regular schedule.
+- `data/england_bus_timetable/bus_highly_serviced_stops.feather` and `.csv`
+- `data/england_train_timetable/train_highly_serviced_stops.feather` and `.csv`
 
-8. `Fare Attributes.txt`: Contains fare-related information, such as fare identifiers and prices.
+Setting `run_timetables: true` in `config.yaml` runs both scripts from `src/main.py`, but only when
+these files do not exist yet. If you change `timetable_date` or the rail files, delete the two
+feather files first, or the old stops will be used. See the
+[limitations](limitations.md#pipeline-and-inputs).
 
-9. `Fare Rules.txt`: Specifies the fare rules and their applicability to different routes or trips.
+## Related pages
 
-# Bus Timetable Data
-
-To complement the train timetable data, we also incorporate bus timetable data into our filtering methodology. The bus timetable data is sourced from the Bus Open Data Service managed by the Department for Transport (DFT). This service provides access to up-to-date information on bus schedules across the country. The dataset is updated daily at approximately 06:00 GMT, and we specifically download the GTFS (General Transit Feed Specification) schedule dataset, which is provided in the form of zipped text files.
-
-It is important to note that the process of downloading the bus timetable data is separate from the main pipeline of our methodology. This means that it is a one-time task and not automatically performed as part of the regular data processing. To download new data, the user needs to update the filename in the configuration file and set the download flag to true. Additionally, if the current data is more than seven days old, the latest dataset is automatically downloaded to ensure that the analysis incorporates the most recent bus schedule information.
-
-For comprehensive documentation of the available files and field names, users can refer to the data dictionaries provided by the Bus Open Data Service. These resources offer detailed insights into the structure and meanings of the various files within the GTFS schedule dataset.
-
-The bus timetable data consists of multiple files, each serving a specific purpose within the dataset. An overview of the available files is as follows:
-
-1. `Agency.txt`: This file provides information about the transit agency, including its name, URL, and contact details.
-
-2. `Stops.txt`: Contains a list of all the bus stops, along with their unique identifiers, names, and geographical coordinates.
-
-3. `Routes.txt`: Describes the routes taken by buses, including their unique identifiers, names, and associated agencies.
-
-4. `Trips.txt`: Provides details about individual trips made by buses, including their unique identifiers, routes, and associated service IDs.
-
-5. `Stop Times.txt`: Contains the timetable information for each stop, including the arrival and departure times for buses.
-
-6. `Calendar.txt`: Describes the service availability for each day of the week, specifying the start and end dates for each service.
-
-7. `Calendar Dates.txt`: Provides additional service availability information, including exceptions or changes to the regular schedule.
-
-8. `Fare Attributes.txt`: Contains fare-related information, such as fare identifiers and prices.
-
-9. `Fare Rules.txt`: Specifies the fare rules and their applicability to different routes or trips.
-
-Data dictionaries of the available files and field names can be found [here](https://gtfs.org/schedule/reference/).
-
-
-Our analysis and filtering methodology, we focus specifically on three key datasets: calendar.txt, stop_times.txt, and trips.txt. These datasets contain all the necessary information we require to analyze timetable frequency and make informed decisions.
-
-The stop_times.txt dataset is crucial for our analysis as it contains the specific timetable information for each bus stop. It includes details such as the arrival and departure times of buses at each stop. This dataset enables us to extract the timetable frequency and assess the regularity of bus services at each stop.
-
-The trips.txt dataset provides essential information about individual bus trips, including the unique identifiers of the trips, associated routes, and service IDs. This dataset allows us to link the timetable information from stop_times.txt with the corresponding trips and routes. By connecting these datasets, we can accurately map the bus trips to their respective schedules and understand the relationship between stops, trips, and routes.
-
-To extract highly serviced stops (a bus stop that has 1 or more buses use it between 06:00 and 22:00 during the week) we do the following:
-
-The three datasets, calendar.txt, stop_times.txt, and trips.txt, are processed and organized into separate dataframes to facilitate further analysis in our methodology. One of the initial filtering steps involves selecting departure times within specific hours that we have defined as indicative of highly serviced periods (as specified in the configuration file). This filtering process helps remove any spurious data, such as times recorded after 24:00.
-
-To enhance data consistency and compatibility, the departure times are converted into dates. This conversion allows for easier comparison and manipulation of the data based on specific dates rather than individual time points.
-
-The next step involves joining the stop_times, trips, and calendar datasets together, leveraging their interconnectedness. Unnecessary columns that do not contribute to our analysis are dropped from the combined dataset, ensuring a more streamlined and focused dataset for subsequent processing.
-
-To analyse the bus services on a specific day, we apply a filtering mechanism based on a designated day of the week. By default, this filtering is set to Wednesday but can be adjusted by the user according to their requirements. Additionally, a function is implemented to filter services based on a specific date, providing flexibility for future use cases. This function takes as input a desired day of the week and identifies the corresponding date within the middle week between the earliest start date and the latest end date.
-
-For instance, suppose the earliest start date is January 1, 2022, the latest end date is January 31, 2022, and the desired day of the week is Wednesday. In that case, the function would select Wednesday, January 12th as the representative date for the specified day of the week.
+- [Method introduction](method_intro.md)
+- [Limitations](limitations.md)
+- [Known errors in the original code](existing_code_errors.md)

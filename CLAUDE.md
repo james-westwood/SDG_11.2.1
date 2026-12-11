@@ -83,3 +83,7 @@ These rules override the shared orchestrator defaults for this repo only.
    test-writer, code-writer and qa-reviewer ask them to report such mistakes.
 7. **Human tasks** (TASK-H*) are never attempted. When one blocks the next ralph task, stop and
    report what James needs to do.
+8. **Limitations register.** Every limitation found in a task (data years, missing modes, method
+   assumptions, licence terms, known gaps) goes in `docs/limitations.md`, the single list linked
+   from the README and the docs nav. The orchestrator passes the task's limitations to doc-writer,
+   and doc-writer updates that page in every task's doc step (James, 2026-12-11).

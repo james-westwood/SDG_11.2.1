@@ -74,7 +74,11 @@ _LA = {"A": ("E06000001", "Alpha"), "B": ("E06000002", "Beta")}
 @pytest.fixture(scope="module")
 def config():
     with open("config.yaml", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        cfg = yaml.safe_load(fh)
+    # These tests exercise the buffer maths on ALL stops; highly-serviced filtering has its own
+    # tests at the end of this file.
+    cfg["use_highly_serviced"] = False
+    return cfg
 
 
 def _ew_df():
@@ -384,7 +388,8 @@ def test_las_second_la_only(config):
     _check(res, "Beta", 1100, 600)
 
 
-def test_main_las_option_writes_only_listed_las(tmp_path, config):
+def test_main_las_option_writes_only_listed_las(tmp_path, config, monkeypatch):
+    monkeypatch.setitem(sdg.CONFIG, "use_highly_serviced", False)
     ew_path = tmp_path / "ew_df.geojson"
     stops_path = tmp_path / "Stops.feather"
     out = tmp_path / "out.csv"
@@ -500,6 +505,7 @@ def _total_individual(res, la):
 
 def test_main_downloads_stops_when_default_file_missing(tmp_path, monkeypatch, config,
                                                          no_network, fake_get_stops):
+    monkeypatch.setitem(sdg.CONFIG, "use_highly_serviced", False)
     # data_ingest.persistent_exists does os.chdir, so redirect the default path itself
     default = tmp_path / "data" / "stops" / "Stops.feather"  # does not exist
     monkeypatch.setattr(sdg, "DEFAULT_STOPS_PATH", str(default))
@@ -520,7 +526,9 @@ def test_main_downloads_stops_when_default_file_missing(tmp_path, monkeypatch, c
     assert _total_individual(res, "Alpha") == 720 and _total_individual(res, "Beta") == 1100
 
 
-def test_main_does_not_download_when_explicit_stops_exists(tmp_path, no_network, fake_get_stops):
+def test_main_does_not_download_when_explicit_stops_exists(tmp_path, no_network, fake_get_stops,
+                                                            monkeypatch):
+    monkeypatch.setitem(sdg.CONFIG, "use_highly_serviced", False)
     ew = _write_ew(tmp_path)
     stops_path = tmp_path / "Stops.feather"
     _stops_df().to_feather(stops_path)
@@ -528,3 +536,159 @@ def test_main_does_not_download_when_explicit_stops_exists(tmp_path, no_network,
     sdg.main(["--ew-df", str(ew), "--stops", str(stops_path), "--output", str(out)])
     assert fake_get_stops == []
     assert out.exists()
+
+
+# ---- TASK-08: highly serviced stops --------------------------------------------------------------
+#
+# API: calculate(ew_df, stops_df, config, las=None, bus_hss=None, train_hss=None)
+#   config["use_highly_serviced"] True: only stops listed in the two highly-serviced outputs count.
+#     bus_hss    DataFrame (output of ttu.bus_highly_serviced_stops): a stop is kept if its
+#                ATCOCode is in bus_hss["ATCOCode"].
+#     train_hss  DataFrame (output of ttu.train_highly_serviced_stops): a RLY stop is kept if its
+#                TIPLOC (the letters of ATCOCode after "9100") is in train_hss["tiploc_code"].
+#     Every other stop (unlisted buses, coaches, trams, metro) is not used.
+#     If the flag is true and bus_hss or train_hss is None: ValueError (never silently all stops).
+#   config["use_highly_serviced"] False: all stops used, bus_hss/train_hss ignored.
+# Capacity and buffers are unchanged (bus 500 m, rail 1000 m).
+# config.yaml must default use_highly_serviced to true.
+
+def _hss(bus_codes, rail_tiplocs):
+    bus = pd.DataFrame({"ATCOCode": bus_codes, "NaptanCode": [c.lower() for c in bus_codes],
+                        "Easting": 0.0, "Northing": 0.0})
+    train = pd.DataFrame({"tiploc_code": rail_tiplocs, "crs_code": ["XXX"] * len(rail_tiplocs),
+                          "Easting": 0.0, "Northing": 0.0})
+    return bus, train
+
+
+def _hss_stops_df():
+    df = _stops_df()
+    df["ATCOCode"] = ["BUSONE", "BUSTWO", "9100RAILA", "BUSTHREE"]
+    return df
+
+
+def _run(config, flag, bus_codes, rail_tiplocs, ew=None, stops=None):
+    bus, train = _hss(bus_codes, rail_tiplocs)
+    cfg = {**config, "use_highly_serviced": flag}
+    return sdg.calculate(_ew_df() if ew is None else ew,
+                         _hss_stops_df() if stops is None else stops, cfg,
+                         bus_hss=bus, train_hss=train)
+
+
+def test_config_default_is_use_highly_serviced_true():
+    with open("config.yaml", encoding="utf-8") as fh:
+        assert yaml.safe_load(fh)["use_highly_serviced"] is True
+
+
+def test_highly_serviced_true_drops_centroids_near_only_dropped_stops(config):
+    # bus3 (Beta) and bus2 are not highly serviced; bus1 and the rail stop are.
+    res = _run(config, True, ["BUSONE"], ["RAILA"])
+    _check(res, "Alpha", 720, 450)   # A1 (bus1), A3, A4 (rail) unchanged
+    _check(res, "Beta", 1100, 120)   # only B3 (316 m from bus1); B1, B2 lost with bus3
+
+
+def test_highly_serviced_false_uses_all_stops_even_with_hss_given(config):
+    res = _run(config, False, ["BUSONE"], ["RAILA"])
+    _check(res, "Alpha", 720, 450)
+    _check(res, "Beta", 1100, 600)
+
+
+def test_centroid_near_only_a_dropped_stop_is_served_only_with_flag_off(config):
+    # A1 moved to 400 m from bus2 (100000,200200) and 600 m from bus1: bus2 is the only stop in range
+    ew = _ew_df()
+    ew = ew[ew.OA11CD == "A1"].copy()
+    ew["geometry"] = Point(100000, 200600)
+    on = _run(config, True, ["BUSONE"], [], ew=ew)
+    off = _run(config, False, ["BUSONE"], [], ew=ew)
+    _check(on, "Alpha", 100, 0)
+    _check(off, "Alpha", 100, 100)
+
+
+def test_highly_serviced_rail_stop_not_listed_does_not_serve(config):
+    res = _run(config, True, ["BUSONE", "BUSTHREE"], [])   # rail dropped
+    _check(res, "Alpha", 720, 100)   # A1 only; A3/A4 were served by rail
+    _check(res, "Beta", 1100, 600)
+
+
+def test_highly_serviced_matches_bus_by_atcocode_not_by_naptancode(config):
+    stops = _hss_stops_df()
+    stops["NaptanCode"] = ["same"] * 4        # NaptanCode is not unique/reliable
+    res = _run(config, True, ["BUSONE"], ["RAILA"], stops=stops)
+    _check(res, "Beta", 1100, 120)
+
+
+def test_highly_serviced_true_without_hss_inputs_raises(config):
+    with pytest.raises(ValueError):
+        sdg.calculate(_ew_df(), _hss_stops_df(), {**config, "use_highly_serviced": True})
+
+
+# Tram/metro/light-rail (TMU, MET, PLT: high capacity in time_table_utils) have no timetable in
+# either highly-serviced output, so they are NOT filtered by the flag. Coach stops (BCQ) are.
+
+def _oa_400m_from(stop_type, config, flag):
+    ew = _ew_df()
+    ew = ew[ew.OA11CD == "A1"].copy()           # 100 people
+    ew["geometry"] = Point(100400, 200000)
+    stop = pd.DataFrame([{"ATCOCode": "OTHER1", "NaptanCode": "o1", "CommonName": "S",
+                          "Easting": 100000.0, "Northing": 200000.0, "StopType": stop_type,
+                          "Status": "active"}])
+    bus, train = _hss(["SOMEOTHERBUS"], ["SOMEOTHER"])   # lists nothing near the stop
+    cfg = {**config, "use_highly_serviced": flag}
+    res = sdg.calculate(ew, stop, cfg, bus_hss=bus, train_hss=train)
+    return _get(res, "Alpha", "Served", "individual")
+
+
+@pytest.mark.parametrize("stop_type", ["TMU", "MET", "PLT"])
+def test_tram_metro_stop_still_serves_when_highly_serviced_flag_is_on(config, stop_type):
+    assert _oa_400m_from(stop_type, config, True) == 100
+
+
+def test_coach_stop_bcq_does_not_serve_when_flag_on(config):
+    assert _oa_400m_from("BCQ", config, True) == 0
+
+
+def test_coach_stop_bcq_serves_when_flag_off(config):
+    assert _oa_400m_from("BCQ", config, False) == 100
+
+
+# ---- main(): flag true and HSS files missing must raise, never fall back to all stops ------------
+
+def _main_with_hss_files(tmp_path, monkeypatch, write_bus, write_train):
+    monkeypatch.setitem(sdg.CONFIG, "use_highly_serviced", True)
+    bus_path = tmp_path / "hss" / "bus_highly_serviced_stops.feather"
+    train_path = tmp_path / "hss" / "train_highly_serviced_stops.feather"
+    bus_path.parent.mkdir()
+    monkeypatch.setattr(sdg, "BUS_HSS_PATH", str(bus_path))
+    monkeypatch.setattr(sdg, "TRAIN_HSS_PATH", str(train_path))
+    bus, train = _hss(["BUSONE"], ["RAILA"])
+    if write_bus:
+        bus.to_feather(bus_path)
+    if write_train:
+        train.to_feather(train_path)
+    stops_path = tmp_path / "Stops.feather"
+    _hss_stops_df().to_feather(stops_path)
+    out = tmp_path / "out.csv"
+    sdg.main(["--ew-df", str(_write_ew(tmp_path)), "--stops", str(stops_path),
+              "--output", str(out)])
+    return out
+
+
+@pytest.mark.parametrize("write_bus, write_train, missing", [
+    (False, False, "bus_highly_serviced_stops"),
+    (True, False, "train_highly_serviced_stops"),
+    (False, True, "bus_highly_serviced_stops"),
+])
+def test_main_flag_true_with_missing_hss_files_raises_naming_the_file(
+        tmp_path, monkeypatch, write_bus, write_train, missing):
+    with pytest.raises((FileNotFoundError, ValueError), match=missing):
+        _main_with_hss_files(tmp_path, monkeypatch, write_bus, write_train)
+    assert not (tmp_path / "out.csv").exists()   # no all-stops results were written
+
+
+def test_main_flag_true_with_both_hss_files_present_filters_stops(tmp_path, monkeypatch):
+    out = _main_with_hss_files(tmp_path, monkeypatch, True, True)
+    res = pd.read_csv(out)
+    assert _total_individual(res, "Beta") == 1100
+    served = res[res["Sex"].isna() & res["Age"].isna() & res["Disability Status"].isna()
+                 & res["Urban/Rural"].isna() & (res["Series"] == "Served")
+                 & (res["Unit Measure"] == "individual")].set_index("Local Authority")["Value"]
+    assert served["Alpha"] == 450 and served["Beta"] == 120   # bus3 not highly serviced

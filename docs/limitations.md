@@ -1,0 +1,269 @@
+# Limitations
+
+This page lists every known limitation of the SDG 11.2.1 figures. It is the single register: each
+limitation found in a task is added here. Each entry says what the limitation is, what it does to
+the figures, and what would fix it. "Not measured" means no one has yet tested how large the effect is.
+
+Limitations are grouped by theme:
+
+- [Time mismatch](#time-mismatch)
+- [The highly serviced test](#the-highly-serviced-test)
+- [Stop types and capacity](#stop-types-and-capacity)
+- [Geography and method](#geography-and-method)
+- [Population and breakdowns](#population-and-breakdowns)
+- [Pipeline and inputs](#pipeline-and-inputs)
+- [Licence and attribution](#licence-and-attribution)
+
+## Time mismatch
+
+### Population is 2011, the network is 2026
+
+- **What:** The population is from 2011. The stops and timetables are current: NaPTAN stops
+  downloaded in December 2026 (active, pending and new stops only), the rail timetable release
+  RJTTF045 (generated 8 December 2026), and the DfT Bus Open Data Service (BODS) GTFS downloaded in
+  December 2026.
+- **Effect:** The result is 2011 people measured against today's network. It is not 2011 access.
+  A bus route cut or built since 2011 is counted as it is now. No public 2011 timetable exists:
+  rail data is public from 2018 and BODS from 2021. The original ONS code had the same mismatch
+  (it used a rail release from about 2020 to 2021).
+- **Fix:** No fix is possible with public data for 2011 access. A later version could use Census
+  2021 population to narrow the gap to about five years (after v1.0).
+
+### Population uses mid-2011 estimates, not census day
+
+- **What:** Results use ONS mid-2011 population estimates. The QA check compares them with the
+  census count for each local authority (LA).
+- **Effect:** 36 of the 348 LAs differ from the census by more than 0.5 %. For example Richmondshire
+  is +2.5 % and Oxford is -1.1 %. England and Wales as a whole differs by +0.17 %. The
+  [QA report](qa_report.md) shows the full check.
+- **Fix:** Decide which reference is right and what the tolerance should be. This is an open
+  decision for James.
+
+### Stations closed or opened since 2011
+
+- **What:** NaPTAN only lists stations that exist now.
+- **Effect:** Stations that closed since 2011 are not counted. Stations that opened since are
+  counted. Not measured.
+- **Fix:** None with current data.
+
+## The highly serviced test
+
+### One date only
+
+- **What:** The hourly test runs on one date: `timetable_date` in `config.yaml`, currently
+  **Wednesday 16 December 2026**. For rail, it applies the STP cancellations, overlays and new
+  schedules that are valid on that date. For bus, it applies the GTFS calendar date ranges and
+  `calendar_dates.txt` for that date.
+- **Effect:** The result describes that one day. A stop that runs every hour on other weekdays but
+  not on this Wednesday is dropped. A stop that only runs on this date can pass. Not measured.
+- **Fix:** Test several dates, or define a typical day from many dates, and record the choice.
+
+### Bank holidays are not read
+
+- **What:** The CIF bank-holiday running flag is not read.
+- **Effect:** None for 16 December 2026. If `timetable_date` is moved to a bank holiday, services
+  that do not run that day are still counted.
+- **Fix:** Read the bank-holiday flag in the CIF schedule records and skip those schedules on a
+  bank holiday.
+
+### A date outside the timetable's validity
+
+- **What:** If `timetable_date` is outside the period covered by the downloaded timetables, no
+  service is found on that date.
+- **Effect:** Every stop fails the test, so the highly serviced figure is near zero. The pipeline
+  gives no warning yet.
+- **Fix:** Check the date against the validity period of the rail and bus files and stop with a
+  clear error.
+
+### The threshold is one departure per clock hour
+
+- **What:** A stop is highly serviced if it has at least one departure in every clock hour from
+  06:00 to 19:59 on the test date. This is the definition kept from the original code.
+- **Effect:** One departure an hour counts as frequent enough. A stop with a bus at 06:05 and 07:55
+  passes only if every hour has one. This is the method, not an error, but it is a loose test.
+- **Fix:** None needed unless the method changes. Any change is a method decision.
+
+### Only departures count
+
+- **What:** A call counts only if passengers can board there. Rail activity codes T, TB and U count.
+  Bus stop times count when they have a departure time.
+- **Effect:** A terminus where trains or buses only set down (and do not pick up) is not counted.
+  Not measured.
+- **Fix:** None needed. This follows the method.
+
+### Rail: repeat visits by a circular route
+
+- **What:** The location suffix of a TIPLOC is not stripped. A circular route can call at the same
+  station twice, and each call is a separate record.
+- **Effect:** Small. A station served only by one circular train can look covered in an hour when
+  it has only one service. Not measured.
+- **Fix:** Strip the location suffix and count each TIPLOC once per train per hour.
+
+### Bus: pick-up type is ignored
+
+- **What:** GTFS `pickup_type` in `stop_times.txt` is not read.
+- **Effect:** A stop where buses only set down passengers (pickup_type 1) counts as a departure.
+  This can overstate bus frequency at some stops, such as the end of a route. Not measured.
+- **Fix:** Read `pickup_type` and count only departures where it is 0 (regular pick-up).
+
+### Rail: STP cancellations remove the whole UID
+
+- **What:** For each train UID, the code keeps only the lowest-ranked STP type valid on the test
+  date: cancellation (C), then overlay (O), then new (N), then permanent (P). So a cancellation
+  removes every schedule with that UID, an overlay replaces the permanent schedule, and a new
+  schedule also replaces the permanent schedule for that date. The docstring of
+  `resolve_stp_schedules` says new schedules count on their own, which the code does not do.
+- **Effect:** A train UID with two different runs on the same date can lose both if only one is
+  cancelled. If a new schedule is meant to add to the permanent one, not replace it, service is
+  understated. Not measured.
+- **Fix:** Check the STP rules against the CIF specification. Then match cancellations to the
+  schedule's own days and dates, not to the UID, and make the code and its docstring agree.
+
+### Weekend dates
+
+- **What:** The code accepts any date. Rail uses the day bit for the date's weekday (Monday to
+  Sunday). Bus uses the calendar column for the date's weekday, including `saturday` and `sunday`.
+  The old rail code read only Monday to Friday.
+- **Effect:** A weekend `timetable_date` now works in the code. Tests cover a service that runs only
+  at weekends. No weekend run on the real data has been done.
+- **Fix:** Run a weekend date on the real data and check the result.
+
+## Stop types and capacity
+
+### Ferry, air and other stop types are not counted
+
+- **What:** With the filter on, only these stop types count: bus (BCE, BST, BCS, BCT), rail (RLY),
+  and tram, metro and light rail (TMU, MET, PLT). Ferry, air and other NaPTAN types are not counted.
+- **Effect:** Ferry terminals, airports and other stops do not add any access. Isles of Scilly comes
+  out at 0 % because its only NaPTAN stops are an airport and ferry landings. Not measured for
+  other areas.
+- **Fix:** Decide whether ferries and airports should count, and with what rule (TASK-R1 covers the
+  related question for trams).
+
+### Tram, metro and light rail are not checked against a timetable
+
+- **What:** Tram, metro and light rail stops (TMU, MET, PLT) count as served with no timetable test.
+  They are assumed to run at least hourly. Their buffer is 1,000 m.
+- **Effect:** A tram stop counts even if its service is less than hourly. It also means these stops
+  are not affected by the filter. Not measured.
+- **Fix:** Get a timetable for each light rail system (for example Metrolink, Tyne and Wear Metro,
+  the London Underground and DLR) and apply the same test. Open research: TASK-R1.
+
+### Coach stops are excluded when the filter is on
+
+- **What:** Coach stops (BCQ) are dropped when `use_highly_serviced` is true. They count in the
+  all-stops comparison.
+- **Effect:** Coach-only stops do not add access in the headline figure. Not measured.
+- **Fix:** Use coach timetables if they are available, or record the choice as a method decision.
+
+### Rail platforms and station entrances are not matched to the timetable
+
+- **What:** When the filter is on, NaPTAN platform (RPL) and station entrance (RSE) stops are not
+  matched to the rail timetable. Only the station point (RLY) is matched and given the 1,000 m
+  buffer.
+- **Effect:** Platform and entrance points are dropped from the headline figure. They are normally
+  close to the station point, so the effect should be small. Not measured.
+- **Fix:** Match RPL and RSE stops to the station they belong to, through the TIPLOC in their
+  ATCO code.
+
+### The rail timetable covers National Rail only
+
+- **What:** The CIF timetable covers National Rail passenger services, including local and
+  commuter lines. It does not cover the London Underground, DLR, Metro or trams.
+- **Effect:** Those systems are dealt with by the tram, metro and light rail rule above.
+- **Fix:** As above.
+
+## Geography and method
+
+### Straight-line distance, whole output areas
+
+- **What:** Distance is straight-line in EPSG:27700. An output area (OA) counts as served or not
+  served as a whole, using its population-weighted centroid. There is no walking network.
+- **Effect:** A person may be counted as served when the road route to the stop is much longer than
+  the straight line. Rural OAs are most affected. Not measured.
+- **Fix:** Use a walking network and count people, not OA centroids. This is a method change.
+
+### Buffer sizes are fixed by the method
+
+- **What:** Bus and coach stops have a 500 m buffer. Rail, tram, metro and light rail stops have a
+  1,000 m buffer. Trams are treated as high capacity pending TASK-R1.
+- **Effect:** Results depend on these sizes. A different size would change the figures.
+- **Fix:** Change only by a method decision.
+
+## Population and breakdowns
+
+### Disability breakdown uses the census base
+
+- **What:** The disability counts come from the 2011 census table QS303 (usual residents). The
+  total and the sex, age and urban/rural breakdowns use mid-2011 estimates.
+- **Effect:** Disabled plus non-disabled can differ slightly from the total. England and Wales has
+  56,075,912 census usual residents and 56,170,927 in the mid-2011 estimates. See
+  [Disability Data](data_quality.md#disability-data).
+- **Fix:** Rescale the counts to the mid-2011 total, or report the bases separately. This is a
+  method decision.
+
+### Scotland and Northern Ireland are not produced yet
+
+- **What:** Only England and Wales is calculated. Scotland and Northern Ireland inputs are not
+  downloaded or run (TASK-H2 for the inputs, TASK-10 to TASK-12 for the code).
+- **Effect:** The UK rows in the UK table are blank until all three nations exist.
+- **Fix:** Complete the Scotland and Northern Ireland tasks.
+
+### Northern Ireland has no urban/rural breakdown
+
+- **What:** The Northern Ireland pipeline does not produce an urban/rural split. The column is
+  added to the output but left blank.
+- **Effect:** No urban/rural figures for Northern Ireland.
+- **Fix:** Add an urban/rural classification for Northern Ireland, or record that the breakdown is
+  not available.
+
+### UK breakdown rows
+
+- **What:** Breakdowns are only available for the nations that have been calculated.
+- **Effect:** Until Scotland and Northern Ireland exist, UK breakdown rows are blank.
+- **Fix:** Complete the Scotland and Northern Ireland tasks, as above.
+
+## Pipeline and inputs
+
+### Highly serviced files are reused
+
+- **What:** `run_timetables` in `src/main.py` skips building the bus and train stop files if they
+  already exist in `data/`. The same happens if `timetable_date` changes.
+- **Effect:** Changing the date or the timetable files in `config.yaml` does not change the stops
+  until the old files are deleted. The results would be stale without any warning.
+- **Fix:** Delete `bus_highly_serviced_stops.feather` and `train_highly_serviced_stops.feather`
+  after a change. Better: store the date and file names with the output and check them on each run.
+
+### Rail timetable is a manual download
+
+- **What:** The rail timetable (CIF) must be downloaded by hand from the Rail Data Marketplace. The
+  file names are set in `config.yaml`. The current files are `RJTTF045MSN.txt` and
+  `RJTTF045MCA.txt`.
+- **Effect:** A new timetable release needs a new download and a config change. Old data stays in
+  use until changed.
+- **Fix:** Automate the download if the Rail Data Marketplace allows it under the licence, or add a
+  check that warns when the file is older than the test date.
+
+### Bus stop data and licence not recorded here
+
+- **What:** The NaPTAN and BODS licence terms are not yet recorded in this register.
+- **Effect:** Unknown until checked.
+- **Fix:** Read the licence terms for NaPTAN and BODS, and add them to
+  [data_sources.md](https://github.com/james-westwood/SDG_11.2.1/blob/master/data_sources.md).
+
+## Licence and attribution
+
+These terms come from the Rail Delivery Group (RDG) data sharing agreement for the rail timetable.
+The full text is on the Rail Data Marketplace. See also the rail row in `data_sources.md`.
+
+- **Research and analysis only.** The rail timetable may be used for research and analysis only.
+- **No redistribution.** Raw timetable files must not be redistributed. Only registered Rail Data
+  Marketplace users may hold them. They are never committed to the repository or backed up outside
+  the UK and Europe.
+- **Use within the UK and Europe only.**
+- **Attribution.** Credit the Rail Delivery Group as the source. The required line is:
+  "Contains timetable data from the Rail Delivery Group (Rail Data Marketplace)."
+- **No endorsement.** Do not imply that the Rail Delivery Group endorses the results.
+- **Not misleading.** Outputs must not be presented in a misleading way. The 2011 population and
+  current network are described in the caveat in `README.md`.
+- **Report defects.** Report any data defects to the publisher.
