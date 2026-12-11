@@ -9,6 +9,9 @@ import yaml
 from datetime import datetime, timedelta
 import logging
 import glob
+import codecs
+import csv
+from urllib.parse import urlparse
 
 # Google Cloud imports for this module
 from google.oauth2 import service_account
@@ -732,7 +735,256 @@ def get_stops_file(url, dir):
     return stops_df
 
 
-def read_usual_pop_scotland(path: str):
+_CSV_ENCODINGS = ("utf-8", "ISO-8859-1")
+
+
+def _table_extension(path):
+    """Returns the lower-case extension of a path or signed URL.
+
+    Args:
+        path (str): a local path or a URL.
+
+    Returns:
+        str: the extension including the dot, e.g. ".xlsx".
+    """
+    return os.path.splitext(urlparse(str(path)).path)[1].lower()
+
+
+def _detect_csv_encoding(path):
+    """Finds the first of the supported encodings that decodes a whole file.
+
+    The file is streamed in chunks, so large files are not loaded.
+
+    Args:
+        path (str): path to a local CSV file.
+
+    Returns:
+        str: "utf-8" if the whole file decodes as UTF-8, else "ISO-8859-1".
+    """
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    try:
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                decoder.decode(chunk)
+            decoder.decode(b"", final=True)
+    except UnicodeDecodeError:
+        return "ISO-8859-1"
+    return "utf-8"
+
+
+def _excel_sheet_names(path, extension):
+    """Gets the sheet names of a workbook without loading its cells.
+
+    Args:
+        path (str): path to the workbook.
+        extension (str): ".xlsx" or ".xls".
+
+    Returns:
+        list: the sheet names in workbook order.
+    """
+    if extension == ".xlsx":
+        import openpyxl
+        wb = openpyxl.load_workbook(path, read_only=True)
+        try:
+            return list(wb.sheetnames)
+        finally:
+            wb.close()
+    import xlrd
+    wb = xlrd.open_workbook(path, on_demand=True)
+    try:
+        return list(wb.sheet_names())
+    finally:
+        wb.release_resources()
+
+
+def read_table(path, sheet=None, skiprows=None, header=0, usecols=None,
+               dtype=None, thousands=',', na_values=None, skipfooter=0):
+    """Reads a table from a CSV or Excel file, chosen by file extension.
+
+    Supports .csv, .xlsx (openpyxl) and .xls (xlrd). Only the requested
+    sheet of a workbook is read. "-" is not treated as missing.
+
+    Args:
+        path (str): path (or URL for CSV) of the file.
+        sheet (str or int, optional): sheet name or 0-based index. Required
+            when a workbook has more than one sheet. Ignored for CSV.
+        skiprows (int or list-like, optional): rows to skip at the start.
+        header (int): row (after skiprows) holding the column names.
+        usecols (list-like, optional): columns to read.
+        dtype (dict or type, optional): column dtypes.
+        thousands (str): thousands separator to parse as numbers.
+        na_values (list-like, optional): extra strings to treat as NaN.
+        skipfooter (int): number of footer rows to drop.
+
+    Raises:
+        ValueError: for an unknown extension, or a multi-sheet workbook with
+            no sheet given (the message lists the sheet names).
+
+    Returns:
+        pd.DataFrame: the table.
+    """
+    extension = _table_extension(path)
+    if extension == ".csv":
+        last_error = None
+        for encoding in _CSV_ENCODINGS:
+            try:
+                return pd.read_csv(path, skiprows=skiprows, header=header,
+                                   usecols=usecols, dtype=dtype,
+                                   thousands=thousands, na_values=na_values,
+                                   skipfooter=skipfooter, encoding=encoding,
+                                   engine="python" if skipfooter else None)
+            except UnicodeDecodeError as err:
+                last_error = err
+        raise last_error
+    if extension in (".xlsx", ".xls"):
+        if sheet is None:
+            names = _excel_sheet_names(path, extension)
+            if len(names) != 1:
+                raise ValueError(
+                    f"{path} has {len(names)} sheets; pass sheet= one of "
+                    f"{names}")
+            sheet = 0
+        engine = "openpyxl" if extension == ".xlsx" else "xlrd"
+        return pd.read_excel(path, sheet_name=sheet, skiprows=skiprows,
+                             header=header, usecols=usecols, dtype=dtype,
+                             thousands=thousands, na_values=na_values,
+                             skipfooter=skipfooter, engine=engine)
+    raise ValueError(
+        f"Unsupported file extension '{extension}' for {path}; "
+        "expected .csv, .xlsx or .xls")
+
+
+def _iter_rows(path, sheet):
+    """Lazily yields the rows of a CSV or Excel sheet as lists of cells.
+
+    Args:
+        path (str): path to the file.
+        sheet (str or int or None): sheet name or index (Excel only).
+
+    Yields:
+        list: the cells of each row in turn.
+    """
+    extension = _table_extension(path)
+    if extension == ".csv":
+        with open(path, newline="", encoding=_detect_csv_encoding(path)) as f:
+            yield from csv.reader(f)
+        return
+    if extension == ".xlsx":
+        import openpyxl
+        wb = openpyxl.load_workbook(path, read_only=True)
+        try:
+            if sheet is None:
+                if len(wb.sheetnames) != 1:
+                    raise ValueError(
+                        f"{path} has {len(wb.sheetnames)} sheets; pass sheet= "
+                        f"one of {list(wb.sheetnames)}")
+                ws = wb.worksheets[0]
+            else:
+                ws = wb.worksheets[sheet] if isinstance(sheet, int) else wb[sheet]
+            for row in ws.iter_rows(values_only=True):
+                yield list(row)
+        finally:
+            wb.close()
+        return
+    if extension == ".xls":
+        import xlrd
+        wb = xlrd.open_workbook(path, on_demand=True)
+        try:
+            if sheet is None:
+                if wb.nsheets != 1:
+                    raise ValueError(
+                        f"{path} has {wb.nsheets} sheets; pass sheet= one of "
+                        f"{wb.sheet_names()}")
+                ws = wb.sheet_by_index(0)
+            elif isinstance(sheet, int):
+                ws = wb.sheet_by_index(sheet)
+            else:
+                ws = wb.sheet_by_name(sheet)
+            for i in range(ws.nrows):
+                yield ws.row_values(i)
+        finally:
+            wb.release_resources()
+        return
+    raise ValueError(f"Unsupported file extension '{extension}' for {path}")
+
+
+def find_header_row(path, sheet, first_col_label):
+    """Finds the 0-based row of a table header below title or note lines.
+
+    Rows are read lazily, so large files are not loaded. The result can be
+    passed to read_table as skiprows.
+
+    Args:
+        path (str): path to a .csv, .xlsx or .xls file.
+        sheet (str or int or None): sheet to search (None for CSV or a
+            single-sheet workbook).
+        first_col_label (str): text of the header's first cell. An empty
+            string matches the first row whose first cell is empty and which
+            has at least one other non-empty cell.
+
+    Raises:
+        ValueError: if no row matches.
+
+    Returns:
+        int: the 0-based index of the header row.
+    """
+    def _clean(cell):
+        return "" if cell is None else str(cell).strip()
+
+    wanted = first_col_label.strip()
+    for i, row in enumerate(_iter_rows(path, sheet)):
+        cells = [_clean(c) for c in row]
+        if not cells:
+            continue
+        if wanted == "":
+            if cells[0] == "" and any(cells[1:]):
+                return i
+        elif cells[0] == wanted:
+            return i
+    raise ValueError(
+        f"No row with first cell '{first_col_label}' found in {path}")
+
+
+def input_spec(config, key):
+    """Gets the file path and reader options of a named input from config.
+
+    Args:
+        config (dict): the loaded config.yaml, with an ``inputs`` block.
+        key (str): the input name, e.g. "ni_age".
+
+    Raises:
+        KeyError: if the key is not in ``config["inputs"]``.
+
+    Returns:
+        tuple: (path, kwargs) where kwargs holds any of sheet, skiprows and
+            skipfooter set for the input, ready to pass to a reader.
+    """
+    inputs = config.get("inputs") or {}
+    if key not in inputs:
+        raise KeyError(f"Input '{key}' is not defined in config 'inputs'")
+    spec = dict(inputs[key])
+    path = spec.pop("path")
+    kwargs = {k: spec[k] for k in ("sheet", "skiprows", "skipfooter")
+              if spec.get(k) is not None}
+    return path, kwargs
+
+
+def _dash_to_zero_int(series):
+    """Converts a column with "-" for nil counts into integers.
+
+    Args:
+        series (pd.Series): a column of numbers and/or "-" strings.
+
+    Returns:
+        pd.Series: the column as integers with "-" as 0.
+    """
+    cleaned = series.replace("-", 0)
+    if cleaned.dtype == object:
+        cleaned = cleaned.astype(str).str.replace(",", "", regex=False)
+    return pd.to_numeric(cleaned).astype(int)
+
+
+def read_usual_pop_scotland(path: str, **table_kwargs):
     """Reads the usual population Scotland.
 
     This reads in the file containing all the
@@ -741,32 +993,32 @@ def read_usual_pop_scotland(path: str):
 
     Args:
         path (str): the path where the file exists
+        **table_kwargs: read_table options (e.g. skiprows, skipfooter) that
+            override the NRS defaults of 4 and 4.
 
     Returns:
         pd.DataFrame the usual population dataframe
     """
     # reads in data and crops of header and footer
-    df = pd.read_csv(path_or_url(path),
-                     header=4,
-                     index_col=0,
-                     skipfooter=4)
+    opts = {"skiprows": 4, "skipfooter": 4, **table_kwargs}
+    df = read_table(path_or_url(path), **opts)
+    df = df.set_index(df.columns[0])
 
     # only want OA so drop Scotland
     df_oa_only = df.drop(index=['Scotland'])
 
     # only use columns that we need
     essential_cols = ["All people", "Males", "Females"]
-    df_essential_cols = df_oa_only[essential_cols]
+    df_essential_cols = df_oa_only[essential_cols].copy()
 
-    # ensure no commas in the dataset so no errors with dtypes
+    # "-" means none; ensure integer dtypes
     for col in essential_cols:
-        df_essential_cols[col] = df_essential_cols[col].str.replace(',', '')
-        df_essential_cols[col] = df_essential_cols[col].astype(int)
+        df_essential_cols[col] = _dash_to_zero_int(df_essential_cols[col])
 
     return df_essential_cols
 
 
-def read_urb_rur_class_scotland(urb_rur_path):
+def read_urb_rur_class_scotland(urb_rur_path, **table_kwargs):
     """Reads the urb/rural classification for Scotland.
 
     This reads in the file containing all the urban/rural class
@@ -779,7 +1031,9 @@ def read_urb_rur_class_scotland(urb_rur_path):
     Returns:
         pd.DataFrame: the classfication dataframe
     """
-    urb_rur = pd.read_csv(path_or_url(urb_rur_path), usecols=["OA2011", "UR6_2013_2014"])
+    urb_rur = read_table(path_or_url(urb_rur_path),
+                         **{"usecols": ["OA2011", "UR6_2013_2014"],
+                            **table_kwargs})
 
     urb_rur["urb_rur_class"] = np.where(
         (urb_rur["UR6_2013_2014"] == 1) | (
@@ -787,7 +1041,7 @@ def read_urb_rur_class_scotland(urb_rur_path):
 
     return urb_rur
 
-def read_urb_rur_ni(urb_rur_path):
+def read_urb_rur_ni(urb_rur_path, **table_kwargs):
     """
     Reads small areas as urban or rural for Northern Ireland.
     Urban is classified as living in a settlement >10,000, and rural is classified
@@ -798,7 +1052,8 @@ def read_urb_rur_ni(urb_rur_path):
     Returns:
         pd.DataFrame: the urban rural classification dataframe
     """
-    urb_rur = pd.read_csv(path_or_url(urb_rur_path), skiprows=3)
+    urb_rur = read_table(path_or_url(urb_rur_path),
+                         **{"skiprows": 3, **table_kwargs})
     urb_rur = urb_rur[['SA2011_Code', 'Settlement Classification Band']]
 
     # split classification bands into urban and rural
@@ -835,43 +1090,49 @@ def best_before(path, number_of_days):
     return expired
 
 
-def read_scottish_age(path):
+def read_scottish_age(path, **table_kwargs):
     """
     Reads in the scottish age information
 
     Args:
         path (str): the path of the file
+        **table_kwargs: read_table options overriding the NRS defaults
+            (skiprows=4, skipfooter=4).
 
     Returns:
-        Bool: True if path has not been modified within the number of days
-            specified
+        pd.DataFrame: the age table, one row per output area
 
     """
-    # read in scottish file
-    age_scotland_df = pd.read_csv(path_or_url(path), skiprows=4)
+    # read in scottish file, cropping the 4 footer lines
+    opts = {"skiprows": 4, "skipfooter": 4, **table_kwargs}
+    age_scotland_df = read_table(path_or_url(path), **opts)
 
     # dropping first row as this is the whole of scotland
-    age_scotland_df = age_scotland_df.iloc[1:-4, :]
+    age_scotland_df = age_scotland_df.iloc[1:, :]
+
+    # "-" means none; ensure integer dtypes for the counts
+    for col in age_scotland_df.columns[1:]:
+        age_scotland_df[col] = _dash_to_zero_int(age_scotland_df[col])
     age_scotland_df = age_scotland_df.reset_index()
 
     return age_scotland_df
 
 
-def read_ni_age_df(path):
+def read_ni_age_df(path, **table_kwargs):
     """
     Reads in the nothern ireland age information
 
     Args:
         path (str): the path of the file
+        **table_kwargs: read_table options overriding sheet="SA", skiprows=5.
 
     Returns:
         pd.DataFrame the age_df dataframe
     """
     # read in age df
-    age_df = pd.read_excel(path_or_url(path),
-                           sheet_name="SA",
-                           header=5,
-                           index_col="SA Code")
+    opts = {"sheet": "SA", "skiprows": 5, **table_kwargs}
+    age_df = read_table(path_or_url(path), **opts)
+    age_df = age_df.set_index("SA Code")
     # replace col names from string e.g "Age 82"
     # to just the number 82
     for col in age_df.columns:
@@ -880,6 +1141,150 @@ def read_ni_age_df(path):
             age_df.rename(columns={col: number}, inplace=True)
 
     return age_df
+
+def _rename_disability_cols(df):
+    """Renames disability columns to disab_ltd_lot/little and disab_not_ltd.
+
+    Args:
+        df (pd.DataFrame): table with census disability category columns.
+
+    Raises:
+        ValueError: if a category column is missing.
+
+    Returns:
+        pd.DataFrame: the OA11CD column plus three integer count columns.
+    """
+    patterns = {"disab_ltd_lot": "limited a lot",
+                "disab_ltd_little": "limited a little",
+                "disab_not_ltd": "not limited"}
+    out = df[["OA11CD"]].copy()
+    for new, pattern in patterns.items():
+        matches = [c for c in df.columns if str(c).endswith(pattern)]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one disability column ending "
+                             f"'{pattern}', found {matches}")
+        out[new] = _dash_to_zero_int(df[matches[0]])
+    return out.reset_index(drop=True)
+
+
+def read_disability_scotland(path, **table_kwargs):
+    """Reads the Scotland QS303 disability table (NRS standard CSV).
+
+    Args:
+        path (str): the path of the file.
+        **table_kwargs: read_table options overriding skiprows=4,
+            skipfooter=4.
+
+    Returns:
+        pd.DataFrame: OA11CD plus integer columns disab_ltd_lot,
+            disab_ltd_little and disab_not_ltd ("-" read as 0).
+    """
+    opts = {"skiprows": 4, "skipfooter": 4, **table_kwargs}
+    df = read_table(path_or_url(path), **opts)
+    df = df.rename(columns={df.columns[0]: "OA11CD"})
+    df = df[df["OA11CD"] != "Scotland"]
+    return _rename_disability_cols(df)
+
+
+def read_disability_ni(path, sheet="SA", **table_kwargs):
+    """Reads the Northern Ireland QS303 disability table (NISRA workbook).
+
+    Args:
+        path (str): the path of the workbook.
+        sheet (str): the sheet to read, small areas by default.
+        **table_kwargs: read_table options overriding skiprows=5.
+
+    Returns:
+        pd.DataFrame: OA11CD plus integer columns disab_ltd_lot,
+            disab_ltd_little and disab_not_ltd.
+    """
+    opts = {"skiprows": 5, **table_kwargs}
+    df = read_table(path_or_url(path), sheet=sheet, **opts)
+    if "SA Code" not in df.columns:
+        raise ValueError(f"No 'SA Code' column in sheet '{sheet}' of {path}")
+    df = df.rename(columns={"SA Code": "OA11CD"})
+    return _rename_disability_cols(df)
+
+
+def read_ni_usual_pop(path, **table_kwargs):
+    """Reads the NI KS101NI usual resident population (NISRA workbook).
+
+    Args:
+        path (str): the path of the workbook.
+        **table_kwargs: read_table options, normally sheet="SA" and
+            skiprows=4 from config.
+
+    Returns:
+        pd.DataFrame: columns "SA Code", "All usual residents", "Males" and
+            "Females" as numbers.
+    """
+    df = read_table(path_or_url(path), **table_kwargs)
+    df = df.rename(columns={"Usual residents: Males": "Males",
+                            "Usual residents: Females": "Females"})
+    cols = ["SA Code", "All usual residents", "Males", "Females"]
+    df = df[cols].copy()
+    for col in cols[1:]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    return df
+
+
+def read_ni_population_estimates(path, year, **table_kwargs):
+    """Reads NI small area mid-year estimates from the SAPE "Flat" sheet.
+
+    Args:
+        path (str): the path of the workbook.
+        year (int or str): the estimate year to select.
+        **table_kwargs: read_table options, normally sheet="Flat".
+
+    Returns:
+        pd.DataFrame: columns "Area_Code" and the year as a string (e.g.
+            "2011"), holding the mid-year estimate for that year.
+    """
+    df = read_table(path_or_url(path), **table_kwargs)
+    df = df[df["Year"].astype(int) == int(year)]
+    df = df[["Area_Code", "MYE"]].rename(columns={"MYE": str(year)})
+    return df.reset_index(drop=True)
+
+
+def read_ni_oa_to_sa(path, **table_kwargs):
+    """Reads the 2011 small area to 2001 output area lookup (SA2011 sheet).
+
+    Each small area is matched to its first 2001 output area, so there is
+    exactly one row per small area and merging on SA2011 keeps population
+    totals unchanged.
+
+    Args:
+        path (str): the path of the lookup workbook.
+        **table_kwargs: read_table options, normally sheet="SA2011".
+
+    Returns:
+        pd.DataFrame: columns "SA2011" and "COA2001_1" (the small area's
+            first 2001 OA code), one row per small area.
+
+    Raises:
+        ValueError: if a small area appears more than once.
+    """
+    df = read_table(path_or_url(path), usecols=["SA2011", "COA2001_1"],
+                    **table_kwargs)
+    if not df["SA2011"].is_unique:
+        raise ValueError("NI OA to SA lookup has duplicate SA2011 codes; "
+                         "expected one row per small area (SA2011 sheet)")
+    return df
+
+
+def read_ni_sa_to_lgd(path, **table_kwargs):
+    """Reads the NI 2011 small area to local government district lookup.
+
+    Args:
+        path (str): the path of the 11DC lookup workbook (.xls).
+        **table_kwargs: read_table options, normally the SA2011_2_LGD2014
+            sheet.
+
+    Returns:
+        pd.DataFrame: columns "SA2011", "LGD2014" and "LGD2014NAME".
+    """
+    return read_table(path_or_url(path), **table_kwargs)
+
 
 def read_file_if_exists(file_path, read_func):
     """Checks if a file exists and reads it if it does 

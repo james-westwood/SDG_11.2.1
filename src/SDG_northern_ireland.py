@@ -68,18 +68,13 @@ stops_geo_df = gs.geo_df_from_pd_df(pd_df=stops_df,
 stops_geo_df = dt.convert_east_north(stops_geo_df, 'Longitude', 'Latitude')
 
 # Get usual population for Northern Ireland (Census 2011 data)
-census_ni_df = pd.read_csv(di.path_or_url(os.path.join("data", "KS101NI.csv")))
-
-# Remove any commas if they are there
-census_ni_df = census_ni_df.replace(',','', regex=True)
-# Ensure pop columns are integers
-cols = ['All usual residents', 'Males', 'Females']
-census_ni_df[cols] = census_ni_df[cols].apply(pd.to_numeric, errors='coerce', axis=1)
+census_path, census_opts = di.input_spec(config, "ni_usual_pop")
+census_ni_df = di.read_ni_usual_pop(census_path, **census_opts)
 
 # Read in mid-year population estimates for Northern Ireland
-pop_files = pd.read_csv(di.path_or_url(os.path.join("data", "population_estimates",
-                                     "SAPE20-SA-Totals.csv")),
-                        header=7)
+pop_est_path, pop_est_opts = di.input_spec(config, "ni_population_estimates")
+pop_files = di.read_ni_population_estimates(pop_est_path, pop_year,
+                                            **pop_est_opts)
 
 # Read in mid-year population estimates for Northern Ireland
 # Add in below for v1.1
@@ -106,14 +101,10 @@ uk_la_path = di.get_shp_abs_path(dir=os.path.join("data",
                                                   boundary_year))
 
 # Need OA to SA lookup so we can map to SA for pop weighted centroids
-oa_to_sa_lookup_path = os.path.join("data", "oa_la_mapping",
-                                    "NI",
-                                    "OA_to_SA.csv")
-
+oa_to_sa_lookup_path, oa_to_sa_opts = di.input_spec(config, "ni_oa_to_sa")
 
 # reads in the OA to SA lookupfile
-sa_to_la = pd.read_csv(di.path_or_url(oa_to_sa_lookup_path),
-                       usecols=["COA2001_1", "SA2011"])
+sa_to_la = di.read_ni_oa_to_sa(oa_to_sa_lookup_path, **oa_to_sa_opts)
 
 # getting the coordinates for all LA's
 uk_la_file = di.geo_df_from_geospatialfile(path_to_file=uk_la_path)
@@ -151,12 +142,10 @@ pwc_with_pop = pd.merge(left=census_ni_df,
 pwc_with_pop.drop(["SA Code", "OA_CODE", "COA2001_1"], axis=1, inplace=True)
 
 # SA to LA lookup
-sa_to_la_lookup_path = os.path.join("data", "oa_la_mapping",
-                                    "NI",
-                                    "11DC_Lookup_1_0.csv")
+sa_to_la_lookup_path, sa_to_la_opts = di.input_spec(config, "ni_sa_to_lgd")
 
-# reads in the OA to LA lookupfile
-sa_to_la = pd.read_csv(di.path_or_url(sa_to_la_lookup_path))
+# reads in the SA to LGD lookupfile
+sa_to_la = di.read_ni_sa_to_lgd(sa_to_la_lookup_path, **sa_to_la_opts)
 
 # merges the pwc with it's corresponding LA
 pwc_with_pop_with_la = pd.merge(left=pwc_with_pop,
@@ -173,27 +162,14 @@ pwc_with_pop_with_la.rename(
     inplace=True)
 
 # Read disability data for disaggregations later
-disability_df = pd.read_csv(di.path_or_url(os.path.join("data", "disability_status",
-                                         "qs303_ni.csv")), skiprows=5)
-
-# Remove the first column because it's a repeat of SA code
-disability_df.drop(['SA'], axis=1, inplace=True)
-
-# the col headers are database unfriendly. Defining their replacement names
-replacements = {
-    "SA Code": 'OA11CD',
-    "Long-term health problem or disability: Day-to-day activities limited a lot": "disab_ltd_lot",
-    "Long-term health problem or disability: Day-to-day activities limited a little": "disab_ltd_little",
-    'Long-term health problem or disability: Day-to-day activities not limited': "disab_not_ltd"}
-
-# renaming the dodgy col names with their replacements
-disability_df.rename(columns=replacements, inplace=True)
+disability_path, disability_opts = di.input_spec(config, "ni_disability")
+disability_df = di.read_disability_ni(disability_path, **disability_opts)
 
 # defining age data path
-age_path = os.path.join("data", "census-2011-qs103ni.xlsx")
+age_path, age_opts = di.input_spec(config, "ni_age")
 
 # reading in age data
-age_df = di.read_ni_age_df(age_path)
+age_df = di.read_ni_age_df(age_path, **age_opts)
 
 # below is for v1.1
 # new_age_df = dt.mid_year_age_estimates(age_df, estimate_pop_NI, pop_year)
