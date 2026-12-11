@@ -13,31 +13,45 @@ reproduce the figures.
 
 The method: a person is served if their output area's population-weighted centroid lies within
 500 m (bus, coach) or 1,000 m (rail, metro, tram) in a straight line of a public transport stop.
-Distances are in EPSG:27700. The target v1.0 method counts only highly serviced stops, meaning at
-least one departure per hour between 06:00 and 20:00 on the configured weekday. **That filter is
-not applied yet.** Current results count all active stops (`run_timetables: false` in
-`config.yaml`); the filter needs the rail timetable (CIF) feed, a manual download. See
-[the method docs](docs/method_intro.md).
+Distances are in EPSG:27700. The headline counts only **highly serviced** stops: a stop with at
+least one departure in every clock hour from 06:00 to 19:59 on one test date (Wednesday 16 December
+2026, `timetable_date` in `config.yaml`). Tram, metro and light rail stops are counted without this
+test. See [the method docs](docs/method_timetable.md).
 
 ## Current status
 
-- England and Wales only: 56,170,927 people, 98.07 % served. This is provisional: all stops, no
-  frequency filter (from [docs/reviews/M2.md](docs/reviews/M2.md)).
-- Scotland and Northern Ireland are not produced yet; their inputs are not downloaded.
+- The highly serviced filter is in the code and is the headline (`use_highly_serviced: true`). The
+  all-stops run is kept for comparison.
+- England and Wales only. Headline (filtered): **70.55 %** of 56,170,927 people (39,631,000 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026 (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-11.
+- Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
+  (from [docs/reviews/M2.md](docs/reviews/M2.md)).
+- Scotland and Northern Ireland are not produced yet. Their inputs were downloaded on 2026-12-11; the runs are TASK-10 and TASK-11.
 - The UK table therefore has blank UK rows until all three nations exist.
 
 ## Caveat: what the figures mean
 
-The population is from 2011 (census and ONS mid-2011 estimates). The stops are **current**:
-current NaPTAN stops as downloaded on the day you run (and, once the frequency filter is added,
-current timetables).
-Stop data for 2011 are not available. So the result is the 2011 population measured against
-today's public transport network, **not** the 2011 network. A place whose bus service was cut
-or built since 2011 is counted by its 2026 service, so the figures can differ from what
-2011 access really was. Treat them as 2011 people on today's network, not as a historical
-measurement of 2011.
+The population is from 2011 (census and ONS mid-2011 estimates). The stops and timetables are
+**current**: NaPTAN stops downloaded in December 2026, the rail timetable release RJTTF045
+(generated 8 December 2026), and the DfT bus GTFS downloaded in December 2026. No public timetable
+exists for 2011 (rail data is public from 2018 and bus data from 2021).
 
-Checks against the census are in [docs/qa_report.md](docs/qa_report.md).
+So the result is the 2011 population measured against today's public transport network, **not** the
+2011 network. A place whose bus service was cut or built since 2011 is counted by its 2026 service,
+so the figures can differ from what 2011 access really was. The hourly test also uses one day only.
+Treat the figures as 2011 people on today's network, not as a historical measurement of 2011.
+
+Checks against the census are in [docs/qa_report.md](docs/qa_report.md). Every known limitation is
+listed in [docs/limitations.md](docs/limitations.md).
+
+## Licence and attribution
+
+Rail timetable data comes from the Rail Data Marketplace under the Rail Delivery Group's terms:
+research and analysis use only, no redistribution of the raw files, and use within the UK and
+Europe only. Credit the source as:
+
+> Contains timetable data from the Rail Delivery Group (Rail Data Marketplace).
+
+The full terms are in [data_sources.md](data_sources.md) and [docs/limitations.md](docs/limitations.md).
 
 ## Getting the data
 
@@ -58,6 +72,11 @@ Create the environment, then run `src/main.py` from the repository root:
 
     uv venv --python 3.11 && uv pip install -r requirements.txt
     PYTHONPATH=src .venv/bin/python src/main.py
+
+The headline also needs the two highly serviced stop files. Put the rail timetable files in place
+first (see [data_sources.md](data_sources.md)). Then build the files with `run_timetables: true` in
+`config.yaml`, or run the two scripts in [docs/method_timetable.md](docs/method_timetable.md). With
+`use_highly_serviced: true` and no files, the run stops with an error.
 
 Options:
 

@@ -202,8 +202,18 @@ def test_pipeline_reads_the_same_three_columns():
 
 
 def test_pipeline_joins_station_code_on_crs_code():
-    src = _train_source()
-    assert re.search(r"left_on='crs_code',\s*right_on='station_code'", src)
+    # Behavioural: coordinates are matched on CRS (station_code), never on TIPLOC.
+    import pandas as pd
+    from time_table import time_table_utils as ttu
+    msn = pd.DataFrame([("Alpha", "AAAA", "AAA"),     # CRS matches station_code: gets coordinates
+                        ("Bravo", "BBBB", "BBB")],    # only its TIPLOC appears in the locations file
+                       columns=["station_name", "tiploc_code", "crs_code"])
+    locs = pd.DataFrame({"station_code": ["AAA", "BBBB"], "latitude": [51.5, 52.5],
+                         "longitude": [-3.5, -2.5]})
+    out = ttu.drop_stations_without_coordinates(msn, locs)
+    assert list(out["crs_code"]) == ["AAA"]
+    row = out.iloc[0]
+    assert (row["latitude"], row["longitude"]) == (51.5, -3.5)
 
 
 def test_pipeline_filename_matches_config():

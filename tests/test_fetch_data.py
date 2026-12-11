@@ -286,9 +286,10 @@ def test_report_population_dir_is_ok_only_with_all_regions(
 #
 #   MANUAL: list of (label: str, paths: list[str], where: str)
 #       paths are repo-relative to fetch_data.REPO. A path may be a glob
-#       (e.g. "data/england_train_timetable/ttisf*.msn"), which is ok when at
-#       least one file matches; this stands in for the "ttisf<NNN>" placeholder
-#       in data_sources.md, since the release number is set in config.yaml.
+#       (e.g. "data/england_train_timetable/RJTTF*MSN.txt"), which is ok when at
+#       least one file matches; this stands in for the weekly release name
+#       (RJTTF045MSN.txt, RJTTF046MSN.txt, ...) in data_sources.md, so the
+#       release number does not need editing each week.
 #   report(): prints, after the automatic section, a "[manual]" section with one
 #       "  ok   <path>" or "  MISS <path>" line per path in MANUAL, followed by
 #       the "where" text. Every path resolves against fetch_data.REPO, so tests
@@ -304,8 +305,8 @@ _DOC_NOT_INPUTS_HEADING = "## Not inputs"
 def _doc_manual_paths() -> list[str]:
     """Every concrete path in the Manual table of data_sources.md, in document order.
 
-    A cell such as "`...ttisf<NNN>.msn`, `.mca`" gives two paths: a bare ".mca" reuses the
-    directory and stem of the previous path. "<NNN>" becomes "*" (the glob MANUAL uses).
+    A cell such as "`...RJTTF*MSN.txt`, `...RJTTF*MCA.txt`" gives two paths: a bare ".mca"-style
+    tick reuses the directory and stem of the previous path. "<NNN>" also becomes "*".
     """
     text = (REPO_ROOT / "data_sources.md").read_text(encoding="utf-8")
     section = text.split(_DOC_MANUAL_HEADING, 1)[1].split(_DOC_NOT_INPUTS_HEADING, 1)[0]
@@ -336,8 +337,9 @@ def test_doc_manual_table_parser_finds_all_17_concrete_paths() -> None:
     """Guard on the test helper itself: data_sources.md Manual table has 17 concrete paths."""
     paths = _doc_manual_paths()
     assert len(paths) == 17, paths
-    assert "data/england_train_timetable/ttisf*.msn" in paths
-    assert "data/england_train_timetable/ttisf*.mca" in paths
+    assert "data/england_train_timetable/RJTTF*MSN.txt" in paths
+    assert "data/england_train_timetable/RJTTF*MCA.txt" in paths
+    assert not any("ttisf" in p for p in paths), paths
 
 
 def test_every_manual_entry_in_data_sources_md_appears_in_report_output(
@@ -365,6 +367,17 @@ def test_report_lists_every_path_in_MANUAL_with_ok_or_MISS(
     assert manual_paths, "MANUAL has no paths"
     for p in manual_paths:
         assert statuses.get(p) == "MISS", f"{p} not reported as MISS in an empty tree"
+
+
+def test_MANUAL_rail_timetable_uses_weekly_RJTTF_globs_not_ttisf() -> None:
+    """The rail timetable comes from the Rail Data Marketplace: weekly RJTTF names, no ttisf."""
+    rail = [paths for label, paths, _where in fetch_data.MANUAL if "timetable" in label.lower()]
+    assert len(rail) == 1, [label for label, _p, _w in fetch_data.MANUAL]
+    assert rail[0] == [
+        "data/england_train_timetable/RJTTF*MSN.txt",
+        "data/england_train_timetable/RJTTF*MCA.txt",
+    ]
+    assert not any("ttisf" in p for _label, paths, _w in fetch_data.MANUAL for p in paths)
 
 
 def test_MANUAL_entries_are_label_list_of_paths_where_triples() -> None:
@@ -413,15 +426,31 @@ def test_report_marks_every_manual_path_ok_when_all_are_present(
 def test_report_glob_entry_is_ok_for_matching_file_and_MISS_for_its_sibling(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Edge: ttisf<NNN>.msn is present for one release, the matching .mca is not."""
+    """Edge: RJTTF*MSN.txt is present for one week, the matching RJTTF*MCA.txt is not."""
     monkeypatch.setattr(fetch_data, "REPO", tmp_path)
-    _create_for(tmp_path, "data/england_train_timetable/ttisf*.msn")
+    _create_for(tmp_path, "data/england_train_timetable/RJTTF*MSN.txt")
 
     fetch_data.report()
     statuses = _status_lines(capsys.readouterr().out)
 
-    assert statuses["data/england_train_timetable/ttisf*.msn"] == "ok"
-    assert statuses["data/england_train_timetable/ttisf*.mca"] == "MISS"
+    assert statuses["data/england_train_timetable/RJTTF*MSN.txt"] == "ok"
+    assert statuses["data/england_train_timetable/RJTTF*MCA.txt"] == "MISS"
+
+
+def test_report_rail_glob_is_ok_for_any_weekly_release_number(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Edge: the glob is not pinned to release 467; a different week's files also count as ok."""
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    (tmp_path / "data/england_train_timetable").mkdir(parents=True)
+    (tmp_path / "data/england_train_timetable/RJTTF045MSN.txt").write_bytes(b"x")
+    (tmp_path / "data/england_train_timetable/RJTTF045MCA.txt").write_bytes(b"x")
+
+    fetch_data.report()
+    statuses = _status_lines(capsys.readouterr().out)
+
+    assert statuses["data/england_train_timetable/RJTTF*MSN.txt"] == "ok"
+    assert statuses["data/england_train_timetable/RJTTF*MCA.txt"] == "ok"
 
 
 def test_missing_inputs_excludes_manual_paths_when_they_are_absent(

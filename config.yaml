@@ -4,7 +4,7 @@ ew_oa_lookup_year: 2011
 
 # Pipeline run (src/main.py)
 countries: ['eng_wales']  # Scotland and NI inputs are not available yet
-run_timetables: false  # needs the rail CIF feed (TASK-H1)
+run_timetables: true  # builds the bus and rail highly serviced stop files (TASK-08)
 
 # Data
 data_dir:  "./data"
@@ -47,10 +47,12 @@ early_timetable_hour: 06
 late_timetable_hour: 20
 high_cap_buffer: 1000
 low_cap_buffer: 500
-timetable_day: 'wednesday'
+timetable_date: '2026-12-16'  # the one date the hourly test runs on
+timetable_day: 'wednesday'  # must match timetable_date
 day_filter: 'general' #exact
-train_msn_filename: 'ttisf467.msn'
-train_mca_filename: 'ttisf467.mca'
+use_highly_serviced: true  # false = all stops, for comparison with the headline figure
+train_msn_filename: 'RJTTF045MSN.txt'
+train_mca_filename: 'RJTTF045MCA.txt'
 station_locations: 'station_locations.csv'
 bus_in_dir : 'data/england_bus_timetable/'
 train_in_dir : 'data/england_train_timetable/'

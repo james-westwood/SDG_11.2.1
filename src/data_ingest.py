@@ -282,10 +282,12 @@ def grab_zip(file_nm: str, zip_link, zip_path: PathLike):
     """
     # Grab the zipfile from URI
     print(f"Downloading {file_nm} from {zip_link}")
-    r = requests.get(zip_link)
-    with open(zip_path, 'wb') as output_file:
-        print(f"Saving {file_nm} to {zip_path}")
-        output_file.write(r.content)
+    # Stream to disk in chunks: the zip can be larger than available memory
+    with requests.get(zip_link, stream=True) as r:
+        with open(zip_path, 'wb') as output_file:
+            print(f"Saving {file_nm} to {zip_path}")
+            for chunk in r.iter_content(chunk_size=1024 * 1024):
+                output_file.write(chunk)
 
 
 def extract_zip(

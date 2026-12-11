@@ -1,8 +1,9 @@
 """All functions realted to the bus and train timetable data."""
 
+import datetime
 import logging
 import pandas as pd
-from typing import List, Tuple
+from typing import Callable, List, Optional, Set, Tuple
 
 # Create logger
 logger = logging.getLogger(__name__)
@@ -144,10 +145,10 @@ def filter_timetable_by_day(timetable_df: pd.DataFrame,
 
     # Print date being used (consider logging instead)
     day_date = date_of_day_entered.date()
-    logger(f"The date of {day} number {ord} is {day_date}")
+    logger.info(f"The date of {day} number {ord} is {day_date}")
 
     # Print how many rows have been dropped (consider logging instead)
-    logger(
+    logger.info(
         f"Selecting only services covering {day_date} reduced records"
         f"by {original_rows-timetable_df.shape[0]} rows"
     )
@@ -155,8 +156,8 @@ def filter_timetable_by_day(timetable_df: pd.DataFrame,
     # Print how many services are in the analysis and how many were dropped
     service_count = timetable_df.service_id.unique().shape[0]
     dropped_services = orig_service_count - service_count
-    logger(f"There are {service_count} services in the analysis")
-    logger(f"Filtering by day has reduced services by {dropped_services}")
+    logger.info(f"There are {service_count} services in the analysis")
+    logger.info(f"Filtering by day has reduced services by {dropped_services}")
 
     return timetable_df
 
@@ -198,9 +199,16 @@ def extract_msn_data(msn_file: str) -> List[List]:
     return msn_data_lst
 
 
-# add type hints
-def extract_mca(mca_file: str) -> Tuple[List[List], List[List]]:
-    """Extract data from the mca file.
+# STP indicator precedence: lower wins (C cancels, O overlays, N is new, P is
+# the permanent schedule).
+STP_PRECEDENCE = {"C": 0, "O": 1, "N": 2, "P": 3}
+
+
+def extract_mca(mca_file: str,
+                target_date: datetime.date,
+                stop_filter: Optional[Callable[[str, str], bool]] = None
+                ) -> Tuple[List[List], List[List]]:
+    """Extract data from the mca file for the schedules valid on one date.
 
     The logic for this extraction is as follows:
         Each new journey starts with "BS". Within this journey we have
@@ -213,23 +221,30 @@ def extract_mca(mca_file: str) -> Tuple[List[List], List[List]]:
         * BX = extra details of the journey
         * CR = changes en route. Doesnt contain any arrival / departure times.
 
-    Process:
-    * Starts by finding all the schedules within the file.
-    * Extract relevant information into the journey dataframe, and then copy
-    unique_id
-    * onto all trips within that journey.
+    A schedule is kept only if its start date <= target_date <= end date and
+    the day bit for the weekday of target_date is set. The STP indicator
+    (BS record column 79: P permanent, O overlay, N new, C cancellation) is
+    recorded so that resolve_stp_schedules can apply the precedence per UID.
+    Calls are only read for kept schedules (cancellations have none).
 
     Args:
-        mca_file (_type_): _description_
-
+        mca_file (str): path to the CIF MCA file, read line by line.
+        target_date (datetime.date): the date being timetabled.
+        stop_filter (callable, optional): called with (activity_type,
+            departure_time) for every stop record; records for which it
+            returns False are not kept. Keeps memory down on the full file.
 
     Returns:
-        schedules (list): list of lists containing schedule information
-            ready for dataframe
-        stops (list): list of lists containing stop information
-            ready for dataframe
+        schedules (list): [schedule_id, uid, stp_indicator] for every
+            schedule valid on the date. schedule_id includes the STP
+            indicator (uid + stp + start + end + days).
+        stops (list): [schedule_id, departure_time, tiploc_code,
+            activity_type] for the calls of those schedules.
     """
-    # Create a flag that specifies when we have found a new journey
+    date_str = target_date.strftime("%y%m%d")
+    day_idx = 21 + target_date.weekday()
+
+    # Create a flag that specifies when we are inside a wanted journey
     journey = False
 
     # Store schedule information
@@ -246,47 +261,36 @@ def extract_mca(mca_file: str) -> Tuple[List[List], List[List]]:
             # Schedules are then further broken down by transaction type
             # (N - new, R - revised, D - delete)
             # Ignore any that are transaction type delete.
-            if line[0:3] == 'BSN' or line[0:3] == 'BSR':
-                # Switch flag on as we have found a journey
-                journey = True
+            if line[0:2] == 'BS':
+                journey = False
+                if line[2] not in ('N', 'R'):
+                    continue
 
-            # Get unique ID for schedule
-            # ID in dataset is not actually unique as same train has several
-            # schedules with different dates and calendars. Create ID from
-            # these variables.
-                schedule_id = (line[3:9]
-                               + line[9:15]
-                               + line[15:21]
-                               + line[21:28])
+                # Dates (yymmdd) and day bits: only schedules in force on the
+                # target date matter.
+                start_date = line[9:15]
+                end_date = line[15:21]
+                if not (start_date <= date_str <= end_date
+                        and line[day_idx:day_idx + 1] == '1'):
+                    continue
 
-            # Extract start and end date of service (yymmdd)
-                start_date = line[9:15].strip()
-                end_date = line[15:21].strip()
+                uid = line[3:9]
+                stp = line[79:80]
 
-            # Extract the calender information for this journey
-            # i.e. what days of the week it runs
-            # Only interested in weekdays for the timebeing.
-                monday = int(line[21].strip())
-                tuesday = int(line[22].strip())
-                wednesday = int(line[23].strip())
-                thursday = int(line[24].strip())
-                friday = int(line[25].strip())
+                # ID in dataset is not actually unique as same train has
+                # several schedules with different dates, calendars and STP
+                # indicators. Create ID from these variables.
+                schedule_id = uid + stp + line[9:28]
+                schedules.append([schedule_id, uid, stp])
 
-            # Store data to be added to the dataframe
-                schedules.append([schedule_id,
-                                  start_date,
-                                  end_date,
-                                  monday,
-                                  tuesday,
-                                  wednesday,
-                                  thursday,
-                                  friday])
+                # Cancellations carry no calls
+                journey = stp != 'C'
 
-            # Skip as this is all we need to do for an entry starting
-            # with BS
+                # Skip as this is all we need to do for an entry starting
+                # with BS
                 continue
 
-        # If we have found a new journey, go through the lines that are
+        # If we have found a wanted journey, go through the lines that are
         # part of this jounrey and give them the schedule id.
 
         # Journeys split into origin (LO), stops (LI) and terminus (LT)
@@ -324,9 +328,300 @@ def extract_mca(mca_file: str) -> Tuple[List[List], List[List]]:
                     # Skipping BR and CX
                     continue
 
+                if stop_filter is not None and not stop_filter(
+                        activity_type, departure_time):
+                    continue
+
                 # Store data to be added to dataframe
                 stops.append([schedule_id,
                               departure_time,
                               tiploc_code,
                               activity_type])
     return schedules, stops
+
+
+def resolve_stp_schedules(schedules_df: pd.DataFrame) -> pd.DataFrame:
+    """Apply STP precedence per UID to schedules all valid on one date.
+
+    C removes every schedule with that UID, O replaces the P (only the O's
+    calls count), N counts on its own; otherwise P stands.
+
+    Args:
+        schedules_df (pd.DataFrame): schedule_id, uid, stp.
+
+    Returns:
+        pd.DataFrame: the schedules whose calls count on the date.
+    """
+    rank = schedules_df["stp"].map(STP_PRECEDENCE)
+    best = rank.groupby(schedules_df["uid"]).transform("min")
+    winners = schedules_df[(rank == best) & (best != STP_PRECEDENCE["C"])]
+    return winners.drop_duplicates(subset=["schedule_id"])
+
+
+# ---------------------------------------------------------------------------
+# Highly serviced stops
+# ---------------------------------------------------------------------------
+
+# CIF activity codes (2 characters each) on which a train picks up passengers:
+# T = stops to take up and set down (LI), TB = train begins (LO origin),
+# U = stops to take up only. TF (train finishes, LT) and D (set down only)
+# are arrivals, not departures.
+DEPARTURE_ACTIVITY_CODES = frozenset({"T", "TB", "U"})
+
+
+def activity_codes(activity_field: str) -> List[str]:
+    """Split a CIF activity field into its 2-character codes.
+
+    Args:
+        activity_field (str): e.g. "T D" (T then D) or "TB".
+
+    Returns:
+        list: the codes with padding removed, blanks omitted.
+    """
+    field = activity_field or ""
+    codes = (field[i:i + 2].strip() for i in range(0, len(field), 2))
+    return [code for code in codes if code]
+
+
+def is_train_departure(activity_field: str) -> bool:
+    """True if a stop record picks up passengers (activity T, TB or U)."""
+    return not DEPARTURE_ACTIVITY_CODES.isdisjoint(activity_codes(activity_field))
+
+
+def highly_serviced_ids(departures_df: pd.DataFrame, id_col: str,
+                        early_hour: int, late_hour: int) -> Set:
+    """Ids with at least one departure in every hour of range(early, late).
+
+    An hour with no departure for any id counts as missing for every id (a
+    pivot table would silently lose that column).
+
+    Args:
+        departures_df (pd.DataFrame): id_col and departure_time ("HH:MM:SS"
+            or "HHMM").
+        id_col (str): column identifying the stop.
+        early_hour (int): first hour of the window.
+        late_hour (int): end of the window (exclusive).
+
+    Returns:
+        set: the highly serviced ids.
+    """
+    hours = pd.to_numeric(departures_df["departure_time"].astype(str).str.slice(0, 2),
+                          errors="coerce")
+    window = hours.between(early_hour, late_hour - 1)
+    pairs = (pd.DataFrame({id_col: departures_df[id_col].astype(object)[window],
+                           "hour": hours[window].astype(int)})
+             .drop_duplicates())
+    needed = late_hour - early_hour
+    counts = pairs.groupby(id_col, observed=True)["hour"].nunique()
+    return set(counts[counts == needed].index)
+
+
+def get_timetable_date(config: dict) -> datetime.date:
+    """The single date the hourly test runs on (config["timetable_date"]).
+
+    The weekday is derived from the date. If config["timetable_day"] is also
+    set and names a different weekday, that is an error.
+
+    Raises:
+        ValueError: if timetable_date is missing or disagrees with
+            timetable_day.
+    """
+    raw = config.get("timetable_date")
+    if raw is None:
+        raise ValueError("config timetable_date (YYYY-MM-DD) is required")
+    date = raw if isinstance(raw, datetime.date) else datetime.date.fromisoformat(str(raw))
+    day = config.get("timetable_day")
+    if day and date.strftime("%A").lower() != str(day).lower():
+        raise ValueError(
+            f"timetable_date {date.isoformat()} is a {date.strftime('%A')}, "
+            f"but timetable_day is {day!r}")
+    return date
+
+
+def read_stop_times_filtered(path: str, trip_ids, early_hour: int, late_hour: int,
+                             chunksize: int = 1_000_000) -> pd.DataFrame:
+    """Stream a GTFS stop_times.txt keeping only the rows needed.
+
+    The full file can be several GB, so it is read in chunks and each chunk
+    is filtered before the next is read.
+
+    Args:
+        path (str): path to stop_times.txt.
+        trip_ids (collection): trip_ids to keep.
+        early_hour (int): first hour of the window.
+        late_hour (int): end of the window (exclusive).
+        chunksize (int): rows per chunk.
+
+    Returns:
+        pd.DataFrame: trip_id, stop_id, departure_time (strings, file order)
+            for rows of those trips departing within range(early, late).
+            Rows with no departure time are dropped.
+    """
+    columns = ["trip_id", "stop_id", "departure_time"]
+    wanted = set(trip_ids)
+    kept = []
+    for chunk in pd.read_csv(path, usecols=columns, dtype=str, chunksize=chunksize):
+        # Hours can exceed 23 (after midnight); the window excludes them
+        hours = pd.to_numeric(chunk["departure_time"].fillna("").astype(str).str.split(":").str[0],
+                              errors="coerce")
+        keep = chunk["trip_id"].isin(wanted) & hours.between(early_hour, late_hour - 1)
+        if keep.any():
+            kept.append(chunk.loc[keep, columns])
+    if not kept:
+        return pd.DataFrame({c: pd.Series(dtype=object) for c in columns})
+    return pd.concat(kept, ignore_index=True)
+
+
+def bus_services_running_on(calendar_df: pd.DataFrame,
+                            calendar_dates_df: Optional[pd.DataFrame],
+                            date: datetime.date) -> Set[str]:
+    """GTFS service_ids running on a date.
+
+    A service runs if (calendar start_date <= date <= end_date, its weekday
+    flag is 1 and there is no exception_type 2 row for the date) or there is
+    an exception_type 1 row for the date.
+    """
+    date_str = date.strftime("%Y%m%d")
+    flag = date.strftime("%A").lower()
+    cal = calendar_df
+    in_range = ((cal["start_date"].astype(str) <= date_str)
+                & (cal["end_date"].astype(str) >= date_str)
+                & (cal[flag].astype(int) == 1))
+    running = set(cal.loc[in_range, "service_id"].astype(str))
+    if calendar_dates_df is not None and len(calendar_dates_df):
+        on_date = calendar_dates_df[calendar_dates_df["date"].astype(str) == date_str]
+        kind = on_date["exception_type"].astype(int)
+        running -= set(on_date.loc[kind == 2, "service_id"].astype(str))
+        running |= set(on_date.loc[kind == 1, "service_id"].astype(str))
+    return running
+
+
+def bus_highly_serviced_stops(stop_times_df: pd.DataFrame, trips_df: pd.DataFrame,
+                              calendar_df: pd.DataFrame, stops_df: pd.DataFrame,
+                              config: dict,
+                              calendar_dates_df: Optional[pd.DataFrame] = None
+                              ) -> pd.DataFrame:
+    """Bus stops with a departure in every hour on the timetable date.
+
+    Args:
+        stop_times_df (pd.DataFrame): GTFS stop_times (trip_id,
+            departure_time, stop_id); may be pre-filtered to the date
+            and hours (see read_stop_times_filtered).
+        trips_df (pd.DataFrame): GTFS trips (service_id, trip_id).
+        calendar_df (pd.DataFrame): GTFS calendar.
+        stops_df (pd.DataFrame): raw NaPTAN stops.
+        config (dict): early/late_timetable_hour, timetable_date.
+        calendar_dates_df (pd.DataFrame, optional): GTFS calendar_dates
+            (service_id, date, exception_type).
+
+    Returns:
+        pd.DataFrame: ATCOCode, NaptanCode, Easting, Northing per kept stop.
+    """
+    early = config["early_timetable_hour"]
+    late = config["late_timetable_hour"]
+    date = get_timetable_date(config)
+
+    # Some departure times are > 24:00; restricting to the hours used drops them
+    stop_times = stop_times_df.dropna(subset=["departure_time"])
+    hours = pd.to_numeric(stop_times["departure_time"].astype(str).str.slice(0, 2),
+                          errors="coerce")
+    stop_times = stop_times[hours.between(early, late - 1)]
+
+    running = bus_services_running_on(calendar_df, calendar_dates_df, date)
+    trips = trips_df[["trip_id", "service_id"]]
+    trips = trips[trips["service_id"].astype(str).isin(running)]
+    trips = trips.assign(trip_id=trips["trip_id"].astype(str))
+    stop_times = stop_times.assign(trip_id=stop_times["trip_id"].astype(str))
+    timetable = stop_times.merge(trips, on="trip_id", how="inner")
+
+    keep = highly_serviced_ids(timetable, "stop_id", early, late)
+    stops = stops_df[stops_df["ATCOCode"].isin(keep)]
+    stops = stops.dropna(subset=["Easting", "Northing"], how="any")
+    return (stops[["ATCOCode", "NaptanCode", "Easting", "Northing"]]
+            .drop_duplicates(subset=["ATCOCode"]).reset_index(drop=True))
+
+
+def dedupe_stations_by_crs(msn_df: pd.DataFrame, serviced_tiplocs) -> pd.DataFrame:
+    """One row per CRS code, preferring the TIPLOC that has services.
+
+    Logs how many rows were dropped and their CRS codes.
+    """
+    serviced = msn_df["tiploc_code"].isin(set(serviced_tiplocs))
+    ordered = msn_df.assign(_serviced=~serviced).sort_values(
+        "_serviced", kind="stable")
+    kept = ordered.drop_duplicates(subset=["crs_code"]).sort_index()
+    kept = kept.drop(columns="_serviced")
+
+    dropped = msn_df.loc[~msn_df.index.isin(kept.index)]
+    if len(dropped):
+        logger.info("Dropped %d station rows sharing a CRS code with another TIPLOC: %s",
+                    len(dropped), sorted(dropped["crs_code"].unique()))
+    return kept
+
+
+def drop_stations_without_coordinates(msn_df: pd.DataFrame,
+                                      station_locations_df: pd.DataFrame) -> pd.DataFrame:
+    """Attach latitude/longitude by CRS code and drop stations that have none.
+
+    Logs how many stations were dropped and their CRS codes.
+    """
+    locations = station_locations_df[["station_code", "latitude", "longitude"]]
+    joined = msn_df.merge(locations, how="left", left_on="crs_code", right_on="station_code")
+    joined = joined.drop(columns="station_code")
+    missing = joined[["latitude", "longitude"]].isna().any(axis=1)
+    if missing.any():
+        logger.info("Dropped %d stations with no coordinates: %s",
+                    missing.sum(), sorted(joined.loc[missing, "crs_code"].unique()))
+    return joined[~missing].reset_index(drop=True)
+
+
+def train_highly_serviced_stops(msn_file: str, mca_file: str,
+                                station_locations_df: pd.DataFrame,
+                                naptan_df: pd.DataFrame, config: dict) -> pd.DataFrame:
+    """Train stations with a departure in every hour on the timetable date.
+
+    A stop counts as a departure if its CIF activity includes T, TB or U.
+
+    Args:
+        msn_file (str): CIF station file.
+        mca_file (str): CIF timetable file (read line by line; only
+            departures inside the hour window are kept in memory).
+        station_locations_df (pd.DataFrame): station_code, latitude, longitude.
+        naptan_df (pd.DataFrame): raw NaPTAN (ATCOCode "9100"+TIPLOC, StopType).
+        config (dict): early/late_timetable_hour, timetable_date.
+
+    Returns:
+        pd.DataFrame: tiploc_code, crs_code, Easting, Northing per station.
+    """
+    early = config["early_timetable_hour"]
+    late = config["late_timetable_hour"]
+    date = get_timetable_date(config)
+    in_window = tuple(f"{h:02d}" for h in range(early, late))
+
+    msn_df = pd.DataFrame(extract_msn_data(msn_file),
+                          columns=["station_name", "tiploc_code", "crs_code"])
+
+    schedules, stops = extract_mca(
+        mca_file, date,
+        stop_filter=lambda activity, time: (time.startswith(in_window)
+                                            and is_train_departure(activity)))
+    mca_schedule_df = resolve_stp_schedules(pd.DataFrame(
+        schedules, columns=["schedule_id", "uid", "stp"]))
+    mca_stop_df = pd.DataFrame(
+        stops, columns=["schedule_id", "departure_time", "tiploc_code", "activity_type"])
+    del schedules, stops
+
+    timetable = mca_stop_df.merge(mca_schedule_df[["schedule_id"]],
+                                  on="schedule_id", how="inner")
+    serviced = highly_serviced_ids(timetable, "tiploc_code", early, late)
+
+    stations = dedupe_stations_by_crs(msn_df, serviced)
+    stations = drop_stations_without_coordinates(stations, station_locations_df)
+    stations = stations[stations["tiploc_code"].isin(serviced)]
+
+    rail = naptan_df[naptan_df["StopType"] == "RLY"]
+    rail = pd.DataFrame({"tiploc_code": rail["ATCOCode"].str.removeprefix("9100"),
+                         "Easting": rail["Easting"], "Northing": rail["Northing"]})
+    out = stations[["tiploc_code", "crs_code"]].merge(rail, how="inner", on="tiploc_code")
+    out = out.dropna(subset=["Easting", "Northing"], how="any")
+    return out.drop_duplicates(subset=["tiploc_code"]).reset_index(drop=True)

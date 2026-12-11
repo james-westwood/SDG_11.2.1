@@ -124,8 +124,8 @@ STATION_LOCATIONS = "data/england_train_timetable/station_locations.csv"
 # only; never part of missing_inputs(), so a run is not blocked by them.
 MANUAL = [
     ("Rail Delivery Group timetable feed (CIF)",
-     ["data/england_train_timetable/ttisf*.msn", "data/england_train_timetable/ttisf*.mca"],
-     "Rail Delivery Group timetable feed, https://data.atoc.org/ (free account). "
+     ["data/england_train_timetable/RJTTF*MSN.txt", "data/england_train_timetable/RJTTF*MCA.txt"],
+     "Rail Delivery Group timetable feed, Rail Data Marketplace, https://raildata.org.uk/, product 'Timetable - Full Refresh - Weekly' (free account). "
      "Set train_msn_filename / train_mca_filename in config.yaml to the release you download."),
     ("Scotland's Census 2011, output area tables",
      ["data/KS101SC.csv", "data/QS103_scotland_age.csv", "data/disability_status/QS303_scotland.csv"],
