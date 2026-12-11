@@ -81,6 +81,9 @@ Limitations are grouped by theme:
   06:00 to 19:59 on the test date. This is the definition kept from the original code.
 - **Effect:** One departure an hour counts as frequent enough. A stop with a bus at 06:05 and 07:55
   passes only if every hour has one. This is the method, not an error, but it is a loose test.
+  Measured on 2026-12-11 (England and Wales 2011): starting the window at 07:00 instead of 06:00
+  raises the headline from 70.55 % to 73.03 %. The 06:00 hour does not explain the lowest areas
+  (South Kesteven 13.2 % becomes 13.4 %); see TASK-18 and [reviews/M3.md](reviews/M3.md).
 - **Fix:** None needed unless the method changes. Any change is a method decision.
 
 ### Only departures count
@@ -95,16 +98,19 @@ Limitations are grouped by theme:
 
 - **What:** The location suffix of a TIPLOC is not stripped. A circular route can call at the same
   station twice, and each call is a separate record.
-- **Effect:** Small. A station served only by one circular train can look covered in an hour when
-  it has only one service. Not measured.
-- **Fix:** Strip the location suffix and count each TIPLOC once per train per hour.
+- **Effect:** A call with a suffix (a train's second visit, written like `LEEDS  2`) never matches
+  a station, so that departure is lost. 80,453 of 9,245,726 location records have a suffix.
+  Measured: stripping it adds 1 station (Mottisfont & Dunbridge) and removes none.
+- **Fix:** FIX-07: match on the 7-character TIPLOC.
 
 ### Bus: pick-up type is ignored
 
 - **What:** GTFS `pickup_type` in `stop_times.txt` is not read.
 - **Effect:** A stop where buses only set down passengers (pickup_type 1) counts as a departure.
-  This can overstate bus frequency at some stops, such as the end of a route. Not measured.
-- **Fix:** Read `pickup_type` and count only departures where it is 0 (regular pick-up).
+  This can overstate bus frequency at some stops, such as the end of a route. Measured: 1,726,968
+  of 75,570,066 bus calls have pickup_type 1. Counting only boardable calls gives 89,127 stops
+  instead of 90,553, and the headline falls from 70.55 % to 70.05 %.
+- **Fix:** FIX-08: read `pickup_type` and count only boardable calls.
 
 ### Rail: STP cancellations remove the whole UID
 
@@ -113,11 +119,10 @@ Limitations are grouped by theme:
   removes every schedule with that UID, an overlay replaces the permanent schedule, and a new
   schedule also replaces the permanent schedule for that date. The docstring of
   `resolve_stp_schedules` says new schedules count on their own, which the code does not do.
-- **Effect:** A train UID with two different runs on the same date can lose both if only one is
-  cancelled. If a new schedule is meant to add to the permanent one, not replace it, service is
-  understated. Not measured.
-- **Fix:** Check the STP rules against the CIF specification. Then match cancellations to the
-  schedule's own days and dates, not to the UID, and make the code and its docstring agree.
+- **Effect:** Only schedules valid on the single test date reach this step, and CIF has one
+  schedule per UID, date and STP type, so per-UID precedence on one date is the standard reading.
+  The M3 review raised this; it was rejected for the code but the docstring is wrong.
+- **Fix:** FIX-07 corrects the docstring. Add a test from a CIF specification example.
 
 ### Weekend dates
 
@@ -233,6 +238,14 @@ Limitations are grouped by theme:
   until the old files are deleted. The results would be stale without any warning.
 - **Fix:** Delete `bus_highly_serviced_stops.feather` and `train_highly_serviced_stops.feather`
   after a change. Better: store the date and file names with the output and check them on each run.
+
+### The bus timetable download has no retry
+
+- **What:** `data_ingest.grab_zip` streams the 1.6 GB BODS zip with no retry and no
+  `raise_for_status`.
+- **Effect:** A dropped connection loses the whole download (10 minutes on 2026-12-11), and an HTTP
+  error page could be saved as if it were the zip.
+- **Fix:** FIX-09.
 
 ### Rail timetable is a manual download
 

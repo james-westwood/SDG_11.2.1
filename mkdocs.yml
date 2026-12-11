@@ -16,6 +16,7 @@ nav:
   - Limitations: limitations.md
   - Reviews:
     - reviews/M2.md
+    - reviews/M3.md
   - Known Errors in the Original Code: existing_code_errors.md
   - Developers Guide: 
     - for_developers.md
@@ -35,6 +36,7 @@ nav:
 exclude_docs: |
   developers_guide.md
   reviews/M2_deepseek_raw.md
+  reviews/M3_deepseek_raw.md
 plugins:
   - search
   - mkdocstrings:
