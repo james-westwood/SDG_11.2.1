@@ -196,6 +196,111 @@ A real run takes about 15 minutes and peaks at about 0.9 GB. To cap memory on Li
 
         systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python -m pre_processing.eng_wales_pre_process
 
+## Reading input tables (CSV or Excel)
+
+The Scotland and Northern Ireland inputs come from publishers who ship a mix of CSV and Excel,
+often with title lines above the header. `src/data_ingest.py` reads both formats with the same
+functions, so a publisher switching from CSV to Excel does not need a code change. The file
+locations and reader options live in the `inputs:` block of `config.yaml`.
+
+### read_table
+
+    di.read_table(path, sheet=None, skiprows=None, header=0, usecols=None,
+                  dtype=None, thousands=',', na_values=None, skipfooter=0)
+
+- **File type** is chosen by extension: `.csv`, `.xlsx` (openpyxl) or `.xls` (xlrd). Any other
+  extension raises `ValueError`.
+- **Sheets:** `sheet` is a sheet name or a 0-based index. A workbook with more than one sheet
+  needs `sheet`; without it, `read_table` raises `ValueError` listing the sheet names. `sheet` is
+  ignored for CSV.
+- **Memory:** only the named sheet is read. Other sheets are not parsed. Use `usecols` to keep
+  only the columns you need.
+- **Title and note lines:** `skiprows` drops lines above the header, `header` says which row
+  (after `skiprows`) holds the column names, and `skipfooter` drops note lines at the bottom.
+  Blank lines do not count towards `skipfooter`, so check the last rows of the table after
+  changing it.
+- **Numbers:** `thousands` (default `,`) lets `1,200` read as 1200. `na_values` adds extra
+  strings to treat as missing. `"-"` is **not** treated as missing; the readers below turn it
+  into 0 where the column is a count.
+- **Encoding (CSV):** UTF-8 is tried first, then ISO-8859-1.
+
+### find_header_row
+
+    di.find_header_row(path, sheet, first_col_label)
+
+Returns the 0-based row number of the header, so there is no need to count title lines by hand.
+Pass the result to `read_table` as `skiprows`.
+
+- `first_col_label` is the text of the header's first cell (spaces at the ends are ignored).
+- **The empty label `""`** matches the first row whose first cell is empty and which has at least
+  one other non-empty cell. Use this for NRS standard CSVs, whose header row starts with a blank
+  cell (for example `,All people,Males,Females`) after four title lines and a blank line.
+- For CSV and `.xlsx`, rows are read one at a time, so the whole file is not loaded to find the
+  header.
+- Raises `ValueError` if no row matches.
+
+### input_spec and the `inputs:` block
+
+`config.yaml` has one `inputs:` entry per file that the Scotland and NI pipelines read. Each entry
+has a `path` (relative to the repo root) and, where they apply, a `sheet` (Excel only),
+`skiprows` and `skipfooter`:
+
+    inputs:
+      ni_age: {path: data/census-2011-qs103ni.xlsx, sheet: SA, skiprows: 5}
+
+| Key | File | Used by |
+|-----|------|---------|
+| `sc_usual_pop` | `data/KS101SC.csv` | `SDG_scotland.py` |
+| `sc_age` | `data/QS103_scotland_age.csv` | `SDG_scotland.py` |
+| `sc_disability` | `data/disability_status/QS303_scotland.csv` | `SDG_scotland.py` |
+| `sc_urban_rural` | `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | `SDG_scotland.py` |
+| `ni_usual_pop` | `data/ni_raw/census-2011-ks101ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
+| `ni_age` | `data/census-2011-qs103ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
+| `ni_disability` | `data/ni_raw/census-2011-qs303ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
+| `ni_population_estimates` | `data/ni_raw/SAPE20-SA-Totals.xlsx` (sheet `Flat`) | `SDG_northern_ireland.py` |
+| `ni_oa_to_sa` | `data/ni_raw/Look-up Tables_0.xlsx` (sheet `SA2011`) | `SDG_northern_ireland.py` |
+| `ni_sa_to_lgd` | `data/ni_raw/11DC_Lookup_1_0.xls` (sheet `SA2011_2_LGD2014`) | `SDG_northern_ireland.py` |
+
+`input_spec(config, key)` returns the path and a dict of the `sheet`, `skiprows` and `skipfooter`
+options that are set for that key. The pipelines pass both to a reader:
+
+    census_path, census_opts = di.input_spec(config, "ni_usual_pop")
+    census_ni_df = di.read_ni_usual_pop(census_path, **census_opts)
+
+An unknown key raises `KeyError`.
+
+**To use a new download,** change `path` (and `sheet`, for a workbook) to the file as published,
+and check that `skiprows` and `skipfooter` still match its title and note lines. No hand
+conversion to CSV is needed. The Scottish urban/rural file is the exception so far: it is a CSV
+made from the NRS `.xlsx` (see `data_sources.md`), so pointing `sc_urban_rural` at the original
+would also need a `sheet:` added, and that sheet name has not been recorded yet.
+
+### Named readers
+
+Each reader takes a path plus any `read_table` options (normally the ones from `input_spec`).
+The other Scotland and NI readers (`read_usual_pop_scotland`, `read_scottish_age`,
+`read_ni_age_df`, and the urban/rural readers) take the same options.
+
+| Reader | Reads | Returns |
+|--------|-------|---------|
+| `read_disability_scotland(path, **opts)` | Scotland QS303 disability table | `OA11CD` plus `disab_ltd_lot`, `disab_ltd_little` and `disab_not_ltd` as integers. The Scotland total row is dropped. Defaults: `skiprows=4`, `skipfooter=4`. |
+| `read_disability_ni(path, sheet="SA", **opts)` | NI QS303 disability table | The same four columns, with `SA Code` renamed to `OA11CD`. Raises `ValueError` if there is no `SA Code` column. Default: `skiprows=5`. |
+| `read_ni_usual_pop(path, **opts)` | NI KS101NI usual residents | `SA Code`, `All usual residents`, `Males` and `Females` as numbers (text that is not a number becomes missing). |
+| `read_ni_population_estimates(path, year, **opts)` | NI small area mid-year estimates (`Flat` sheet) | `Area_Code`, and one column named for the year (for example `"2011"`) with that year's mid-year estimate. Only rows for `year` are kept. |
+| `read_ni_oa_to_sa(path, **opts)` | 2001 OA to 2011 small area lookup (`SA2011` sheet) | `SA2011` and `COA2001_1` (the first 2001 OA of each small area), one row per small area. Raises `ValueError` if a small area appears twice. |
+| `read_ni_sa_to_lgd(path, **opts)` | 2011 small area to local government district lookup (`.xls`) | The sheet as read, with `SA2011`, `LGD2014` and `LGD2014NAME`. |
+
+### Limitations found in TASK-16
+
+Notes to move into a limitations page when one exists. Remove this list once they are dealt with.
+
+- NISRA small area centroids are geographically weighted, not population weighted. Whether to
+  switch is a decision still open (TASK-11).
+- The NI stop lists (Translink bus stops and NIR rail stations) are current (2024-2026), not 2011.
+- The NI OA to SA lookup (`Look-up Tables_0.xlsx`, sheet `SA2011`) has a placeholder row with
+  code `000000000`. It is not a real small area. `read_ni_oa_to_sa` does not filter it out, so
+  filter it before any merge that counts people.
+
 ## What main.py runs, in order
 `src/main.py` runs these stages in the order given below, from the repository root. Each per-stage section above is the reference for running that stage on its own.
 

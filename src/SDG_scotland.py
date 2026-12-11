@@ -46,8 +46,8 @@ boundary_year = "2021"
 # stops_geo_df = dt.add_stop_capacity_type(stops_df=stops_geo_df)
 
 # get usual population for scotland
-usual_pop_path = os.path.join("data", "KS101SC.csv")
-sc_usual_pop = di.read_usual_pop_scotland(usual_pop_path)
+usual_pop_path, usual_pop_opts = di.input_spec(config, "sc_usual_pop")
+sc_usual_pop = di.read_usual_pop_scotland(usual_pop_path, **usual_pop_opts)
 
 # download shapefiles if switch set to cloud
 file_path_to_get = os.path.join("data", "LA_shp", boundary_year)
@@ -105,10 +105,9 @@ pwc_with_pop_with_la = pd.merge(left=pwc_with_pop,
                                 how="left")
 
 # read in urban/rural classification
-urb_rur_path = os.path.join("data", "urban_rural", "scotland",
-                            "oa2011_urban_rural_2013_2014.csv")
+urb_rur_path, urb_rur_opts = di.input_spec(config, "sc_urban_rural")
 
-urb_rur = di.read_urb_rur_class_scotland(urb_rur_path)
+urb_rur = di.read_urb_rur_class_scotland(urb_rur_path, **urb_rur_opts)
 
 pwc_with_pop_with_la = pd.merge(left=pwc_with_pop_with_la,
                                 right=urb_rur,
@@ -131,29 +130,13 @@ if di.persistent_exists(stops_geo_df_path):
     stops_geo_df = gpd.read_file(stops_geo_df_path)
 
 # Read disability data for disaggregations later
-disability_df = pd.read_csv(di.path_or_url(os.path.join("data", "disability_status",
-                                         "QS303_scotland.csv")))
-# drop the column "geography code" as it seems to be a duplicate of "geography"
-# also "All categories: Long-term health problem or disability" is not needed,
-# nor is "date" as we know estimates are for 2011.
-drop_lst = [
-    "date",
-    "geography code",
-    "Disability: All categories: Long-term health problem or disability; measures: Value"]
-disability_df.drop(drop_lst, axis=1, inplace=True)
-# the col headers are database unfriendly. Defining their replacement names
-replacements = {
-    "geography": 'OA11CD',
-    "Disability: Day-to-day activities limited a lot; measures: Value": "disab_ltd_lot",
-    "Disability: Day-to-day activities limited a little; measures: Value": "disab_ltd_little",
-    'Disability: Day-to-day activities not limited; measures: Value': "disab_not_ltd"}
-# renaming the dodgy col names with their replacements
-disability_df.rename(columns=replacements, inplace=True)
+disability_path, disability_opts = di.input_spec(config, "sc_disability")
+disability_df = di.read_disability_scotland(disability_path, **disability_opts)
 
 # age variable
-age_scotland_path = os.path.join("data", "QS103_scotland_age.csv")
+age_scotland_path, age_scotland_opts = di.input_spec(config, "sc_age")
 
-age_scotland_df = di.read_scottish_age(age_scotland_path)
+age_scotland_df = di.read_scottish_age(age_scotland_path, **age_scotland_opts)
 
 # Get a list of ages from config
 age_lst = config['scot_age_lst']

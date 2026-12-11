@@ -45,20 +45,26 @@ These need a login, or have no stable direct link. Paths are where the code expe
 |---|---|---|
 | `data/england_train_timetable/RJTTF*MSN.txt`, `data/england_train_timetable/RJTTF*MCA.txt` | Rail Delivery Group timetable (CIF), product "Timetable - Full Refresh - Weekly", from the Rail Data Marketplace, <https://raildata.org.uk/> | Free account; approval takes 1 to 2 working days. Release RJTTF045 (generated 8 December 2026). Set `train_msn_filename` / `train_mca_filename` in config to the names of the files you download. data.atoc.org and opendata.nationalrail.co.uk are closed. Licence terms below. |
 | `data/england_train_timetable/station_locations.csv` | NaPTAN rail XML (ATCO area 910, <https://naptan.api.dft.gov.uk/v1/access-nodes?atcoAreaCodes=910&dataFormat=xml>) for the CRS codes, plus the NaPTAN stops CSV `data/stops/stops_<date>.csv` for coordinates | Columns `station_code, latitude, longitude`; `station_code` is the 3-letter CRS (the train pipeline joins it to the MSN `crs_code`). Built by `python scripts/fetch_data.py --only stations`. |
-| `data/KS101SC.csv` | Scotland's Census 2011, KS101SC (usual resident population), OA level | <https://www.scotlandscensus.gov.uk/search-the-census> |
-| `data/QS103_scotland_age.csv` | Scotland's Census 2011, QS103SC (age by single year), OA level | as above |
-| `data/disability_status/QS303_scotland.csv` | Scotland's Census 2011, QS303SC (long-term health problem or disability) | as above |
-| `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | Scottish Government Urban Rural Classification 2013–2014, OA 2011 lookup | gov.scot; old link is dead |
-| `data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp` | National Records of Scotland, 2011 OA population weighted centroids | NRS geography products; old link is dead |
+| `data/KS101SC.csv` | Scotland's Census 2011, KS101SC (usual resident population), OA level | Download `Output Area std.zip` from <https://www.scotlandscensus.gov.uk/documents/2011-census-table-data-output-area-2011/> ("Download standard data files"), then save the KS101SC table from the zip to this path. Read with `skiprows: 4`, `skipfooter: 4`. |
+| `data/QS103_scotland_age.csv` | Scotland's Census 2011, QS103SC (age by single year), OA level | Same zip as KS101SC. Read with `skiprows: 4`, `skipfooter: 4`. |
+| `data/disability_status/QS303_scotland.csv` | Scotland's Census 2011, QS303SC (long-term health problem or disability), OA level | Same zip as KS101SC. Read with `skiprows: 4`, `skipfooter: 4`. |
+| `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | Scottish Government Urban Rural Classification 2013–2014, OA 2011 lookup | NRS web archive: <https://webarchive.nrscotland.gov.uk/20241128123015/https://www.nrscotland.gov.uk/statistics-and-data/geography/our-products/census-datasets/2011-census/2011-indexes> (open in a browser; a Cloudflare check blocks scripts). Take `OA2011_to_UrbRur1314.xlsx` and save it as CSV, renaming `OutputArea2011Code` to `OA2011` and `UrbanRural6Fold2013_14Code` to `UR6_2013_2014`. These are the only two columns the code reads. |
+| `data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp` | National Records of Scotland, 2011 OA population weighted centroids | NRS web archive: <https://webarchive.nrscotland.gov.uk/20241128123015/https://www.nrscotland.gov.uk/statistics-and-data/geography/our-products/census-datasets/2011-census/2011-boundaries> (open in a browser; a Cloudflare check blocks scripts). |
 | `data/stops/NI/bus_stops_ni.csv` | OpenDataNI, Translink bus stop list | Config URL now returns a web page; update `NI_bus_stops_data` |
 | `data/stops/NI/train_stops_ni.csv` | OpenDataNI, NIR rail stations | as above, `NI_train_stops_data` |
-| `data/KS101NI.csv` | NISRA Census 2011 KS101NI, small areas | <https://www.nisra.gov.uk/statistics/census> |
-| `data/census-2011-qs103ni.xlsx` | NISRA Census 2011 QS103NI (age), small areas | as above |
-| `data/disability_status/qs303_ni.csv` | NISRA Census 2011 QS303NI, small areas | read with `skiprows=5` |
-| `data/population_estimates/SAPE20-SA-Totals.csv` | NISRA small area population estimates | <https://www.nisra.gov.uk/statistics/population/population-estimates-small-areas> |
-| `data/oa_la_mapping/NI/OA_to_SA.csv` | NISRA, 2001 OA to 2011 SA lookup (`COA2001_1`, `SA2011`) | <https://www.nisra.gov.uk/support/geography> |
-| `data/oa_la_mapping/11DC_Lookup_1_0.csv` | NISRA, SA2011 to 11 LGDs lookup | as above |
-| `data/pop_weighted_centroids/NI/NI_PWC_BNG.shp` | NISRA, SA2011 population weighted centroids (BNG) | <https://www.nisra.gov.uk/support/output-geography-census-2011/small-areas> |
+| `data/KS101NI.csv` | NISRA Census 2011 KS101NI (usual residents), small areas. Original file: `census-2011-ks101ni.xlsx`, sheet `SA` | <https://www.nisra.gov.uk/system/files/statistics/census-2011-ks101ni.xlsx>. Config reads `data/ni_raw/census-2011-ks101ni.xlsx` with `skiprows: 4`. |
+| `data/census-2011-qs103ni.xlsx` | NISRA Census 2011 QS103NI (age), small areas. Original file: `census-2011-qs103ni.xlsx`, sheet `SA` | <https://www.nisra.gov.uk/system/files/statistics/census-2011-qs103ni.xlsx>. Config reads this path with `skiprows: 5`. |
+| `data/disability_status/qs303_ni.csv` | NISRA Census 2011 QS303NI, small areas. Original file: `census-2011-qs303ni.xlsx`, sheet `SA` | <https://www.nisra.gov.uk/system/files/statistics/census-2011-qs303ni.xlsx>. Config reads `data/ni_raw/census-2011-qs303ni.xlsx` with `skiprows: 5`. |
+| `data/population_estimates/SAPE20-SA-Totals.csv` | NISRA small area population estimates. Original file: `SAPE20-SA-Totals.xlsx`, sheet `Flat` (rows for Year 2011 are used) | <https://www.nisra.gov.uk/statistics/population/population-estimates-small-areas>. Config reads `data/ni_raw/SAPE20-SA-Totals.xlsx`. |
+| `data/oa_la_mapping/NI/OA_to_SA.csv` | NISRA, 2001 OA to 2011 SA lookup (`COA2001_1`, `SA2011`). Original file: `Look-up Tables_0.xlsx`, sheet `SA2011` | <https://www.nisra.gov.uk/support/geography>. Config reads `data/ni_raw/Look-up Tables_0.xlsx`. The sheet has a placeholder row with code `000000000`. |
+| `data/oa_la_mapping/11DC_Lookup_1_0.csv` | NISRA, SA2011 to 11 LGDs lookup. Original file: `11DC_Lookup_1_0.xls`, sheet `SA2011_2_LGD2014` | <https://www.nisra.gov.uk/support/geography>. Config reads `data/ni_raw/11DC_Lookup_1_0.xls`. |
+| `data/pop_weighted_centroids/NI/NI_PWC_BNG.shp` | NISRA, SA2011 population weighted centroids (BNG) | <https://www.nisra.gov.uk/support/output-geography-census-2011/small-areas>. The SA2011 Esri shapefile (`SA2011_Esri_Shapefile_0.zip`) on the same page is not read by the code. |
+
+**NI file locations are not yet consistent.** `config.yaml` (`inputs:` block) reads the NI
+workbooks from `data/ni_raw/` under their original names, except `ni_age`, which reads
+`data/census-2011-qs103ni.xlsx`. `scripts/fetch_data.py` checks the paths in the first column above.
+Until these agree, save each NI download under `data/ni_raw/` with its original name, or change the
+`inputs:` paths in `config.yaml`. See "Reading input tables" in `docs/for_developers.md`.
 
 NI stop URLs in config.yaml not re-checked (no web access in this task); verify on OpenDataNI before TASK-11.
 

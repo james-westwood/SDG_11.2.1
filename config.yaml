@@ -14,6 +14,19 @@ outfile_ni: "NI_results.csv"
 outfile_sc: "SC_results.csv"
 eng_wales_preprocessed_output: "./data/eng_wales_preprocessed"
 
+# Input files and reader options (see data_ingest.input_spec / read_table)
+inputs:
+  sc_usual_pop: {path: data/KS101SC.csv, skiprows: 4, skipfooter: 4}
+  sc_age: {path: data/QS103_scotland_age.csv, skiprows: 4, skipfooter: 4}
+  sc_disability: {path: data/disability_status/QS303_scotland.csv, skiprows: 4, skipfooter: 4}
+  sc_urban_rural: {path: data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv}
+  ni_usual_pop: {path: data/ni_raw/census-2011-ks101ni.xlsx, sheet: SA, skiprows: 4}
+  ni_age: {path: data/census-2011-qs103ni.xlsx, sheet: SA, skiprows: 5}
+  ni_disability: {path: data/ni_raw/census-2011-qs303ni.xlsx, sheet: SA, skiprows: 5}
+  ni_population_estimates: {path: data/ni_raw/SAPE20-SA-Totals.xlsx, sheet: Flat}
+  ni_oa_to_sa: {path: data/ni_raw/Look-up Tables_0.xlsx, sheet: SA2011}
+  ni_sa_to_lgd: {path: data/ni_raw/11DC_Lookup_1_0.xls, sheet: SA2011_2_LGD2014}
+
 # Switch
 cloud_local: "local"  # the GCP bucket was deleted; use scripts/fetch_data.py
 
