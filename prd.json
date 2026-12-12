@@ -231,6 +231,17 @@
       "note": "Files downloaded to data/ni_timetable/raw and extracted to data/ni_timetable/xml on 2026-12-12. DECISION (user, 2026-12-12): NI rail uses ni_rail_timetable_date '2026-12-02' (Wednesday, last normal week inside the NIR file, before the 7-13 Dec non-operation); NI bus uses timetable_date 2026-12-16. Switch NI rail to 16 Dec if Translink publishes a newer file before release. Record as a limitation."
     },
     {
+      "id": "FIX-10",
+      "milestone": "M4",
+      "epic": "Northern Ireland",
+      "title": "ni_bus_stop_locations_from_txc",
+      "owner": "ralph",
+      "description": "Found by qa-reviewer in TASK-11 (2026-12-12): src/time_table/transxchange.py joins NI bus StopPointRefs to data/stops/NI/bus_stops_ni.csv PTI_REF_GIS and silently drops refs with no match: 1,304 of 13,168 bus stop codes (9.9%, e.g. 700000017922 Millbank Road, Millisle) are missing from the CSV. Every bus TXC file carries its own <StopPoint> records with <AtcoCode> and <Location><Longitude>/<Latitude> (WGS84) for all its stops (2,090 and 11,726 in the two large files), as rail already uses. Fix: collect StopPoint locations from the bus TXC files while streaming and use them for bus stops (prefer the TXC location; fall back to the CSV only if a stop has no TXC location; or choose TXC-only and say why); stops with no location anywhere are counted and logged with examples, never silently dropped. Record join coverage for the NI bus stop join (join_coverage module from TASK-20) with a minimum in config. Re-run transxchange main to regenerate the NI feathers and report the new highly serviced bus stop count.",
+      "acceptance_criteria": "Tests on synthetic TXC: a stop in the TXC with Location but absent from the CSV is kept with the TXC coordinates (WGS84->27700); a stop with no location anywhere is logged and counted, not silently dropped; join coverage recorded for the NI bus stop join. Real run: new NI bus highly serviced count, number of stops with no location (expect 0), recorded in docs; limitations.md updated.",
+      "completed": true,
+      "priority": 4
+    },
+    {
       "id": "TASK-11",
       "milestone": "M4",
       "epic": "Scotland & NI",

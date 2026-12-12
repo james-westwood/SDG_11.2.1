@@ -175,13 +175,17 @@ Limitations are grouped by theme:
 
 ### Northern Ireland stop locations come from two sources
 
-- **What:** NI bus stops are placed at the `Latitude` and `Longitude` in Translink's
-  `bus_stops_ni.csv`, which is also the list the timetable stop codes join to (`PTI_REF_GIS`). NI
-  rail stations are placed at the `StopPoint` location inside the TransXChange file. Both are
-  converted from WGS84 to EPSG:27700.
-- **Effect:** The two groups of stops come from different sources, so their positions may not agree
-  with each other or with NaPTAN. Not measured.
-- **Fix:** Compare the two sources for stops that appear in both, and record the result.
+- **What:** NI bus stops are placed at the `StopPoint` location (`Location` in WGS84) in the bus
+  TransXChange files, converted to EPSG:27700. Only a bus stop with no location in the XML falls
+  back to the `Latitude` and `Longitude` in Translink's `bus_stops_ni.csv`. The CSV is also the list
+  the timetable stop codes joined to first (`PTI_REF_GIS`), which left about 10% of stop codes with
+  no match. NI rail stations are placed at the `StopPoint` location inside the rail TransXChange file.
+  A stop with no location in either source is logged and counted, not silently dropped.
+- **Effect:** TXC and CSV coordinates for the same stop can differ; TXC wins. Placing bus stops from
+  TXC adds the stops missing from the CSV (highly serviced bus stops rose from 1,440 to 1,487), but
+  some stops that were in the CSV have moved, so a few areas fell outside 500 m. The NI headline
+  served share is 635,936 of 1,814,297 = 35.05% (was 35.10%). Not measured further.
+- **Fix:** Compare the two sources for stops that appear in both, and record how far they differ.
 
 ### Northern Ireland ignores bank holiday operation
 
@@ -200,23 +204,14 @@ Limitations are grouped by theme:
   run on each date. Not measured further.
 - **Fix:** Log the number of skipped Services per file, if a file is found to mix periods.
 
-### Northern Ireland join coverage is not recorded
+### Northern Ireland rail join coverage is not recorded
 
-- **What:** The share of Northern Ireland timetable stop codes that match a stop in the stop list
-  has not been recorded yet.
-- **Effect:** Unknown. A timetable stop code with no match in the stop list cannot be placed, so it
-  may be left out of the figure. A low match rate would understate the NI figures.
-- **Fix:** Record the join coverage for the NI bus and rail joins, in the same style as TASK-20.
-
-### Northern Ireland bus figure is provisional (FIX-10)
-
-- **What:** About 10 % of the bus stop codes in the Translink timetables were not in the Translink
-  stop list, so they cannot be placed and are dropped. The NI bus figure is therefore provisional.
-  The stop list and timetables are current (2026) Translink data, not 2011 data.
-- **Effect:** Dropped stop codes can only remove stops, so the NI bus figure is likely understated.
-  The size of the effect is not yet measured.
-- **Fix:** FIX-10 (pending). Record the match rate, find the missing stop codes in another Translink
-  source, and re-run the NI bus figure. Until then, quote the NI bus figure as provisional.
+- **What:** Join coverage is recorded for the NI bus stop locations (`ni_bus_stop_locations`, minimum
+  1.0). It matched 12,883 of 12,883 bus stop refs with departures on the date. Rail stops have no
+  join: they are placed from the rail TransXChange `StopPoint`, and a rail ref with no location is
+  logged and counted but not written to `join_coverage.csv`.
+- **Effect:** The rail stop locations have no recorded coverage. Not measured.
+- **Fix:** Record the rail stop locations in `join_coverage.csv`, in the same style as the bus join.
 
 ## Stop types and capacity
 

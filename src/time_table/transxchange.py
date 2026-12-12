@@ -29,6 +29,7 @@ import yaml
 sys.path.append(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 
 from time_table.time_table_utils import highly_serviced_ids  # noqa: E402
+import join_coverage as jc  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -320,11 +321,15 @@ def iter_departures(xml_path, date: dt.date) -> Iterator[Departure]:
 
 
 def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFrame,
-                             config: dict) -> pd.DataFrame:
+                             config: dict, reports: Optional[list] = None) -> pd.DataFrame:
     """Stops with a departure in every hour of the window, pooled over all the files.
 
-    Bus stop refs join to bus_stops_df PTI_REF_GIS (Latitude/Longitude WGS84); rail refs starting
-    9000 use the Location of the file's own StopPoint. Both are converted to EPSG:27700.
+    Every stop ref uses the Location (WGS84) of the files' own StopPoint; a bus ref with no such
+    Location falls back to bus_stops_df PTI_REF_GIS (Latitude/Longitude WGS84). Refs with no
+    location anywhere are logged (WARNING, count and examples) and left out. Locations are
+    converted to EPSG:27700. If reports is a list, the join 'ni_bus_stop_locations' (non-rail refs
+    with departures on the date that have a location) is recorded in it, with the minimum from
+    config['join_coverage'].
 
     Returns:
         pd.DataFrame: columns ATCOCode, Easting, Northing.
@@ -336,11 +341,13 @@ def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFram
 
     early, late = int(config["early_timetable_hour"]), int(config["late_timetable_hour"])
     seen: Set[Tuple[str, int]] = set()      # only (stop, hour) matters for the hourly rule
+    all_refs: Set[str] = set()              # every stop with a departure on the date
     locations: Dict[str, Tuple[float, float]] = {}
     for path in xml_paths:
         stats: dict = {}
         for stop, t in _parse(path, date, locations, stats):
             h = int(t[:2])
+            all_refs.add(stop)
             if early <= h < late:
                 seen.add((stop, h))
         logger.info("%s on %s: %d running journeys, %d departures",
@@ -352,15 +359,35 @@ def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFram
 
     bus = bus_stops_df.assign(_ref=bus_stops_df[_BUS_STOP_COL].astype(str).str.strip())
     bus = bus.drop_duplicates("_ref").set_index("_ref")
-    rows = []
+    csv_locations: Dict[str, Tuple[float, float]] = {}
+    for ref, lon, lat in zip(bus.index, bus["Longitude"], bus["Latitude"]):
+        if pd.notna(lon) and pd.notna(lat):
+            csv_locations[ref] = (float(lon), float(lat))
+
+    def locate(ref: str) -> Optional[Tuple[float, float]]:
+        return locations.get(ref) or csv_locations.get(ref)
+
+    rows, missing = [], []
+    n_txc = n_csv = 0
     for ref in sorted(ids):
-        if ref.startswith(_RAIL_PREFIX):
-            if ref in locations:
-                rows.append((ref, *locations[ref]))
-        elif ref in bus.index:
-            lon, lat = bus.at[ref, "Longitude"], bus.at[ref, "Latitude"]
-            if pd.notna(lon) and pd.notna(lat):
-                rows.append((ref, float(lon), float(lat)))
+        loc = locate(ref)
+        if loc is None:
+            missing.append(ref)
+            continue
+        if ref in locations:
+            n_txc += 1
+        else:
+            n_csv += 1
+        rows.append((ref, *loc))
+    logger.info("%d highly serviced stops located: %d from the TXC StopPoints, %d from the CSV",
+                len(rows), n_txc, n_csv)
+    if missing:
+        logger.warning("%d highly serviced stop refs have no location in the TXC or the CSV and "
+                       "are dropped, e.g. %s", len(missing), missing[:10])
+    if reports is not None:
+        bus_refs = sorted(r for r in all_refs if not r.startswith(_RAIL_PREFIX))
+        jc.record_join(reports, config, bus_refs,
+                       [r for r in bus_refs if locate(r) is not None], "ni_bus_stop_locations")
     out = pd.DataFrame(rows, columns=["ATCOCode", "lon", "lat"])
     tr = Transformer.from_crs(4326, 27700, always_xy=True)
     east, north = tr.transform(out["lon"].to_numpy(), out["lat"].to_numpy())
@@ -368,14 +395,17 @@ def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFram
 
 
 def build_ni_outputs(config: dict, bus_paths, rail_paths,
-                     bus_stops_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame]:
+                     bus_stops_df: pd.DataFrame,
+                     reports: Optional[list] = None) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """(bus, rail) highly serviced stops: bus on timetable_date, rail on ni_rail_timetable_date.
 
     The NIR file's OperatingPeriod ends before the shared timetable_date, hence the override.
+    reports records the bus join 'ni_bus_stop_locations' (rail refs are not part of it).
     """
     bus_date = _date(str(config["timetable_date"]))
     rail_date = _date(str(config["ni_rail_timetable_date"]))
-    bus = ni_highly_serviced_stops(bus_paths, bus_date, bus_stops_df, config)
+    extra = {} if reports is None else {"reports": reports}
+    bus = ni_highly_serviced_stops(bus_paths, bus_date, bus_stops_df, config, **extra)
     rail = ni_highly_serviced_stops(rail_paths, rail_date, bus_stops_df, config)
     return bus, rail
 
@@ -420,7 +450,16 @@ def main(argv=None) -> int:
     if not bus_paths or not rail_paths:
         raise FileNotFoundError(f"need bus and rail TransXChange zips or XML under {args.ni_dir}")
     bus_stops = pd.read_csv(args.bus_stops, encoding="cp1252")
-    bus, rail = build_ni_outputs(config, bus_paths, rail_paths, bus_stops)
+    reports: list = []
+    try:
+        bus, rail = build_ni_outputs(config, bus_paths, rail_paths, bus_stops, reports)
+    finally:
+        # Written even when the check fails, so the shortfall can be inspected
+        if reports:
+            jc.write_reports(
+                reports, os.path.join(config["data_output"], "join_coverage.csv"),
+                {"timetable_date": config.get("timetable_date", ""),
+                 "input_files": {"ni_bus_stop_locations": list(bus_paths) + [args.bus_stops]}})
     for name, df in (("ni_bus_highly_serviced_stops", bus), ("ni_train_highly_serviced_stops", rail)):
         out = os.path.join(args.ni_dir, f"{name}.feather")
         df.reset_index(drop=True).to_feather(out)
