@@ -117,6 +117,18 @@ NAPTAN_RAIL_URL = "https://naptan.api.dft.gov.uk/v1/access-nodes?atcoAreaCodes=9
 NAPTAN_RAIL_XML = "data/stops/naptan_rail_910.xml"
 STATION_LOCATIONS = "data/england_train_timetable/station_locations.csv"
 
+# 2e. Translink (Northern Ireland) TransXChange timetables, OpenDataNI, Open Government Licence.
+#     Zips are downloaded as-is; extract the XML into data/ni_timetable/xml for transxchange.py.
+NI_TIMETABLE_RAW = "data/ni_timetable/raw"
+NI_TIMETABLE_URLS = [
+    "https://admin.opendatani.gov.uk/dataset/c1acee5b-a400-46bd-a795-9bf7637ff879/resource/"
+    "291cbb54-7bb3-4df7-8599-0c8f49a20be6/download/combined-ulsterbus-and-goldliner-txc-11th-nov-26.zip",
+    "https://admin.opendatani.gov.uk/dataset/6d9677cf-8d03-4851-985c-16f73f7dd5fb/resource/"
+    "f2c58049-7ca9-4576-b3bd-1b3d8a8674e0/download/metro-and-glider-txc-11th-nov-26.zip",
+    "https://admin.opendatani.gov.uk/dataset/e41b1057-b0bd-4419-95eb-77057c8ad6b0/resource/"
+    "ff8c5dd8-dcfd-4141-a270-df242f114215/download/nir-and-enterprise-10-sept-26.zip",
+]
+
 # ---------------------------------------------------------------------------
 # 3. Manual downloads (no stable direct link, or a login is needed)
 # ---------------------------------------------------------------------------
@@ -281,6 +293,21 @@ def fetch_pop() -> None:
         time.sleep(10)  # ONS returns 429 if pages are fetched quickly
 
 
+def fetch_ni_timetable() -> None:
+    print("\n[ni] Translink TransXChange timetables (OpenDataNI, Open Government Licence)")
+    out_dir = REPO / NI_TIMETABLE_RAW
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for url in NI_TIMETABLE_URLS:
+        dest = out_dir / url.rsplit("/", 1)[-1]
+        if dest.exists():
+            print(f"  ok   {dest.relative_to(REPO)}")
+            continue
+        part = dest.with_name(dest.name + ".part")
+        part.write_bytes(_get(url).content)
+        part.replace(dest)
+        print(f"  got  {dest.relative_to(REPO)}")
+
+
 def fetch_stations(stops_csv, rail_xml, out) -> Path:
     """Build station_locations.csv (station_code = CRS, latitude, longitude) and return its path."""
     import pandas as pd
@@ -320,7 +347,8 @@ def fetch_stations_step() -> None:
 
 def _expected_paths() -> list[str]:
     return ([o for _, o in GIT_FILES] + [l["out"] for l in GEO_LAYERS]
-            + [i["out"] for i in ONS_ZIPS] + [STATION_LOCATIONS])
+            + [i["out"] for i in ONS_ZIPS] + [STATION_LOCATIONS]
+            + [f"{NI_TIMETABLE_RAW}/{u.rsplit('/', 1)[-1]}" for u in NI_TIMETABLE_URLS])
 
 
 def _pop_regions_present() -> int:
@@ -357,12 +385,12 @@ def report() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="only report what is present")
-    ap.add_argument("--only", default="git,geo,pop,stations",
-                    help="comma list of: git, geo, pop, stations")
+    ap.add_argument("--only", default="git,geo,pop,stations,ni",
+                    help="comma list of: git, geo, pop, stations, ni")
     args = ap.parse_args()
     if not args.check:
         steps = {"git": fetch_git, "geo": fetch_geo, "pop": fetch_pop,
-                 "stations": fetch_stations_step}
+                 "stations": fetch_stations_step, "ni": fetch_ni_timetable}
         for s in args.only.split(","):
             steps[s.strip()]()
     report()

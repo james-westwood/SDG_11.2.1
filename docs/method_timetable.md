@@ -114,6 +114,38 @@ these files do not exist yet. If you change `timetable_date` or the rail files, 
 feather files first, or the old stops will be used. See the
 [limitations](limitations.md#pipeline-and-inputs).
 
+## Northern Ireland (TransXChange)
+
+Translink publishes Northern Ireland's timetables as TransXChange 2.4 XML, not GTFS.
+`src/time_table/transxchange.py` applies the same hourly test to them. It streams the XML, so the
+largest file (about 150 MB) is never held in memory as one tree. Run it from the repository root,
+after `scripts/fetch_data.py` has downloaded the three zips:
+
+    .venv/bin/python src/time_table/transxchange.py
+
+It takes three options, and the defaults work from the repository root:
+
+- `--config`: the config file, `config.yaml` in the current folder. The bus date is `timetable_date`
+  and the rail date is `ni_rail_timetable_date`.
+- `--ni-dir`: `data/ni_timetable`. The script reads the zips in `raw/` (and extracts them to `xml/`
+  if that folder is empty).
+- `--bus-stops`: `data/stops/NI/bus_stops_ni.csv`, the Translink stop list used to place bus stops.
+
+The outputs are written to `--ni-dir`, with Easting and Northing in EPSG:27700:
+
+- `data/ni_timetable/ni_bus_highly_serviced_stops.feather`
+- `data/ni_timetable/ni_train_highly_serviced_stops.feather`
+
+The bus file uses the bus date (16 December 2026). The rail file uses `ni_rail_timetable_date`
+(2 December 2026), because the NIR file ends on 13 December. See
+[the limitations](limitations.md#northern-ireland-rail-is-tested-on-2-december-2026).
+
+Result of the real run (bus 2026-12-16, rail 2026-12-02):
+
+- **Running journeys per file:** 543, 4,204 and 4,651 for the bus files, and 400 for the rail file.
+- **Highly serviced stops:** 1,440 bus stops and 84 rail stops.
+- **Resources:** about 28 seconds, peak memory 437 MB.
+
 ## Related pages
 
 - [Method introduction](method_intro.md)

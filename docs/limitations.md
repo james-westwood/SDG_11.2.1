@@ -140,6 +140,54 @@ Limitations are grouped by theme:
   at weekends. No weekend run on the real data has been done.
 - **Fix:** Run a weekend date on the real data and check the result.
 
+### Northern Ireland rail is tested on 2 December 2026
+
+- **What:** The NI rail test uses Wednesday 2 December 2026 (`ni_rail_timetable_date` in
+  `config.yaml`), not 16 December. The published NIR timetable file (Translink, NI Railways and
+  Enterprise) has an OperatingPeriod that ends on 13 December 2026, so 16 December is outside it.
+  The NI bus test still uses `timetable_date`, 16 December 2026.
+- **Effect:** The NI rail figure describes a different day from the NI bus figure and from England
+  and Wales. 2 December is the last normal week inside the file, before the 7 to 13 December
+  non-operation. If the date is outside every Service's period in a file, the code raises an error
+  rather than returning no departures. Not measured.
+- **Fix:** Set `ni_rail_timetable_date` to `2026-12-16` if Translink publishes a newer NIR file
+  before release. This was a user decision on 12 December 2026.
+
+### Northern Ireland stop locations come from two sources
+
+- **What:** NI bus stops are placed at the `Latitude` and `Longitude` in Translink's
+  `bus_stops_ni.csv`, which is also the list the timetable stop codes join to (`PTI_REF_GIS`). NI
+  rail stations are placed at the `StopPoint` location inside the TransXChange file. Both are
+  converted from WGS84 to EPSG:27700.
+- **Effect:** The two groups of stops come from different sources, so their positions may not agree
+  with each other or with NaPTAN. Not measured.
+- **Fix:** Compare the two sources for stops that appear in both, and record the result.
+
+### Northern Ireland ignores bank holiday operation
+
+- **What:** The TransXChange `BankHolidayOperation` element is not read.
+- **Effect:** None for 2 or 16 December 2026, which are not bank holidays. If a bank-holiday date is
+  chosen, services that do not run that day are still counted.
+- **Fix:** Read `BankHolidayOperation` and skip those journeys on a bank holiday.
+
+### Northern Ireland services outside their operating period are skipped
+
+- **What:** A Service whose `OperatingPeriod` does not cover the test date is skipped. The run only
+  raises an error if no Service in a file covers the date.
+- **Effect:** A file that covers the date only partly gives fewer departures than its full
+  timetable would, with no warning for each skipped Service. The per-file journey counts in
+  [method_timetable.md](method_timetable.md#northern-ireland-transxchange) show how many journeys
+  run on each date. Not measured further.
+- **Fix:** Log the number of skipped Services per file, if a file is found to mix periods.
+
+### Northern Ireland join coverage is not recorded
+
+- **What:** The share of Northern Ireland timetable stop codes that match a stop in the stop list
+  has not been recorded yet.
+- **Effect:** Unknown. A timetable stop code with no match in the stop list cannot be placed, so it
+  may be left out of the figure. A low match rate would understate the NI figures.
+- **Fix:** Record the join coverage for the NI bus and rail joins, in the same style as TASK-20.
+
 ## Stop types and capacity
 
 ### Ferry, air and other stop types are not counted
