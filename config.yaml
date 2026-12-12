@@ -62,6 +62,7 @@ high_cap_buffer: 1000
 low_cap_buffer: 500
 timetable_date: '2026-12-16'  # the one date the hourly test runs on
 timetable_day: 'wednesday'  # must match timetable_date
+ni_rail_timetable_date: '2026-12-02'  # user decision 2026-12-12: NIR file ends 13 Dec, so rail uses this Wednesday
 day_filter: 'general' #exact
 use_highly_serviced: true  # false = all stops, for comparison with the headline figure
 train_msn_filename: 'RJTTF045MSN.txt'

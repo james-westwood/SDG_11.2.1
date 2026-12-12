@@ -219,6 +219,18 @@
       ]
     },
     {
+      "id": "TASK-22",
+      "milestone": "M4",
+      "epic": "Northern Ireland",
+      "title": "ni_transxchange_highly_serviced",
+      "owner": "ralph",
+      "description": "User decision 2026-12-12: apply the same highly serviced test to Northern Ireland using Translink's open timetables (OpenDataNI, Open Government Licence), which are TransXChange 2.4 XML (not GTFS): Ulsterbus+Goldliner (combined-ulsterbus-and-goldliner-txc-11th-nov-26.zip, 2 XML files, 156 MB), Metro+Glider (metro-and-glider-txc-11th-nov-26.zip, 101 MB), NI Railways+Enterprise (nir-and-enterprise-10-sept-26.zip, 5.6 MB). Files are windows-1252 encoded. Write a streaming TransXChange reader (lxml iterparse or xml.etree iterparse, clearing elements; never load a whole 148 MB tree) that yields departures for one date: for each VehicleJourney, departure time at each stop = VehicleJourney DepartureTime plus cumulative RunTime and WaitTime (From/To WaitTime) along its JourneyPattern's JourneyPatternTimingLinks (ISO 8601 durations like PT2M, PT1H5M, PT30S); a call counts as a departure only if its Activity is pickUp or pickUpAndSetDown (setDown and pass do not count; missing Activity defaults to pickUpAndSetDown per the TransXChange schema); the journey runs on the date if the date is inside its Service OperatingPeriod, the VehicleJourney OperatingProfile (falling back to the Service's) RegularDayType DaysOfWeek includes the weekday (handle MondayToFriday, MondayToSaturday, MondayToSunday, Weekend, NotSaturday and single days, and HolidaysOnly), and the date is not inside SpecialDaysOperation DaysOfNonOperation; DaysOfOperation ranges make it run. Then apply the existing hourly rule (time_table_utils.highly_serviced_ids, every hour 06..19). Bus StopPointRefs (700000xxxxxx) join to data/stops/NI/bus_stops_ni.csv PTI_REF_GIS; rail StopPointRefs (9000xxx) use the StopPoint Location lat/lon in the TXC file itself (WGS84 -> EPSG:27700). Output data/ni_timetable/ni_bus_highly_serviced_stops.feather and ni_train_highly_serviced_stops.feather with Easting/Northing in EPSG:27700. Add the three direct download URLs to scripts/fetch_data.py (automatic). Record join coverage (TASK-20 style) if TASK-20 has merged. The NI rail file's OperatingPeriod ends 2026-12-13 (before timetable_date 2026-12-16): config must allow a per-nation rail date override (ni_rail_timetable_date) and the code must raise a clear error if the chosen date is outside a file's OperatingPeriod rather than silently returning no departures.",
+      "acceptance_criteria": "Unit tests on small synthetic TransXChange fixtures: cumulative run/wait times; activity rules; each DaysOfWeek form; OperatingPeriod bounds; DaysOfNonOperation/DaysOfOperation; VehicleJourney vs Service OperatingProfile precedence; journeys past midnight; date outside OperatingPeriod raises; streaming (memory bounded). Real run under the memory cap: counts of running journeys, departures and highly serviced stops per file, recorded in docs; NI data licence and attribution in data_sources.md; limitations.md updated.",
+      "completed": true,
+      "priority": 4,
+      "note": "Files downloaded to data/ni_timetable/raw and extracted to data/ni_timetable/xml on 2026-12-12. DECISION (user, 2026-12-12): NI rail uses ni_rail_timetable_date '2026-12-02' (Wednesday, last normal week inside the NIR file, before the 7-13 Dec non-operation); NI bus uses timetable_date 2026-12-16. Switch NI rail to 16 Dec if Translink publishes a newer file before release. Record as a limitation."
+    },
+    {
       "id": "TASK-11",
       "milestone": "M4",
       "epic": "Scotland & NI",
@@ -229,7 +241,8 @@
       "completed": false,
       "priority": 8,
       "blocked_by": [
-        "TASK-16"
+        "TASK-16",
+        "TASK-22"
       ],
       "note": "DECISION (user, 2026-12-12): no 2011 population-weighted SA centroids are published (NISRA has them only for 2021 Data Zones). Use the geographically weighted X_COORD/Y_COORD from the SA2011 shapefile (Irish Grid TM65, EPSG:29900 -> 27700) and record it in docs/limitations.md."
     },
