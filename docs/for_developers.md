@@ -263,8 +263,11 @@ has a `path` (relative to the repo root) and, where they apply, a `sheet` (Excel
 | `ni_age` | `data/census-2011-qs103ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
 | `ni_disability` | `data/ni_raw/census-2011-qs303ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
 | `ni_population_estimates` | `data/ni_raw/SAPE20-SA-Totals.xlsx` (sheet `Flat`) | `SDG_northern_ireland.py` |
-| `ni_oa_to_sa` | `data/ni_raw/Look-up Tables_0.xlsx` (sheet `SA2011`) | `SDG_northern_ireland.py` |
+| `ni_oa_to_sa` | `data/ni_raw/Look-up Tables_0.xlsx` (sheet `SA2011`) | not read by `SDG_northern_ireland.py` any more |
 | `ni_sa_to_lgd` | `data/ni_raw/11DC_Lookup_1_0.xls` (sheet `SA2011_2_LGD2014`) | `SDG_northern_ireland.py` |
+| `ni_sa_shapefile` | `data/ni_raw/SA2011_shapefile/SA2011.shp` (`X_COORD`, `Y_COORD`) | `SDG_northern_ireland.py` |
+| `ni_bus_highly_serviced` | `data/ni_timetable/ni_bus_highly_serviced_stops.feather` | `SDG_northern_ireland.py` |
+| `ni_train_highly_serviced` | `data/ni_timetable/ni_train_highly_serviced_stops.feather` | `SDG_northern_ireland.py` |
 
 `input_spec(config, key)` returns the path and a dict of the `sheet`, `skiprows` and `skipfooter`
 options that are set for that key. The pipelines pass both to a reader:

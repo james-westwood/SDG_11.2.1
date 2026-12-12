@@ -606,3 +606,25 @@ def test_run_country_scotland_calls_sdg_scotland_main_with_explicit_empty_argv(
         f"SDG_scotland.main must be called once with an explicit [] when las is None; "
         f"got calls={received!r}, runpy.run_module calls={run_module_calls!r}"
     )
+
+
+def test_run_country_northern_ireland_calls_main_with_explicit_empty_argv(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # As for Scotland: runpy would let SDG_northern_ireland.main() parse main.py's own sys.argv.
+    import SDG_northern_ireland
+
+    main_mod = _load_main()
+    monkeypatch.setattr(sys, "argv", ["main.py", "--countries", "northern_ireland"])
+    run_module_calls: list = []
+    monkeypatch.setattr(runpy, "run_module", lambda *a, **k: run_module_calls.append((a, k)))
+    received: list = []
+    monkeypatch.setattr(SDG_northern_ireland, "main", lambda argv=None: received.append(argv) or 0)
+
+    main_mod.run_country("northern_ireland", None)
+
+    assert received == [[]], (
+        f"SDG_northern_ireland.main must be called once with an explicit []; "
+        f"got calls={received!r}, runpy.run_module calls={run_module_calls!r}"
+    )
+    assert run_module_calls == []

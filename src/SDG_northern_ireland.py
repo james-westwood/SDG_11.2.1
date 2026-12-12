@@ -1,343 +1,388 @@
-# core imports
+"""Northern Ireland SDG 11.2.1 calculation.
+
+A small area (SA) is served if its centroid lies inside (or on the edge of) the buffer of ANY stop:
+500 m around bus stops, 1000 m around rail stations, straight line in EPSG:27700. The stop's own
+local government district is irrelevant.
+
+Population base is the NISRA small area mid-2011 estimate (SAPE). The 2011 census tables (KS101NI,
+QS103NI, QS303NI) only supply the sex, age and disability shares within each small area, which are
+scaled to the estimate. The centroid of a small area is the geographically weighted X_COORD /
+Y_COORD of the NISRA SA2011 shapefile (Irish Grid, TM65): NISRA publishes no 2011 population
+weighted centroids.
+"""
+# Core imports
+import argparse
+import logging
 import os
-import random
 import time
 
-# third party import
-import yaml
-import pandas as pd
+# Third party imports
 import geopandas as gpd
+import numpy as np
+import pandas as pd
+import shapely
+import yaml
+from pyproj import Transformer
 
-# module imports
-import geospatial_mods as gs
-import data_ingest as di
-import data_transform as dt
+# Module imports
 import data_output as do
+import data_transform as dt
+import data_ingest as di
+import SDG_eng_wales as ew
 
-# timings
-start = time.time()
+logger = logging.getLogger(__name__)
 
-# get current working directory
+# Get current working directory
 CWD = os.getcwd()
 
 # Load config
-with open(os.path.join(CWD, "config.yaml")) as yamlfile:
-    config = yaml.load(yamlfile, Loader=yaml.FullLoader)
-    module = os.path.basename(__file__)
-    print(f"Config loaded in {module}")
-
-# Constants
-pop_year = str(config["calculation_year"])
-DATA_DIR = config["data_dir"]
-boundary_year = "2021"
-DEFAULT_CRS = config["default_crs"]
-OUTFILE = config['outfile_ni']
-OUTPUT_DIR = config["data_output"]
-CLOUD_LOCAL = config["cloud_local"]
-
-# grabs northern ireland bus stops path
-ni_bus_stops_path = os.path.join("data", "stops", "NI", "bus_stops_ni.csv")
-
-# reads in NI bus stop data as pandas df
-ni_bus_stops = pd.read_csv(di.path_or_url(ni_bus_stops_path),
-                           index_col=0)
-
-# assigns capacity type for bus stops as low
-ni_bus_stops['capacity_type'] = 'low'
-
-# gets the northern ireland train stops data path
-ni_train_stops_path = os.path.join("data", "stops", "NI", "train_stops_ni.csv")
-
-# reads in the NI train stop data as pandas df
-ni_train_stops = pd.read_csv(di.path_or_url(ni_train_stops_path), index_col=0)
-
-# assigns capacity type for train stops as high
-ni_train_stops['capacity_type'] = 'high'
-
-
-# Join the two stops dataframes together
-stops_df = ni_bus_stops.merge(
-    ni_train_stops, on=['capacity_type', 'Latitude', 'Longitude'], how='outer')
-
-stops_geo_df = gs.geo_df_from_pd_df(pd_df=stops_df,
-                                    geom_x='Longitude',
-                                    geom_y='Latitude',
-                                    crs='EPSG:4326')
-
-# Convert latitude and longitude to easting and northing
-stops_geo_df = dt.convert_east_north(stops_geo_df, 'Longitude', 'Latitude')
-
-# Get usual population for Northern Ireland (Census 2011 data)
-census_path, census_opts = di.input_spec(config, "ni_usual_pop")
-census_ni_df = di.read_ni_usual_pop(census_path, **census_opts)
-
-# Read in mid-year population estimates for Northern Ireland
-pop_est_path, pop_est_opts = di.input_spec(config, "ni_population_estimates")
-pop_files = di.read_ni_population_estimates(pop_est_path, pop_year,
-                                            **pop_est_opts)
-
-# Read in mid-year population estimates for Northern Ireland
-# Add in below for v1.1
-# ni_mid_year_estimates = pd.read_csv(os.path.join(CWD,
-#                                                  'data',
-#                                                  'population_estimates',
-#                                                  'NI',
-#                                                  'mid_year_estimates_ni.csv'),
-#                                                  skiprows=7)
-
-
-# Filter to small area code and population year columns only
-estimate_cols = ["Area_Code", pop_year]
-estimate_pop_NI = pop_files[estimate_cols]
-#estimate_pop_NI = ni_mid_year_estimates[['Area_Code', pop_year]]
-
-# download shapefiles if switch set to cloud
-file_path_to_get = os.path.join("data", "LA_shp", boundary_year)
-di.download_shp_data(file_path_to_get)
-
-# getting path for .shp file for LA's
-uk_la_path = di.get_shp_abs_path(dir=os.path.join("data",
-                                                  "LA_shp",
-                                                  boundary_year))
-
-# Need OA to SA lookup so we can map to SA for pop weighted centroids
-oa_to_sa_lookup_path, oa_to_sa_opts = di.input_spec(config, "ni_oa_to_sa")
-
-# reads in the OA to SA lookupfile
-sa_to_la = di.read_ni_oa_to_sa(oa_to_sa_lookup_path, **oa_to_sa_opts)
-
-# getting the coordinates for all LA's
-uk_la_file = di.geo_df_from_geospatialfile(path_to_file=uk_la_path)
-ni_la_file = uk_la_file[uk_la_file["LAD21CD"].str[0].isin(['N'])]
-
-# download population weighted centroids dataframe
-file_path_to_get = os.path.join("data",
-                                'pop_weighted_centroids',
-                                "NI")
-di.download_shp_data(file_path_to_get)
-
-# Get population weighted centroids into a dataframe
-ni_pop_wtd_centr_df = (di.geo_df_from_geospatialfile
-                       (os.path.join
-                        (DATA_DIR,
-                         'pop_weighted_centroids',
-                         "NI",
-                         "NI_PWC_BNG.shp")))
-
-pwc_with_lookup = pd.merge(left=sa_to_la,
-                           right=ni_pop_wtd_centr_df,
-                           left_on=sa_to_la['COA2001_1'],
-                           right_on='OA_CODE',
-                           how='left')
-
-# get weighted centroids and merge with population
-pwc_with_pop = pd.merge(left=census_ni_df,
-                        right=pwc_with_lookup,
-                        left_on=census_ni_df["SA Code"],
-                        right_on="SA2011",
-                        how="left")
-
-# Drops OA codes as not required, Coords as geographical, and geometry as
-# this is for output areas not small areas
-pwc_with_pop.drop(["SA Code", "OA_CODE", "COA2001_1"], axis=1, inplace=True)
-
-# SA to LA lookup
-sa_to_la_lookup_path, sa_to_la_opts = di.input_spec(config, "ni_sa_to_lgd")
-
-# reads in the SA to LGD lookupfile
-sa_to_la = di.read_ni_sa_to_lgd(sa_to_la_lookup_path, **sa_to_la_opts)
-
-# merges the pwc with it's corresponding LA
-pwc_with_pop_with_la = pd.merge(left=pwc_with_pop,
-                                right=sa_to_la,
-                                left_on="SA2011",
-                                right_on="SA2011",
-                                how="left")
-
-# Rename columns to fit functions below
-pwc_with_pop_with_la.rename(
-    columns={
-        'SA2011': 'OA11CD',
-        "All usual residents": "pop_count"},
-    inplace=True)
-
-# Read disability data for disaggregations later
-disability_path, disability_opts = di.input_spec(config, "ni_disability")
-disability_df = di.read_disability_ni(disability_path, **disability_opts)
-
-# defining age data path
-age_path, age_opts = di.input_spec(config, "ni_age")
-
-# reading in age data
-age_df = di.read_ni_age_df(age_path, **age_opts)
-
-# below is for v1.1
-# new_age_df = dt.mid_year_age_estimates(age_df, estimate_pop_NI, pop_year)
-
-# gets northern ireland age list
-age_lst = config['ni_age_lst']
-
-# slices df to just age cols
-# replace with new_age_df in v1.1
-age_df_sliced = dt.slice_age_df(age_df, age_lst)
-
-# Create a list of tuples of the start and finish indexes for the age bins
-age_bins = dt.get_col_bins(age_lst)
-
-# get the ages in the age_df binned, and drop the original columns
-age_df = dt.bin_pop_ages(age_df_sliced, age_bins, age_lst)
-
-# merge ages back onto dataframe
-pwc_with_pop_with_la = pd.merge(
-    pwc_with_pop_with_la,
-    age_df,
-    left_on="OA11CD",
-    right_index=True)
-
-# Unique list of LA's to iterate through
-list_local_auth = ni_la_file["LAD21NM"].unique()
-random_la = random.choice(list_local_auth)
-ni_auth = [random_la]
-
-total_df_dict = {}
-disab_df_dict = {}
-age_df_dict = {}
-sex_df_dict = {}
-
-for local_auth in ni_auth:
-    print(f"Processing: {local_auth}")
-
-    # Get a polygon of la based on the Location Code
-    la_poly = (gs.get_polygons_of_loccode(
-        geo_df=ni_la_file,
-        dissolveby="LAD21NM",
-        search=local_auth))
-
-    # Creating a Geo Dataframe of only stops in la
-    la_stops_geo_df = (gs.find_points_in_poly
-                       (geo_df=stops_geo_df,
-                        polygon_obj=la_poly))
-
-    # buffer around the stops
-    la_stops_geo_df = gs.buffer_points(la_stops_geo_df)
-
-    # filter only by current la
-    only_la_pwc_with_pop = gpd.GeoDataFrame(pwc_with_pop_with_la[pwc_with_pop_with_la["LGD2014NAME"] == local_auth],
-                                            geometry='geometry', crs='EPSG:27700')
-
-    # Disability disaggregation
-
-    only_la_pwc_with_pop = dt.disab_disagg(disability_df, only_la_pwc_with_pop)
-
-    # find all the pop centroids which are in the la_stops_geo_df
-    pop_in_poly_df = gs.find_points_in_poly(
-        only_la_pwc_with_pop, la_stops_geo_df)
-
-    # Deduplicate the df as OA appear multiple times
-    pop_in_poly_df = pop_in_poly_df.drop_duplicates(subset="OA11CD")
-
-    # all the figures we need
-    served = pop_in_poly_df["pop_count"].astype(int).sum()
-    full_pop = only_la_pwc_with_pop["pop_count"].astype(int).sum()
-    not_served = full_pop - served
-    pct_not_served = "{:.2f}".format(not_served / full_pop * 100)
-    pct_served = "{:.2f}".format(served / full_pop * 100)
-
-    print(
-        f"""The number of people who are served by public transport is {served}.\n
-            The full population of {local_auth} is calculated as {full_pop}
-            While the number of people who are not served is {not_served}""")
-
-    # putting results into dataframe
-    la_results_df = pd.DataFrame({"All_pop": [full_pop],
-                                  "Served": [served],
-                                  "Unserved": [not_served],
-                                  "Percentage served": [pct_served],
-                                  "Percentage unserved": [pct_not_served]})
-
-    # Re-orienting the df to what's accepted by the reshaper and renaming col
-    la_results_df = la_results_df.T.rename(columns={0: "Total"})
-
-    # Feeding the la_results_df to the reshaper
-    la_results_df_out = do.reshape_for_output(la_results_df,
-                                              id_col="Total",
-                                              local_auth=local_auth)
-
-    # Finally for the local authority totals the id_col can be dropped
-    # That's because the disaggregations each have their own column,
-    # but "Total" is not a disaggregation so doesn't have a column.
-    # It will simply show up as blanks (i.e. Total) in all disagg columns
-    la_results_df_out.drop("Total", axis=1, inplace=True)
-
-    # Output this iteration's df to the dict
-    total_df_dict[local_auth] = la_results_df_out
-
-    # Disability disaggregation - get disability results in disab_df_dict
-    disab_df_dict = dt.disab_dict(
-        only_la_pwc_with_pop,
-        pop_in_poly_df,
-        disab_df_dict,
-        local_auth)
-
-    # Sex disaggregation
-    # # # renaming Scotland sex col names with their replacements
-    replacements = {"Males": "male",
-                    "Females": "female"}
-    only_la_pwc_with_pop.rename(columns=replacements, inplace=True)
-    pop_in_poly_df.rename(columns=replacements, inplace=True)
-    # # Calculating those served and not served by sex
-    sex_cols = ['male', 'female']
-
-    sex_servd_df = dt.served_proportions_disagg(pop_df=only_la_pwc_with_pop,
-                                                pop_in_poly_df=pop_in_poly_df,
-                                                cols_lst=sex_cols)
-
-    # Feeding the results to the reshaper
-    sex_servd_df_out = do.reshape_for_output(sex_servd_df,
-                                             id_col="Sex",
-                                             local_auth=local_auth)
-
-    # Output this iteration's sex df to the dict
-    sex_df_dict[local_auth] = sex_servd_df_out
-
-    # Age disaggregation
-    age_bins = ['0-4', '5-9', '10-14', '15-19', '20-24',
-                '25-29', '30-34', '35-39', '40-44', '45-49', '50-54',
-                '55-59', '60-64', '65-69', '70-74', '75-79',
-                '80-84', '85-89', '90+']
-
-    age_servd_df = dt.served_proportions_disagg(pop_df=only_la_pwc_with_pop,
-                                                pop_in_poly_df=pop_in_poly_df,
-                                                cols_lst=age_bins)
-
-    # Feeding the results to the reshaper
-    age_servd_df_out = do.reshape_for_output(age_servd_df,
-                                             id_col="Age",
-                                             local_auth=local_auth)
-
-    # Output this local auth's age df to the dict
-    age_df_dict[local_auth] = age_servd_df_out
-
-# every single LA
-all_la = pd.concat(total_df_dict.values())
-sex_all_la = pd.concat(sex_df_dict.values())
-disab_all_la = pd.concat(disab_df_dict.values())
-all_age = pd.concat(age_df_dict.values())
-
-# Stacking the dataframes
-all_results_dfs = [all_la, disab_all_la, all_age, sex_all_la]
-final_result = pd.concat(all_results_dfs)
-final_result["Year"] = pop_year
-
-# output to CSV
-output_path = os.path.join(OUTPUT_DIR, OUTFILE)
-final_result.to_csv(output_path, index=False)
-
-
-# end time
-end = time.time()
-
-elapsed_time = end - start
-minutes, seconds = divmod(elapsed_time, 60)
-
-print(f"This took {int(minutes)} minutes and {round(seconds, 2)} seconds to run")
+with open(os.path.join(CWD, "config.yaml"), encoding="utf-8") as yamlfile:
+    CONFIG = yaml.load(yamlfile, Loader=yaml.FullLoader)
+    print(f"Config loaded in {os.path.basename(__file__)}")
+
+AGE_BINS = ew.AGE_BINS
+
+BUS_STOPS_PATH = os.path.join("data", "stops", "NI", "bus_stops_ni.csv")
+TRAIN_STOPS_PATH = os.path.join("data", "stops", "NI", "train_stops_ni.csv")
+
+# The NI population base is mid-2011 whatever calculation_year says
+SAPE_YEAR = 2011
+
+_IRISH_GRID = "EPSG:29900"
+_BNG = "EPSG:27700"
+_WGS84 = "EPSG:4326"
+
+
+def read_sa_centroids(path):
+    """Read the SA2011 shapefile as one centroid point per small area in EPSG:27700.
+
+    The point is the shapefile's X_COORD / Y_COORD attribute pair (geographically weighted
+    centroid, TM65 Irish Grid EPSG:29900) transformed to British National Grid. The polygon
+    geometry is not used.
+
+    Args:
+        path (str): the path of the NISRA SA2011 .shp file.
+
+    Returns:
+        gpd.GeoDataFrame: column SA2011 and a Point geometry (EPSG:27700).
+    """
+    raw = gpd.read_file(path)
+    x = pd.to_numeric(raw["X_COORD"], errors="coerce").to_numpy(dtype=float)
+    y = pd.to_numeric(raw["Y_COORD"], errors="coerce").to_numpy(dtype=float)
+    no_coords = np.isnan(x) | np.isnan(y)
+    if no_coords.any():
+        raise ValueError("SA2011 shapefile has no X_COORD/Y_COORD for: "
+                         f"{sorted(raw.loc[no_coords, 'SA2011'])}")
+    east, north = Transformer.from_crs(_IRISH_GRID, _BNG, always_xy=True).transform(x, y)
+    return gpd.GeoDataFrame({"SA2011": raw["SA2011"].to_numpy()},
+                            geometry=shapely.points(east, north), crs=_BNG)
+
+
+def _require_all(codes, present, what):
+    """Raise ValueError naming the census small areas that are not in present."""
+    missing = sorted(set(codes) - set(present))
+    if missing:
+        raise ValueError(f"{len(missing)} small area(s) in the census have no {what}: "
+                         f"{missing[:20]}")
+
+
+def build_ni_df(usual_pop, age_df, disability_df, sa_to_lgd, centroids, sape):
+    """Join the census tables, lookup, centroids and SAPE into one row per small area.
+
+    Joins are by small area code. pop_count is the SAPE mid-2011 estimate; every census count
+    (sex, age bin, disabled) is scaled by SAPE / census total of its small area and non-disabled
+    is the remainder, so each breakdown sums to pop_count. Scaled counts are floats, not rounded.
+
+    Args:
+        usual_pop (pd.DataFrame): read_ni_usual_pop output.
+        age_df (pd.DataFrame): read_ni_age_df output (index "SA Code", columns "0".."100").
+        disability_df (pd.DataFrame): read_disability_ni output.
+        sa_to_lgd (pd.DataFrame): read_ni_sa_to_lgd output (SA2011, LGD2014, LGD2014NAME).
+        centroids (gpd.GeoDataFrame): read_sa_centroids output.
+        sape (pd.DataFrame): read_ni_population_estimates output ("Area_Code", "2011").
+
+    Returns:
+        gpd.GeoDataFrame: OA11CD (the SA code), LGD2014, LGD2014NAME, pop_count, males_pop,
+            fem_pop, the 19 age bins, disab_ltd_lot, disab_ltd_little, disab_not_ltd, geometry.
+
+    Raises:
+        ValueError: if a census small area has no centroid, LGD, SAPE, age or disability row, or
+            has a census total of 0 but a SAPE estimate above 0.
+    """
+    df = usual_pop.rename(columns={"SA Code": "OA11CD", "All usual residents": "census_total",
+                                   "Males": "census_males", "Females": "census_females"})
+    df = df[["OA11CD", "census_total", "census_males", "census_females"]].reset_index(drop=True)
+    codes = df["OA11CD"]
+
+    lgd = sa_to_lgd[["SA2011", "LGD2014", "LGD2014NAME"]].rename(columns={"SA2011": "OA11CD"})
+    _require_all(codes, lgd["OA11CD"], "local government district")
+    df = df.merge(lgd, on="OA11CD", how="left", validate="one_to_one")
+
+    cents = pd.DataFrame(centroids[["SA2011", "geometry"]]).rename(columns={"SA2011": "OA11CD"})
+    _require_all(codes, cents["OA11CD"], "centroid")
+    df = df.merge(cents, on="OA11CD", how="left", validate="one_to_one")
+
+    est = sape[["Area_Code", str(SAPE_YEAR)]].rename(
+        columns={"Area_Code": "OA11CD", str(SAPE_YEAR): "pop_count"})
+    _require_all(codes, est["OA11CD"], "SAPE mid-2011 estimate")
+    df = df.merge(est, on="OA11CD", how="left", validate="one_to_one")
+
+    census_total = df["census_total"].to_numpy(dtype=float)
+    estimate = df["pop_count"].to_numpy(dtype=float)
+    unscalable = (census_total == 0) & (estimate > 0)
+    if unscalable.any():
+        raise ValueError("small area(s) with a census total of 0 but a SAPE estimate above 0, "
+                         f"so no breakdown to scale: {sorted(df.loc[unscalable, 'OA11CD'])}")
+    factor = np.divide(estimate, census_total, out=np.zeros_like(estimate),
+                       where=census_total > 0)
+    df["pop_count"] = estimate
+
+    df["males_pop"] = df["census_males"].to_numpy(dtype=float) * factor
+    df["fem_pop"] = df["census_females"].to_numpy(dtype=float) * factor
+
+    _require_all(codes, age_df.index, "age row")
+    ages = age_df.reindex(codes)[[str(a) for a in range(101)]]
+    ages = ages.apply(pd.to_numeric, errors="coerce")
+    for i, label in enumerate(AGE_BINS):
+        lo = 5 * i
+        hi = 101 if label == "90+" else lo + 5  # census ages 90 to 100 are "90+"
+        df[label] = ages.iloc[:, lo:hi].sum(axis=1).to_numpy(dtype=float) * factor
+
+    disab = disability_df.drop_duplicates("OA11CD").set_index("OA11CD")
+    _require_all(codes, disab.index, "disability row")
+    disab = disab.reindex(codes)
+    df["disab_ltd_lot"] = disab["disab_ltd_lot"].to_numpy(dtype=float) * factor
+    df["disab_ltd_little"] = disab["disab_ltd_little"].to_numpy(dtype=float) * factor
+    # The table's own not-limited column is ignored: the remainder keeps the sum at pop_count
+    df["disab_not_ltd"] = df["pop_count"] - df["disab_ltd_lot"] - df["disab_ltd_little"]
+
+    cols = (["OA11CD", "LGD2014", "LGD2014NAME", "pop_count", "males_pop", "fem_pop"]
+            + AGE_BINS + ["disab_ltd_lot", "disab_ltd_little", "disab_not_ltd", "geometry"])
+    return gpd.GeoDataFrame(df[cols], geometry="geometry", crs=centroids.crs)
+
+
+def load_ni_df(config):
+    """Read the NI inputs named in config and build the small area table (see build_ni_df)."""
+    path, opts = di.input_spec(config, "ni_usual_pop")
+    usual_pop = di.read_ni_usual_pop(path, **opts)
+    path, opts = di.input_spec(config, "ni_age")
+    age_df = di.read_ni_age_df(path, **opts)
+    path, opts = di.input_spec(config, "ni_disability")
+    disability_df = di.read_disability_ni(path, **opts)
+    path, opts = di.input_spec(config, "ni_sa_to_lgd")
+    sa_to_lgd = di.read_ni_sa_to_lgd(path, **opts)
+    path, opts = di.input_spec(config, "ni_population_estimates")
+    sape = di.read_ni_population_estimates(path, SAPE_YEAR, **opts)
+    path, _ = di.input_spec(config, "ni_sa_shapefile")
+    centroids = read_sa_centroids(path)
+    return build_ni_df(usual_pop, age_df, disability_df, sa_to_lgd, centroids, sape)
+
+
+def _read_stop_csv(path, usecols):
+    """Read a Translink stop CSV, whatever its encoding (the bus list is cp1252)."""
+    return pd.read_csv(di.path_or_url(path), usecols=usecols,
+                       encoding=di._detect_csv_encoding(path))
+
+
+def load_stops(bus_path, train_path):
+    """Read the Translink stop lists as stops in EPSG:27700.
+
+    Bus stops use Latitude / Longitude (WGS84); the file's own Irish Grid columns are ignored.
+    Rail stations use Easting / Northing (Irish Grid, TM65), only Type "R" kept. Rows without
+    coordinates are dropped.
+
+    Returns:
+        pd.DataFrame: Easting, Northing and capacity_type ("low" bus, "high" rail).
+    """
+    bus = _read_stop_csv(bus_path, ["Latitude", "Longitude"])
+    bus = bus.apply(pd.to_numeric, errors="coerce").dropna()
+    east, north = Transformer.from_crs(_WGS84, _BNG, always_xy=True).transform(
+        bus["Longitude"].to_numpy(), bus["Latitude"].to_numpy())
+    bus_stops = pd.DataFrame({"Easting": east, "Northing": north, "capacity_type": "low"})
+
+    train = _read_stop_csv(train_path, ["Type", "Easting", "Northing"])
+    train = train[train["Type"].astype(str).str.strip() == "R"]
+    xy = train[["Easting", "Northing"]].apply(pd.to_numeric, errors="coerce").dropna()
+    east, north = Transformer.from_crs(_IRISH_GRID, _BNG, always_xy=True).transform(
+        xy["Easting"].to_numpy(), xy["Northing"].to_numpy())
+    train_stops = pd.DataFrame({"Easting": east, "Northing": north, "capacity_type": "high"})
+
+    print(f"Stops read: {len(bus_stops)} bus (low capacity), "
+          f"{len(train_stops)} rail (high capacity)")
+    return pd.concat([bus_stops, train_stops], ignore_index=True)
+
+
+def _stop_points(stops_df, bus_hss, train_hss, config):
+    """Stop points and their buffer distance in metres.
+
+    With use_highly_serviced the stops are exactly the rows of the two feathers (bus low
+    capacity, rail high capacity); otherwise every stop of stops_df with coordinates.
+    """
+    low, high = config["low_cap_buffer"], config["high_cap_buffer"]
+    if config.get("use_highly_serviced", False):
+        if bus_hss is None or train_hss is None:
+            raise ValueError("use_highly_serviced is true but the bus and train "
+                             "highly serviced stops were not given")
+        stops = pd.concat([bus_hss[["Easting", "Northing"]].assign(distance=low),
+                           train_hss[["Easting", "Northing"]].assign(distance=high)],
+                          ignore_index=True)
+    else:
+        stops = stops_df[["Easting", "Northing"]].assign(
+            distance=stops_df["capacity_type"].map({"low": low, "high": high}))
+    stops = stops.dropna()
+    n_low, n_high = int((stops["distance"] == low).sum()), int((stops["distance"] == high).sum())
+    print(f"Stops used: {n_low} low capacity (bus, {low} m), {n_high} high capacity "
+          f"(rail, {high} m)")
+    points = shapely.points(stops["Easting"].to_numpy(dtype=float),
+                            stops["Northing"].to_numpy(dtype=float))
+    return points, stops["distance"].to_numpy(dtype=float)
+
+
+def _summarise(pop, served, columns):
+    """Total, served, unserved and percentages for each population column.
+
+    Same layout as data_transform.served_proportions_disagg (strings, one column per category)
+    so it can go to data_output.reshape_for_output. Counts are floats; sums are rounded to 6
+    places only to remove floating point noise.
+    """
+    sums = {}
+    for col in columns:
+        total = round(float(pop[col].sum()), 6)
+        servd = round(float(pop.loc[served, col].sum()), 6)
+        unservd = round(total - servd, 6)
+        if total == 0:
+            sums[col] = {"Total": str(total), "Served": str(servd), "Unserved": str(unservd),
+                         "Percentage served": "None", "Percentage unserved": "None"}
+        else:
+            sums[col] = dt._calc_proprtn_srvd_unsrvd(total, servd, unservd)
+    return pd.DataFrame(sums)
+
+
+def _la_results(la_pop, served, la_name):
+    """Long-format results (totals and all disaggregations) for one local government district."""
+    full_pop = round(float(la_pop["pop_count"].sum()), 6)
+    n_served = round(float(la_pop.loc[served, "pop_count"].sum()), 6)
+    not_served = round(full_pop - n_served, 6)
+    if full_pop:
+        pct_served = "{:.2f}".format(n_served / full_pop * 100)
+        pct_not_served = "{:.2f}".format(not_served / full_pop * 100)
+    else:
+        pct_served = pct_not_served = "None"
+    print(f"{la_name}: population {full_pop}, served {n_served}, not served {not_served}")
+
+    totals = pd.DataFrame({"All_pop": [full_pop], "Served": [n_served],
+                           "Unserved": [not_served],
+                           "Percentage served": [pct_served],
+                           "Percentage unserved": [pct_not_served]})
+    totals = totals.T.rename(columns={0: "Total"})
+    totals_out = do.reshape_for_output(totals, id_col="Total", local_auth=la_name)
+    # "Total" is not a disaggregation, so it has no column (blanks in the output)
+    totals_out = totals_out.drop("Total", axis=1)
+
+    pop = pd.DataFrame({
+        "male": la_pop["males_pop"],
+        "female": la_pop["fem_pop"],
+        "Disabled": la_pop["disab_ltd_lot"] + la_pop["disab_ltd_little"],
+        "Non-disabled": la_pop["disab_not_ltd"],
+    })
+    for age in AGE_BINS:
+        pop[age] = la_pop[age]
+
+    def reshaped(columns, id_col):
+        summary = _summarise(pop, served, columns)
+        return do.reshape_for_output(summary, id_col=id_col, local_auth=la_name)
+
+    frames = [totals_out,
+              reshaped(["male", "female"], "Sex"),
+              reshaped(["Disabled", "Non-disabled"], "Disability Status"),
+              reshaped(AGE_BINS, "Age")]
+    # A percentage of a zero population is undefined: leave the row out
+    return [f[~((f["Unit Measure"] == "percent") & (f["Value"] == "None"))]
+            for f in frames]
+
+
+def calculate(ni_df, stops_df, config, las=None, bus_hss=None, train_hss=None):
+    """Calculate the Northern Ireland results table. No file IO.
+
+    Args:
+        ni_df (gpd.GeoDataFrame): one row per small area with centroid geometry (EPSG:27700),
+            LGD2014/LGD2014NAME and the population, age and disability columns (build_ni_df).
+        stops_df (pd.DataFrame): Easting, Northing, capacity_type ("low"/"high") (load_stops).
+        config (dict): config.yaml (buffers, calculation_year, use_highly_serviced).
+        las (list, optional): LGD2014 codes to calculate. Defaults to all.
+        bus_hss (pd.DataFrame, optional): NI bus highly serviced stops (ATCOCode, Easting,
+            Northing). Used as the low capacity stops instead of stops_df.
+        train_hss (pd.DataFrame, optional): NI rail highly serviced stops, the high capacity
+            stops. Both are required when config["use_highly_serviced"] is true; they are
+            ignored otherwise.
+
+    Returns:
+        pd.DataFrame: long-format results in data_output.reorder_final_df order.
+    """
+    stop_points, stop_distance = _stop_points(stops_df, bus_hss, train_hss, config)
+    if las is not None:
+        unknown = set(las) - set(ni_df["LGD2014"])
+        if unknown:
+            raise ValueError(f"LGD2014 not found in ni_df: {sorted(unknown)}")
+        ni_df = ni_df[ni_df["LGD2014"].isin(las)]
+    ni_df = ni_df.reset_index(drop=True)
+
+    served = ew._served_mask(ni_df.geometry.to_numpy(), stop_points, stop_distance)
+
+    frames = []
+    for _, la_idx in ni_df.groupby("LGD2014", sort=True).groups.items():
+        la_pop = ni_df.loc[la_idx]
+        la_name = la_pop["LGD2014NAME"].iloc[0]
+        print(f"Processing: {la_name}")
+        frames.append(_la_results(la_pop, served[la_idx], la_name))
+
+    # Stack by disaggregation, as the output has always been ordered
+    final = pd.concat([pd.concat(group) for group in zip(*frames)])
+    final["Year"] = str(config["calculation_year"])
+    final["Urban/Rural"] = ""  # NI has no urban/rural split
+    final = final.reset_index(drop=True)
+    return do.reorder_final_df(final)
+
+
+def _parse_args(argv):
+    out_default = os.path.join(CONFIG["data_output"], CONFIG["outfile_ni"])
+    parser = argparse.ArgumentParser(description="SDG 11.2.1 Northern Ireland")
+    parser.add_argument("--las", help="comma-separated LGD2014 codes to calculate "
+                                      "(default: all)")
+    parser.add_argument("--output", default=out_default)
+    return parser.parse_args(argv)
+
+
+def _read_highly_serviced():
+    """Read the NI bus and train highly serviced feathers (built by time_table/transxchange.py)."""
+    paths = [di.input_spec(CONFIG, key)[0]
+             for key in ("ni_bus_highly_serviced", "ni_train_highly_serviced")]
+    for path in paths:
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                f"Highly serviced stops file not found: {path}. Run "
+                "time_table/transxchange.py, or set use_highly_serviced: false in config.yaml.")
+    return [di.feath_to_df(os.path.basename(p).removesuffix(".feather"), p) for p in paths]
+
+
+def main(argv=None):
+    """Read the inputs, run calculate and write the results CSV."""
+    start_time = time.time()
+    args = _parse_args(argv)
+    las = [c.strip() for c in args.las.split(",") if c.strip()] if args.las else None
+
+    bus_hss = train_hss = None
+    if CONFIG.get("use_highly_serviced", False):
+        bus_hss, train_hss = _read_highly_serviced()
+
+    ni_df = load_ni_df(CONFIG)
+    stops_df = load_stops(BUS_STOPS_PATH, TRAIN_STOPS_PATH)
+    results = calculate(ni_df, stops_df, CONFIG, las=las, bus_hss=bus_hss, train_hss=train_hss)
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    results.to_csv(args.output, index=False)
+    print(f"Time taken is {time.time() - start_time:.2f} seconds")
+
+
+if __name__ == "__main__":
+    main()

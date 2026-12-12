@@ -339,14 +339,17 @@ def _create_for(root: Path, rel: str) -> None:
     (root / concrete).write_bytes(b"x")
 
 
-def test_doc_manual_table_parser_finds_all_20_concrete_paths() -> None:
-    """Guard on the test helper itself: data_sources.md Manual table has 20 concrete paths.
+def test_doc_manual_table_parser_finds_all_11_concrete_paths() -> None:
+    """Guard on the test helper itself: data_sources.md Manual table has 11 concrete paths.
 
+    The Northern Ireland rows moved to the Automatic table. The Manual table is the RJTTF CIF pair,
+    station_locations, the three Scotland census files, the urban-rural file, the NRS centroids,
+    the two NRS index files and the NRS time series.
     The sheet name in "(sheet `Table 1`)" is backticked but is not a path and must be skipped.
     The space-containing Scotland path must be kept whole.
     """
     paths = _doc_manual_paths()
-    assert len(paths) == 20, paths
+    assert len(paths) == 11, paths
     assert "data/england_train_timetable/RJTTF*MSN.txt" in paths
     assert "data/england_train_timetable/RJTTF*MCA.txt" in paths
     assert "data/oa_la_mapping/scotland/2011/indexes/COUNCIL AREA 2011 LOOKUP.csv" in paths
@@ -476,7 +479,7 @@ def test_missing_inputs_excludes_manual_paths_when_they_are_absent(
     # station_locations.csv is in the Manual table of data_sources.md but is built by the
     # automatic "stations" step, so it is legitimately an automatic input.
     manual_only = [p for p in _doc_manual_paths() if p != fetch_data.STATION_LOCATIONS]
-    assert len(manual_only) == 19
+    assert len(manual_only) == 10
     for p in manual_only:
         assert p not in missing, p
 
@@ -495,3 +498,131 @@ def test_missing_inputs_is_empty_for_an_England_and_Wales_only_tree(
         (pop_dir / f"region_{i}.xls").write_bytes(b"x")
 
     assert fetch_data.missing_inputs() == []
+
+
+# ---------------------------------------------------------------------------
+# TASK-11: Northern Ireland inputs are automatic downloads
+#
+# API assumed:
+#   fetch_data.NI_DOWNLOADS: list of dicts {"name", "url", "out"}; "out" is repo-relative. The
+#       SA2011 shapefile entry (url ends SA2011_Esri_Shapefile_0.zip) is a zip: every member is
+#       extracted beside "out" (the .shp path).
+#   fetch_data.fetch_ni(): downloads each entry through fetch_data._get, skipping files already
+#       on disk; wired into main as --only step "ni" (default list includes it).
+#   _expected_paths() / missing_inputs() / report() include every NI "out".
+# ---------------------------------------------------------------------------
+_NI_URLS = {
+    "https://www.nisra.gov.uk/system/files/statistics/census-2011-ks101ni.xlsx",
+    "https://www.nisra.gov.uk/system/files/statistics/census-2011-qs103ni.xlsx",
+    "https://www.nisra.gov.uk/system/files/statistics/census-2011-qs303ni.xlsx",
+    "https://www.nisra.gov.uk/system/files/statistics/SAPE20-SA-Totals.xlsx",
+    "https://www.nisra.gov.uk/files/nisra/publications/11DC_Lookup_1_0.xls",
+    "https://www.nisra.gov.uk/files/nisra/publications/Look-up%20Tables_0.xlsx",
+    "https://www.nisra.gov.uk/files/nisra/publications/SA2011_Esri_Shapefile_0.zip",
+    "https://admin.opendatani.gov.uk/dataset/495c6964-e8d2-4bf1-9942-8d950b3a0ceb/resource/"
+    "fe217aa6-b015-4a2e-99e3-a8e7230b707a/download/translink-bus-stop-list.csv",
+    "https://admin.opendatani.gov.uk/dataset/76fb7478-cc19-4254-af3c-b269596bc711/resource/"
+    "30592a73-9641-4ce0-b5b7-db2b0f14bac2/download/translink-stationsni.csv",
+}
+_NI_SHP_ZIP = "SA2011_Esri_Shapefile_0.zip"
+
+
+def test_ni_downloads_list_has_every_url_from_the_input_note() -> None:
+    assert {d["url"] for d in fetch_data.NI_DOWNLOADS} == _NI_URLS
+    assert len({d["out"] for d in fetch_data.NI_DOWNLOADS}) == len(fetch_data.NI_DOWNLOADS)
+
+
+def test_ni_download_outputs_match_the_paths_the_config_reads() -> None:
+    import yaml
+    cfg = yaml.safe_load((REPO_ROOT / "config.yaml").read_text(encoding="utf-8"))["inputs"]
+    outs = {d["url"].rsplit("/", 1)[-1]: d["out"] for d in fetch_data.NI_DOWNLOADS}
+    want = {"census-2011-ks101ni.xlsx": "ni_usual_pop", "census-2011-qs103ni.xlsx": "ni_age",
+            "census-2011-qs303ni.xlsx": "ni_disability",
+            "SAPE20-SA-Totals.xlsx": "ni_population_estimates",
+            "11DC_Lookup_1_0.xls": "ni_sa_to_lgd"}  # ni_oa_to_sa is unused, not required
+    for fname, key in want.items():
+        assert outs[fname] == cfg[key]["path"], (fname, key)
+    assert outs["translink-bus-stop-list.csv"] == "data/stops/NI/bus_stops_ni.csv"
+    assert outs["translink-stationsni.csv"].startswith("data/stops/NI/")
+
+
+def test_ni_inputs_are_not_manual_any_more() -> None:
+    manual = {p for _l, paths, _w in fetch_data.MANUAL for p in paths}
+    assert not manual & {d["out"] for d in fetch_data.NI_DOWNLOADS}
+    assert not any("/NI/" in p or "ni.csv" in p.lower() or "qs103ni" in p for p in manual)
+
+
+def test_ni_outputs_are_reported_and_missing_in_an_empty_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    missing = fetch_data.missing_inputs()
+    fetch_data.report()
+    statuses = _status_lines(capsys.readouterr().out)
+    for d in fetch_data.NI_DOWNLOADS:
+        assert d["out"] in missing, d["out"]
+        assert statuses.get(d["out"]) == "MISS", d["out"]
+
+
+def test_fetch_ni_downloads_each_file_and_leaves_existing_untouched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    zip_bytes = _make_zip({"SA2011.shp": b"SHP", "SA2011.dbf": b"DBF", "SA2011.shx": b"SHX",
+                           "SA2011.prj": b"PRJ"})
+    requested: list[str] = []
+
+    def fake_get(url, **kw):
+        requested.append(url)
+        if url.endswith(_NI_SHP_ZIP):
+            return _Resp(status_code=200, content=zip_bytes)
+        return _Resp(status_code=200, content=b"BODY:" + url.rsplit("/", 1)[-1].encode())
+
+    monkeypatch.setattr(fetch_data, "_get", fake_get)
+
+    kept = next(d for d in fetch_data.NI_DOWNLOADS if d["url"].endswith("census-2011-ks101ni.xlsx"))
+    existing = tmp_path / kept["out"]
+    existing.parent.mkdir(parents=True)
+    existing.write_bytes(b"ORIGINAL")
+
+    fetch_data.fetch_ni()
+
+    assert set(requested) == _NI_URLS - {kept["url"]}
+    assert existing.read_bytes() == b"ORIGINAL"
+    bus = next(d for d in fetch_data.NI_DOWNLOADS if d["url"].endswith("translink-bus-stop-list.csv"))
+    assert (tmp_path / bus["out"]).read_bytes() == b"BODY:translink-bus-stop-list.csv"
+    shp = next(d for d in fetch_data.NI_DOWNLOADS if d["url"].endswith(_NI_SHP_ZIP))
+    shp_dir = (tmp_path / shp["out"]).parent
+    assert {p.suffix for p in shp_dir.iterdir()} >= {".shp", ".dbf", ".shx", ".prj"}
+    assert (tmp_path / shp["out"]).read_bytes() == b"SHP"
+    assert fetch_data.missing_inputs() == [p for p in fetch_data.missing_inputs()
+                                           if not p.startswith("data/stops/NI")
+                                           and p not in {d["out"] for d in fetch_data.NI_DOWNLOADS}]
+
+
+def test_fetch_ni_second_run_makes_no_requests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fetch_data, "REPO", tmp_path)
+    for d in fetch_data.NI_DOWNLOADS:
+        (tmp_path / d["out"]).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / d["out"]).write_bytes(b"x")
+
+    def boom(url, **kw):
+        raise AssertionError(f"re-downloaded {url}")
+
+    monkeypatch.setattr(fetch_data, "_get", boom)
+    fetch_data.fetch_ni()
+
+
+def test_main_default_steps_include_ni(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(fetch_data, "fetch_git", lambda: calls.append("git"))
+    monkeypatch.setattr(fetch_data, "fetch_geo", lambda: calls.append("geo"))
+    monkeypatch.setattr(fetch_data, "fetch_pop", lambda: calls.append("pop"))
+    monkeypatch.setattr(fetch_data, "fetch_stations_step", lambda: calls.append("stations"))
+    monkeypatch.setattr(fetch_data, "fetch_ni", lambda: calls.append("ni"))
+    monkeypatch.setattr(fetch_data, "report", lambda: None)
+    monkeypatch.setattr("sys.argv", ["fetch_data.py"])
+    assert fetch_data.main() == 0
+    assert "ni" in calls

@@ -162,6 +162,17 @@ Limitations are grouped by theme:
 - **Fix:** Set `ni_rail_timetable_date` to `2026-12-16` if Translink publishes a newer NIR file
   before release. This was a user decision on 12 December 2026.
 
+### Northern Ireland small area centroids are geographically weighted
+
+- **What:** NISRA publishes no 2011 population weighted centroids for small areas (only for 2021
+  Data Zones). Each NI small area is placed at the `X_COORD` / `Y_COORD` of the SA2011 shapefile
+  (geographically weighted centroid, TM65 Irish Grid), converted to EPSG:27700. This was a user
+  decision on 12 December 2026. England and Wales use population weighted centroids.
+- **Effect:** A geographically weighted centroid can sit away from where people live in a large or
+  uneven small area, so a small area can be counted served or unserved when most of its residents
+  are not. Not measured.
+- **Fix:** Use population weighted centroids if NISRA publishes them for 2011.
+
 ### Northern Ireland stop locations come from two sources
 
 - **What:** NI bus stops are placed at the `Latitude` and `Longitude` in Translink's
@@ -196,6 +207,16 @@ Limitations are grouped by theme:
 - **Effect:** Unknown. A timetable stop code with no match in the stop list cannot be placed, so it
   may be left out of the figure. A low match rate would understate the NI figures.
 - **Fix:** Record the join coverage for the NI bus and rail joins, in the same style as TASK-20.
+
+### Northern Ireland bus figure is provisional (FIX-10)
+
+- **What:** About 10 % of the bus stop codes in the Translink timetables were not in the Translink
+  stop list, so they cannot be placed and are dropped. The NI bus figure is therefore provisional.
+  The stop list and timetables are current (2026) Translink data, not 2011 data.
+- **Effect:** Dropped stop codes can only remove stops, so the NI bus figure is likely understated.
+  The size of the effect is not yet measured.
+- **Fix:** FIX-10 (pending). Record the match rate, find the missing stop codes in another Translink
+  source, and re-run the NI bus figure. Until then, quote the NI bus figure as provisional.
 
 ## Stop types and capacity
 
@@ -271,11 +292,19 @@ Limitations are grouped by theme:
 - **Fix:** Rescale the counts to the mid-2011 total, or report the bases separately. This is a
   method decision.
 
-### Northern Ireland is not produced yet
+### Northern Ireland population is census shares scaled to the estimate
 
-- **What:** England and Wales and Scotland are calculated. Northern Ireland is not run yet (TASK-11).
-- **Effect:** The UK rows in the UK table are blank until Northern Ireland exists.
-- **Fix:** Complete the Northern Ireland task (TASK-11).
+- **What:** The Northern Ireland population is the NISRA small area mid-2011 estimate (SAPE, `Flat`
+  sheet, Year 2011), not the census count. Each small area's census sex, age and disability counts
+  are scaled by its SAPE total divided by its census total, so every breakdown sums to the estimate.
+  Non-disabled is the remainder after disabled. A small area with a census total of 0 but a SAPE
+  estimate above 0 raises an error, because there is no breakdown to scale.
+- **Effect:** The census only supplies the shares within each small area, so the NI breakdowns
+  describe the mid-2011 estimate, as in England and Wales. The NI total of 1,814,297 is 0.19 % above
+  1,810,863, the 2011 census figure the integration test is set against. The breakdowns are not
+  compared with census counts.
+- **Fix:** Decide whether NI breakdowns should be reported against the census base, as for England
+  and Wales (see the disability entry above). This is a method decision.
 
 ### Scotland's mid-2011 base is per council
 
@@ -316,8 +345,8 @@ Limitations are grouped by theme:
 ### UK breakdown rows
 
 - **What:** Breakdowns are only available for the nations that have been calculated.
-- **Effect:** Until Northern Ireland exists, UK breakdown rows are blank.
-- **Fix:** Complete the Northern Ireland task, as above.
+- **Effect:** All three nations are calculated. The UK breakdown rows still need the three results combined.
+- **Fix:** Combine the three nations' results into the UK table.
 
 ## Pipeline and inputs
 
