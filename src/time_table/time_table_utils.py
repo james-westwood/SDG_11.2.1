@@ -1,5 +1,6 @@
 """All functions realted to the bus and train timetable data."""
 
+import csv
 import datetime
 import logging
 import pandas as pd
@@ -445,6 +446,10 @@ def read_stop_times_filtered(path: str, trip_ids, early_hour: int, late_hour: in
     The full file can be several GB, so it is read in chunks and each chunk
     is filtered before the next is read.
 
+    Only boardable calls are kept: if the file has a pickup_type column, rows
+    must have pickup_type '0' or be empty (GTFS 1, 2 and 3 are set-down only
+    or not offered, so they are dropped). Without the column every row is kept.
+
     Args:
         path (str): path to stop_times.txt.
         trip_ids (collection): trip_ids to keep.
@@ -454,17 +459,23 @@ def read_stop_times_filtered(path: str, trip_ids, early_hour: int, late_hour: in
 
     Returns:
         pd.DataFrame: trip_id, stop_id, departure_time (strings, file order)
-            for rows of those trips departing within range(early, late).
+            for boardable rows of those trips departing within range(early, late).
             Rows with no departure time are dropped.
     """
     columns = ["trip_id", "stop_id", "departure_time"]
+    # Read just the header line, to see whether pickup_type is present
+    with open(path, encoding="utf-8", newline="") as fh:
+        has_pickup_type = "pickup_type" in next(csv.reader(fh))
+    usecols = columns + ["pickup_type"] if has_pickup_type else columns
     wanted = set(trip_ids)
     kept = []
-    for chunk in pd.read_csv(path, usecols=columns, dtype=str, chunksize=chunksize):
+    for chunk in pd.read_csv(path, usecols=usecols, dtype=str, chunksize=chunksize):
         # Hours can exceed 23 (after midnight); the window excludes them
         hours = pd.to_numeric(chunk["departure_time"].fillna("").astype(str).str.split(":").str[0],
                               errors="coerce")
         keep = chunk["trip_id"].isin(wanted) & hours.between(early_hour, late_hour - 1)
+        if has_pickup_type:
+            keep &= chunk["pickup_type"].isna() | (chunk["pickup_type"] == "0")
         if keep.any():
             kept.append(chunk.loc[keep, columns])
     if not kept:

@@ -78,8 +78,9 @@ Only trips whose service runs on the test date are used. A service runs on the d
 The stop is matched on its NaPTAN ATCO code, which is the GTFS `stop_id`. Its position comes from
 NaPTAN. Stops with no coordinates are dropped.
 
-The GTFS `pickup_type` field is not read, so a stop where buses only set down passengers still
-counts. See the [limitations](limitations.md#the-highly-serviced-test).
+Only boardable calls count: GTFS `pickup_type` must be `0` or empty (the GTFS default). Types 1, 2
+and 3 are dropped, so set-down-only stops and demand-responsive stops (phone or arrange with driver)
+are not counted. See the [limitations](limitations.md#bus-only-boardable-calls-count).
 
 ## Where the data comes from
 

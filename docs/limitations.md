@@ -89,9 +89,10 @@ Limitations are grouped by theme:
 ### Only departures count
 
 - **What:** A call counts only if passengers can board there. Rail activity codes T, TB and U count.
-  Bus stop times count when they have a departure time.
-- **Effect:** A terminus where trains or buses only set down (and do not pick up) is not counted.
-  Not measured.
+  Bus stop times count only when they have a departure time and a boardable `pickup_type` (0 or
+  empty). See [Bus: only boardable calls count](#bus-only-boardable-calls-count).
+- **Effect:** A rail terminus where trains only set down (activity D or TF) is not counted. Not
+  measured for rail. Bus effect is measured in the section above.
 - **Fix:** None needed. This follows the method.
 
 ### Rail: repeat visits by a circular route
@@ -103,14 +104,20 @@ Limitations are grouped by theme:
   Measured: stripping it adds 1 station (Mottisfont & Dunbridge) and removes none.
 - **Fix:** FIX-07: match on the 7-character TIPLOC.
 
-### Bus: pick-up type is ignored
+### Bus: only boardable calls count
 
-- **What:** GTFS `pickup_type` in `stop_times.txt` is not read.
-- **Effect:** A stop where buses only set down passengers (pickup_type 1) counts as a departure.
-  This can overstate bus frequency at some stops, such as the end of a route. Measured: 1,726,968
-  of 75,570,066 bus calls have pickup_type 1. Counting only boardable calls gives 89,127 stops
-  instead of 90,553, and the headline falls from 70.55 % to 70.05 %.
-- **Fix:** FIX-08: read `pickup_type` and count only boardable calls.
+- **What:** A bus stop time counts only if passengers can board there: GTFS `pickup_type` in
+  `stop_times.txt` must be exactly `0` or empty (the GTFS default). Types 1, 2 and 3 are dropped.
+  Type 1 is no pick-up. Types 2 and 3 (phone the operator, or arrange with the driver) are
+  demand-responsive stops, so **demand-responsive stops are therefore not counted**. The column is
+  read only when the file has it. A value with spaces (such as ` 0`) would be dropped too. No such
+  value is in the data.
+- **Effect:** Set-down-only stops no longer count, as with rail. In the December 2026 BODS file,
+  1,726,968 of 75,570,066 bus calls have pickup_type 1, and no other value appears. Bus stops with
+  a departure in every hour fall from 90,547 to 89,122. The England and Wales headline falls from
+  70.55 % to 70.05 %.
+- **Fix:** Decide whether demand-responsive stops (types 2 and 3) should count. The current choice
+  is to exclude them, as a method decision (FIX-08).
 
 ### Rail: STP cancellations remove the whole UID
 

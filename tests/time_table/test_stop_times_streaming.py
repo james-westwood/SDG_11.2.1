@@ -112,7 +112,7 @@ def test_chunksize_is_passed_to_read_csv_so_the_file_is_streamed(tmp_path, monke
     assert len(calls) == 1 and calls[0]["chunksize"] == 3
 
 
-def test_only_the_needed_columns_are_read(tmp_path, monkeypatch):
+def _spy_usecols(monkeypatch):
     calls = []
     real = pd.read_csv
 
@@ -120,10 +120,33 @@ def test_only_the_needed_columns_are_read(tmp_path, monkeypatch):
         calls.append(kwargs)
         return real(*args, **kwargs)
     monkeypatch.setattr(pd, "read_csv", spy)
+    return calls
+
+
+def _streaming_usecols(calls):
+    # the data read is the call that streams (chunksize); a header peek may precede it
+    streaming = [c for c in calls if c.get("chunksize")]
+    assert len(streaming) == 1
+    return set(streaming[0]["usecols"])
+
+
+def test_only_the_needed_columns_are_read(tmp_path, monkeypatch):
+    calls = _spy_usecols(monkeypatch)
     out = ttu.read_stop_times_filtered(_write(tmp_path), WANTED, 6, 20, chunksize=3)
-    assert set(calls[0]["usecols"]) == {"trip_id", "stop_id", "departure_time"}
-    # extra columns in the file (arrival_time, stop_sequence, pickup_type) are absent
+    # header has pickup_type: it is read too, but no other column
+    # (arrival_time, stop_sequence, stop_headsign, shape_dist_traveled ...)
+    assert _streaming_usecols(calls) == {"trip_id", "stop_id", "departure_time", "pickup_type"}
     assert set(out.columns) == {"trip_id", "stop_id", "departure_time"}
+
+
+def test_only_the_three_columns_are_read_when_header_has_no_pickup_type(tmp_path, monkeypatch):
+    path = tmp_path / "stop_times.txt"
+    path.write_text("trip_id,arrival_time,stop_id,departure_time,stop_sequence,stop_headsign\n"
+                    "007,XX,00123,08:00:00,1,x\n")
+    calls = _spy_usecols(monkeypatch)
+    out = ttu.read_stop_times_filtered(str(path), WANTED, 6, 20, chunksize=3)
+    assert _streaming_usecols(calls) == {"trip_id", "stop_id", "departure_time"}
+    assert _tuples(out) == [("007", "00123", "08:00:00")]
 
 
 def test_empty_result_when_no_trip_matches(tmp_path):
