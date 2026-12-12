@@ -388,3 +388,4 @@ join_coverage:
   oa_to_ruc: 1.0  # OA centroids found in the rural urban classification (observed 1.0, real run 2026-12-12)
   oa_to_disability: 1.0  # OA centroids found in the QS303 disability data (observed 1.0, real run 2026-12-12)
   oa_to_la_lookup: 1.0  # OA centroids found in the OA to local authority lookup (observed 1.0, real run 2026-12-12)
+  ni_bus_stop_locations: 1.0  # NI bus stop refs with departures on the date that have a location in the TXC StopPoints or the bus stops CSV (observed 1.0, real run 2026-12-12)

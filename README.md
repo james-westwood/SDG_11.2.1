@@ -25,7 +25,7 @@ test. See [the method docs](docs/method_timetable.md).
 - England and Wales only. Headline (filtered): **70.05 %** of 56,170,927 people (39,346,207 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-12.
 - Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
   (from [docs/reviews/M2.md](docs/reviews/M2.md)).
-- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)). The Northern Ireland bus figure is provisional.
+- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)).
 - The UK table therefore has blank UK rows until all three nations exist.
 
 ## Caveat: what the figures mean
@@ -152,14 +152,13 @@ Northern Ireland rail is tested on Wednesday 2 December 2026 (`ni_rail_timetable
 Current results (2011 population, hourly test, bus and rail):
 
 - Population: 1,814,297 (NISRA small area mid-2011 estimates).
-- Served: 636,901, **35.10 %**. The test uses 1,440 highly serviced bus stops and 84 rail stops.
-- Belfast 94.8 %; Fermanagh and Omagh 3.5 %.
+- Served: 635,936, **35.05 %**. The test uses 1,487 highly serviced bus stops and 86 rail stops.
+- Belfast 94.9 %; Fermanagh and Omagh 3.5 %.
 - 78.9 % of small area centroids are within 500 m of any bus stop, but only 34.1 % are within 500 m
   of a highly serviced one. The low Northern Ireland figure comes from the hourly rule in rural areas.
 
-**The NI bus figure is provisional.** About 10 % of timetable bus stop codes were missing from the
-Translink stop list and were dropped (FIX-10, pending). See
-[docs/limitations.md](docs/limitations.md#northern-ireland-bus-figure-is-provisional-fix-10).
+The timetables and stop list are current (2026) Translink data, while the population is the 2011 figure.
+Bus stops are placed from the TransXChange stop locations, with the Translink stop list as a fallback.
 
 ## Running the tests
 

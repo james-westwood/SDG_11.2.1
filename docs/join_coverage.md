@@ -35,6 +35,7 @@ at source.
 | `oa_to_ruc` | OA codes of the population-weighted centroids | OA codes in the rural urban classification |
 | `oa_to_disability` | OA codes of the population-weighted centroids | OA codes in the QS303 disability data |
 | `oa_to_la_lookup` | OA codes of the population-weighted centroids | OA codes in the OA to local authority lookup |
+| `ni_bus_stop_locations` | Distinct non-rail NI bus stop refs with departures on the date | Refs with a location, from the TransXChange StopPoint or the bus stops CSV |
 
 `stops_to_oa_buffers` is informational. A stop whose buffer contains no OA centroid is not a loss
 from the result, so its rate is not a measure of data lost.
@@ -101,7 +102,16 @@ at 70.05 %.
 
 ## Scope
 
-The England & Wales joins are covered. Scotland and Northern Ireland joins will be added when their
-inputs are complete (TASK-10 and TASK-11).
+The England & Wales joins are covered, along with one Northern Ireland join, `ni_bus_stop_locations`,
+which the NI TransXChange step writes (`src/time_table/transxchange.py`). A bus stop ref is located from
+its TransXChange StopPoint first and from `bus_stops_ni.csv` only if it has no StopPoint location. On the
+real run it matched 12,883 of 12,883 bus stop refs with departures on the date (minimum 1.0).
+
+Not recorded:
+
+- The Scotland (`src/SDG_scotland.py`) and Northern Ireland (`src/SDG_northern_ireland.py`) output
+  area and small area joins. Neither pipeline calls `record_join`, so a dropped area there would not
+  appear in `join_coverage.csv`.
+- The NI rail stop locations. See [limitations](limitations.md#northern-ireland-rail-join-coverage-is-not-recorded).
 
 The code is in `src/join_coverage.py`. Its tests are in `tests/test_join_coverage.py`.

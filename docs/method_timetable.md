@@ -129,7 +129,10 @@ It takes three options, and the defaults work from the repository root:
   and the rail date is `ni_rail_timetable_date`.
 - `--ni-dir`: `data/ni_timetable`. The script reads the zips in `raw/` (and extracts them to `xml/`
   if that folder is empty).
-- `--bus-stops`: `data/stops/NI/bus_stops_ni.csv`, the Translink stop list used to place bus stops.
+- `--bus-stops`: `data/stops/NI/bus_stops_ni.csv`, the Translink stop list. Bus stops are placed
+  at the `StopPoint` location in the bus TransXChange files first (WGS84). This list is used only for
+  a bus stop that has no location in the XML. A stop with no location in either source is logged
+  and counted, not silently dropped.
 
 The outputs are written to `--ni-dir`, with Easting and Northing in EPSG:27700:
 
@@ -143,7 +146,13 @@ The bus file uses the bus date (16 December 2026). The rail file uses `ni_rail_t
 Result of the real run (bus 2026-12-16, rail 2026-12-02):
 
 - **Running journeys per file:** 543, 4,204 and 4,651 for the bus files, and 400 for the rail file.
-- **Highly serviced stops:** 1,440 bus stops and 84 rail stops.
+- **Highly serviced stops:** 1,487 bus stops and 86 rail stops. The bus count was 1,440 before bus
+  stops were placed from the TransXChange `StopPoint` records: about 10% of the timetable stop codes
+  were missing from the CSV and were dropped. The rail count was 84; the two Belfast Grand Central
+  platform refs (70009000GCP1 and GCP4) were dropped by the same CSV lookup. Grand Central opened
+  after 2011; the timetable is the current one, so the station is counted.
+- **Join coverage:** `ni_bus_stop_locations` matched 12,883 of 12,883 bus stop refs with departures
+  on the date (minimum 1.0), so none were left without a location. See [join coverage](join_coverage.md).
 - **Resources:** about 28 seconds, peak memory 437 MB.
 
 ## Related pages
