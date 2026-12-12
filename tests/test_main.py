@@ -579,3 +579,30 @@ def test_rebuilt_pop_workbook_forces_ew_pre_even_when_ew_output_looks_fresh(
         "run_ew_pre_process",
         "run_country(eng_wales)",
     ], "a population workbook rebuilt in this run must force E&W pre-processing to rerun"
+
+
+# ---------------------------------------------------------------------------
+# Scotland run: main.py must call SDG_scotland.main with an explicit argv
+# ---------------------------------------------------------------------------
+def test_run_country_scotland_calls_sdg_scotland_main_with_explicit_empty_argv(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The bug: run_country('scotland') goes through runpy.run_module, so SDG_scotland.main()
+    # is called with no argv and parses main.py's own sys.argv (['main.py', '--countries', ...]).
+    # Here runpy.run_module only records the call, so the spy on SDG_scotland.main sees nothing
+    # unless run_country calls main() directly with an explicit list.
+    import SDG_scotland
+
+    main_mod = _load_main()
+    monkeypatch.setattr(sys, "argv", ["main.py", "--countries", "scotland"])
+    run_module_calls: list = []
+    monkeypatch.setattr(runpy, "run_module", lambda *a, **k: run_module_calls.append((a, k)))
+    received: list = []
+    monkeypatch.setattr(SDG_scotland, "main", lambda argv=None: received.append(argv) or 0)
+
+    main_mod.run_country("scotland", None)
+
+    assert received == [[]], (
+        f"SDG_scotland.main must be called once with an explicit [] when las is None; "
+        f"got calls={received!r}, runpy.run_module calls={run_module_calls!r}"
+    )

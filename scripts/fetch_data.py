@@ -67,7 +67,7 @@ GEO_LAYERS = [
         "rename": {"lad11cd": "LAD11CD", "lad11nm": "LAD11NM"},
         "keep": ["LAD11CD", "LAD11NM"],
     },
-    {   # used by SDG_scotland.py and SDG_northern_ireland.py (boundary_year 2021)
+    {   # used by SDG_northern_ireland.py (boundary_year 2021); no longer by SDG_scotland.py
         "name": "Local Authority Districts (December 2021) Boundaries UK BGC",
         "url": f"{_AGS}/Local_Authority_Districts_December_2021_UK_BGC_2022/FeatureServer/0",
         "out": "data/LA_shp/2021/LAD_Dec_2021_UK_BGC.shp",
@@ -83,7 +83,7 @@ GEO_LAYERS = [
 
 # 2b. ONS CSV collections (zip download), file to extract -> where the code reads it
 ONS_ZIPS = [
-    {   # used by SDG_scotland.py
+    {   # no longer used by SDG_scotland.py (it reads the NRS 2011 OA index instead)
         "name": "Postcode to OA (2011) to LSOA to MSOA to LAD (November 2021) Best Fit Lookup in the UK",
         "url": "https://www.arcgis.com/sharing/rest/content/items/d0ee7c6dcc444c92a7b700cbb17f9ec7/data",
         "member": r"PCD_OA_LSOA_MSOA_LAD_NOV21_UK_LU\.csv$",
@@ -149,6 +149,13 @@ MANUAL = [
     ("NRS 2011 output area population weighted centroids",
      ["data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp"],
      "National Records of Scotland, 2011 output area population weighted centroids (NRS geography products)."),
+    ("NRS 2011 Census Indexes (OA to council area)",
+     ["data/oa_la_mapping/scotland/2011/indexes/OA_TO_HIGHER_AREAS.csv",
+      "data/oa_la_mapping/scotland/2011/indexes/COUNCIL AREA 2011 LOOKUP.csv"],
+     "National Records of Scotland, 2011 Census Indexes CSV files (NRS web archive); unzip into indexes/."),
+    ("NRS mid-year population estimates time series",
+     ["data/population_estimates/scotland/nrs-mye-time-series.xlsx"],
+     "https://www.nrscotland.gov.uk/media/kmepnkhq/mid-year-population-estimates-time-series-data.xlsx"),
     ("OpenDataNI stop lists",
      ["data/stops/NI/bus_stops_ni.csv", "data/stops/NI/train_stops_ni.csv"],
      "OpenDataNI (Translink bus stop list; NIR rail stations). The old direct CSV links in config.yaml now return web pages."),

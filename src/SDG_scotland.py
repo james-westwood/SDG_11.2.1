@@ -1,327 +1,229 @@
-# core
+"""Scotland SDG 11.2.1 calculation.
+
+Same method as England and Wales (SDG_eng_wales.py): an OA is served if its population-weighted
+centroid is within 500 m of a bus stop or 1000 m of a rail stop, straight line in EPSG:27700.
+The population, age and disability tables are the NRS 2011 census "standard" CSVs and are joined
+to the centroids by OA code. Every OA count (population, sex, age and disability) is then scaled by
+its council's factor, NRS mid-2011 estimate / census total, so council totals equal mid-2011 and
+the shares within a council are unchanged. Disability uses the (scaled) census counts as their own
+denominator.
+"""
+# Core imports
+import argparse
+import logging
 import os
-import random
 import time
 
-# third party
-import yaml
-import pandas as pd
+# Third party imports
 import geopandas as gpd
+import pandas as pd
+import yaml
 
-# our modules
-import geospatial_mods as gs
+# Module imports
 import data_ingest as di
-import data_transform as dt
-import data_output as do
+import SDG_eng_wales as ew
 
-# Data object import
-# from main import stops_geo_df
+logger = logging.getLogger(__name__)
 
-# timings
-start = time.time()
-# get current working directory
+# Get current working directory
 CWD = os.getcwd()
 
 # Load config
-with open(os.path.join(CWD, "config.yaml")) as yamlfile:
-    config = yaml.load(yamlfile, Loader=yaml.FullLoader)
-    module = os.path.basename(__file__)
-    print(f"Config loaded in {module}")
-
-# Constants
-DEFAULT_CRS = config["default_crs"]
-DATA_DIR = config["data_dir"]
-OUTFILE = config['outfile_sc']
-OUTPUT_DIR = config["data_output"]
-ENG_WALES_PREPROCESSED_OUTPUT = config["eng_wales_preprocessed_output"]
-
-pop_year = "2011"
-boundary_year = "2021"
-
-# Rather than repeating the code in the main function, import the highly
-# serviced stops and stops_geo_df from the main function
-
-# adds in high/low capacity column
-# Commenting this out for now. TODO: add back in
-# stops_geo_df = dt.add_stop_capacity_type(stops_df=stops_geo_df)
-
-# get usual population for scotland
-usual_pop_path, usual_pop_opts = di.input_spec(config, "sc_usual_pop")
-sc_usual_pop = di.read_usual_pop_scotland(usual_pop_path, **usual_pop_opts)
-
-# download shapefiles if switch set to cloud
-file_path_to_get = os.path.join("data", "LA_shp", boundary_year)
-di.download_shp_data(file_path_to_get)
-
-# getting path for .shp file for LA's
-uk_la_path = di.get_shp_abs_path(dir=os.path.join("data",
-                                                  "LA_shp",
-                                                  boundary_year))
-
-# getting the coordinates for all LA's
-uk_la_file = di.geo_df_from_geospatialfile(path_to_file=uk_la_path)
-sc_la_file = uk_la_file[uk_la_file["LAD21CD"].str[0].isin(['S'])]
-
-# download population weighted centroids dataframe
-file_path_to_get = os.path.join("data",
-                                'pop_weighted_centroids',
-                                "scotland",
-                                pop_year)
-di.download_shp_data(file_path_to_get)
-
-# Get population weighted centroids into a dataframe
-sc_pop_wtd_centr_df = (di.geo_df_from_geospatialfile
-                       (os.path.join
-                        (DATA_DIR,
-                         'pop_weighted_centroids',
-                         "scotland",
-                         pop_year,
-                         "OutputArea2011_PWC.shp")))
-
-# get weighted centroids and merge with population
-pwc_with_pop = pd.merge(left=sc_usual_pop,
-                        right=sc_pop_wtd_centr_df,
-                        left_on=sc_usual_pop.index,
-                        right_on="code",
-                        how="left")
-
-# OA to LA lookup
-oa_to_la_lookup_path = os.path.join("data", "oa_la_mapping",
-                                    "scotland", boundary_year,
-                                    "PCD_OA_LSOA_MSOA_LAD_NOV21_UK_LU.csv")
-
-# reads in the OA to LA lookupfile
-oa_to_la = pd.read_csv(di.path_or_url(oa_to_la_lookup_path), encoding="ISO-8859-1",
-                       usecols=["oa11cd", "ladnm"])
-
-# dedeup OA to LA as original data includes postcodes etc..
-oa_to_la_deduped = oa_to_la.drop_duplicates(subset="oa11cd")
-
-# merges the pwc with it's corresponding LA
-pwc_with_pop_with_la = pd.merge(left=pwc_with_pop,
-                                right=oa_to_la_deduped,
-                                left_on="code",
-                                right_on="oa11cd",
-                                how="left")
-
-# read in urban/rural classification
-urb_rur_path, urb_rur_opts = di.input_spec(config, "sc_urban_rural")
-
-urb_rur = di.read_urb_rur_class_scotland(urb_rur_path, **urb_rur_opts)
-
-pwc_with_pop_with_la = pd.merge(left=pwc_with_pop_with_la,
-                                right=urb_rur,
-                                left_on="code",
-                                right_on="OA2011")
-
-
-# renaming columns
-pwc_with_pop_with_la.rename(
-    columns={
-        'oa11cd': 'OA11CD',
-        "All people": "pop_count"},
-    inplace=True)
-
-# read stops_geo_df
-
-stops_geo_df_path = os.path.join(ENG_WALES_PREPROCESSED_OUTPUT,
-                                 'stops_geo_df.geojson')
-if di.persistent_exists(stops_geo_df_path):
-    stops_geo_df = gpd.read_file(stops_geo_df_path)
-
-# Read disability data for disaggregations later
-disability_path, disability_opts = di.input_spec(config, "sc_disability")
-disability_df = di.read_disability_scotland(disability_path, **disability_opts)
-
-# age variable
-age_scotland_path, age_scotland_opts = di.input_spec(config, "sc_age")
-
-age_scotland_df = di.read_scottish_age(age_scotland_path, **age_scotland_opts)
-
-# Get a list of ages from config
-age_lst = config['scot_age_lst']
-
-# Get a datframe limited to the data ages columns only
-age_df = dt.slice_age_df(age_scotland_df, age_lst)
-
-# Create a list of tuples of the start and finish indexes for the age bins
-age_bins = dt.get_col_bins(age_lst)
-
-# get the ages in the age_df binned, and drop the original columns
-age_df_bins = dt.bin_pop_ages(age_df, age_bins, age_lst)
-
-# merge ages back onto dataframe
-pwc_with_pop_with_la = pd.merge(
-    pwc_with_pop_with_la,
-    age_df_bins,
-    left_index=True,
-    right_index=True)
-
-# change columns names
-pwc_with_pop_with_la = pwc_with_pop_with_la.rename(columns={'Under 1-4': "0-4"})
-
-# Unique list of LA's to iterate through
-list_local_auth = sc_la_file["LAD21NM"].unique()
-random_la = random.choice(list_local_auth)
-sc_auth = ['Fife']
-
-# define output dicts to capture dfs
-total_df_dict = {}
-sex_df_dict = {}
-age_df_dict = {}
-disab_df_dict = {}
-urb_rur_df_dict = {}
-
-for local_auth in sc_auth:
-    print(f"Processing: {local_auth}")
-
-    # Get a polygon of la based on the Location Code
-    la_poly = (gs.get_polygons_of_loccode(
-        geo_df=sc_la_file,
-        dissolveby="LAD21NM",
-        search=local_auth))
-
-    # Creating a Geo Dataframe of only stops in la
-    la_stops_geo_df = (gs.find_points_in_poly
-                       (geo_df=stops_geo_df,
-                        polygon_obj=la_poly))
-
-    # buffer around the stops
-    buffd_la_stops_geo_df = gs.buffer_points(la_stops_geo_df)
-
-    # filter only by current la
-    only_la_pwc_with_pop = gpd.GeoDataFrame(
-        pwc_with_pop_with_la[pwc_with_pop_with_la["ladnm"] == local_auth])
-
-    # Disability disaggregation
-
-    # Calculate prop of disabled in each OA of the LA
-    only_la_pwc_with_pop = dt.disab_disagg(disability_df, only_la_pwc_with_pop)
-
-    # find all the pop centroids which are in the la_stops_geo_df
-    # first remove easting and northing from pop df to avoid function failure
-    only_la_pwc_with_pop = (
-        only_la_pwc_with_pop.drop(['easting', 'northing'], axis=1)
-    )
-
-    pop_in_poly_df = gs.find_points_in_poly(
-        only_la_pwc_with_pop, la_stops_geo_df)
-
-
-    # Deduplicate the df as OA appear multiple times
-    pop_in_poly_df = pop_in_poly_df.drop_duplicates(subset="OA11CD")
-
-    # all the figures we need
-    served = pop_in_poly_df["pop_count"].astype(int).sum()
-    full_pop = only_la_pwc_with_pop["pop_count"].astype(int).sum()
-    not_served = full_pop - served
-    pct_not_served = "{:.2f}".format(not_served / full_pop * 100)
-    pct_served = "{:.2f}".format(served / full_pop * 100)
-
-    print(
-        f"""The number of people who are served by public transport is {served}.\n
-            The full population of {local_auth} is calculated as {full_pop}
-            While the number of people who are not served is {not_served}""")
-
-    # putting results into dataframe
-    la_results_df = pd.DataFrame({"All_pop": [full_pop],
-                                  "Served": [served],
-                                  "Unserved": [not_served],
-                                  "Percentage served": [pct_served],
-                                  "Percentage unserved": [pct_not_served]})
-
-    # Re-orienting the df to what's accepted by the reshaper and renaming col
-    la_results_df = la_results_df.T.rename(columns={0: "Total"})
-
-    # Feeding the la_results_df to the reshaper
-    la_results_df_out = do.reshape_for_output(la_results_df,
-                                              id_col="Total",
-                                              local_auth=local_auth)
-
-    # Finally for the local authority totals the id_col can be dropped
-    # That's because the disaggregations each have their own column,
-    # but "Total" is not a disaggregation so doesn't have a column.
-    # It will simply show up as blanks (i.e. Total) in all disagg columns
-    la_results_df_out.drop("Total", axis=1, inplace=True)
-
-    # Output this iteration's df to the dict
-    total_df_dict[local_auth] = la_results_df_out
-
-    # Age disaggregation
-    age_bins = ['0-4', '5-9', '10-14', '15-19', '20-24',
-                '25-29', '30-34', '35-39', '40-44', '45-49', '50-54',
-                '55-59', '60-64', '65-69', '70-74', '75-79',
-                '80-84', '85-89', '90+']
-
-    age_servd_df = dt.served_proportions_disagg(pop_df=only_la_pwc_with_pop,
-                                                pop_in_poly_df=pop_in_poly_df,
-                                                cols_lst=age_bins)
-
-    # Feeding the results to the reshaper
-    age_servd_df_out = do.reshape_for_output(age_servd_df,
-                                             id_col="Age",
-                                             local_auth=local_auth)
-
-    # Output this local auth's age df to the dict
-    age_df_dict[local_auth] = age_servd_df_out
-
-    # Sex disaggregation
-    # # # renaming Scotland sex col names with their replacements
-    replacements = {"Males": "male",
-                    "Females": "female"}
-    only_la_pwc_with_pop.rename(columns=replacements, inplace=True)
-    pop_in_poly_df.rename(columns=replacements, inplace=True)
-    # # Calculating those served and not served by sex
-    sex_cols = ['male', 'female']
-
-    sex_servd_df = dt.served_proportions_disagg(pop_df=only_la_pwc_with_pop,
-                                                pop_in_poly_df=pop_in_poly_df,
-                                                cols_lst=sex_cols)
-
-    # Feeding the results to the reshaper
-    sex_servd_df_out = do.reshape_for_output(sex_servd_df,
-                                             id_col="Sex",
-                                             local_auth=local_auth)
-
-    # Output this iteration's sex df to the dict
-    sex_df_dict[local_auth] = sex_servd_df_out
-
-    # Output this iteration's df to the dict
-    total_df_dict[local_auth] = la_results_df_out
-
-    # Urban/Rural disaggregation
-    urb_rur_df_dict = dt.urban_rural_results(only_la_pwc_with_pop, pop_in_poly_df,
-                                            urb_rur_df_dict, local_auth)
-
-    # Disability disaggregation - get disability results in disab_df_dict
-    disab_df_dict = dt.disab_dict(
-        only_la_pwc_with_pop,
-        pop_in_poly_df,
-        disab_df_dict,
-        local_auth)
-
-# every single LA
-all_la = pd.concat(total_df_dict.values())
-sex_all_la = pd.concat(sex_df_dict.values())
-disab_all_la = pd.concat(disab_df_dict.values())
-urb_rur_all_la = pd.concat(urb_rur_df_dict.values())
-age_df_all_la = pd.concat(age_df_dict.values())
-
-# Stacking the dataframes
-all_results_dfs = [
-    all_la,
-    sex_all_la,
-    urb_rur_all_la,
-    disab_all_la,
-    age_df_all_la]
-final_result = pd.concat(all_results_dfs)
-final_result["Year"] = pop_year
-
-# Outputting to CSV
-final_result = do.reorder_final_df(final_result)
-output_path = os.path.join(OUTPUT_DIR, OUTFILE)
-final_result.to_csv(output_path, index=False)
-
-end = time.time()
-
-print(f"This took {(end-start)/60} minutes to run")
+with open(os.path.join(CWD, "config.yaml"), encoding="utf-8") as yamlfile:
+    CONFIG = yaml.load(yamlfile, Loader=yaml.FullLoader)
+    print(f"Config loaded in {os.path.basename(__file__)}")
+
+DEFAULT_STOPS_PATH = ew.DEFAULT_STOPS_PATH
+DEFAULT_PWC_PATH = os.path.join("data", "pop_weighted_centroids", "scotland", "2011",
+                                "OutputArea2011_PWC.shp")
+_INDEXES_DIR = os.path.join("data", "oa_la_mapping", "scotland", "2011", "indexes")
+DEFAULT_OA_LA_PATH = os.path.join(_INDEXES_DIR, "OA_TO_HIGHER_AREAS.csv")
+DEFAULT_COUNCIL_NAMES_PATH = os.path.join(_INDEXES_DIR, "COUNCIL AREA 2011 LOOKUP.csv")
+BUS_HSS_PATH = ew.BUS_HSS_PATH
+TRAIN_HSS_PATH = ew.TRAIN_HSS_PATH
+
+# Reused so the Scotland and England and Wales filters can never differ
+_filter_highly_serviced = ew._filter_highly_serviced
+
+_OLDEST_BIN = 90
+
+_SCALED_COLS = (["pop_count", "males_pop", "fem_pop", "disab_ltd_lot", "disab_ltd_little",
+                 "disab_not_ltd"] + ew.AGE_BINS)
+
+
+def _age_number(label):
+    """Age in years for a census age column label ("Under 1", "27", "100 and over")."""
+    if label == "Under 1":
+        return 0
+    return int(str(label).split()[0])
+
+
+def _bin_ages(age_df, age_cols):
+    """Sum single-year age columns into the 5-year bins 0-4 .. 85-89, 90+.
+
+    Args:
+        age_df (pd.DataFrame): indexed by OA code, one column per single year.
+        age_cols (list): the single-year column labels, from config scot_age_lst.
+
+    Returns:
+        pd.DataFrame: indexed by OA code, one column per bin in ew.AGE_BINS.
+    """
+    start = pd.Series({c: min(_age_number(c) // 5 * 5, _OLDEST_BIN) for c in age_cols})
+    names = {s: ("90+" if s == _OLDEST_BIN else f"{s}-{s + 4}") for s in start.unique()}
+    binned = age_df[age_cols].T.groupby(start.map(names)).sum().T
+    return binned.reindex(columns=ew.AGE_BINS, fill_value=0)
+
+
+def build_scotland_df(pop, pwc, oa_la, age, disability, urb_rur, age_cols):
+    """Join the Scotland inputs by OA code into one row per OA.
+
+    Args:
+        pop (pd.DataFrame): usual population, indexed by OA (All people, Males, Females).
+        pwc (gpd.GeoDataFrame): centroids with column "code" (EPSG:27700).
+        oa_la (pd.DataFrame): oa11cd, council_code and ladnm, may repeat an OA.
+        age (pd.DataFrame): QS103 as read by di.read_scottish_age.
+        disability (pd.DataFrame): OA11CD and the three disab_ columns.
+        urb_rur (pd.DataFrame): OA2011 and urb_rur_class.
+        age_cols (list): single-year age column labels.
+
+    Returns:
+        gpd.GeoDataFrame: in the layout SDG_eng_wales.calculate expects (LAD11CD and LAD11NM
+            both hold the local authority name).
+    """
+    df = pop.rename(columns={"All people": "pop_count", "Males": "males_pop",
+                             "Females": "fem_pop"})
+    df.index.name = "OA11CD"
+    df = df.reset_index()
+
+    centroids = pwc[["code", "geometry"]].drop_duplicates(subset="code")
+    df = df.merge(centroids, left_on="OA11CD", right_on="code", how="left").drop(columns="code")
+    no_centroid = df["geometry"].isna()
+    if no_centroid.any():
+        logger.warning("%d OAs have no centroid and count as unserved", no_centroid.sum())
+
+    lookup = oa_la.drop_duplicates(subset="oa11cd").rename(
+        columns={"oa11cd": "OA11CD", "ladnm": "LAD11NM"})
+    lookup = lookup[["OA11CD", "council_code", "LAD11NM"]]
+    df = df.merge(lookup, on="OA11CD", how="left")
+    no_la = df["LAD11NM"].isna()
+    if no_la.any():
+        raise ValueError("OAs with no council in the OA to council lookup: "
+                         f"{sorted(df.loc[no_la, 'OA11CD'])}")
+    df["LAD11CD"] = df["LAD11NM"]
+
+    age_df = age.set_index(age.columns[1])  # first data column holds the OA code
+    binned = _bin_ages(age_df, age_cols)
+    binned.index.name = "OA11CD"
+    df = df.merge(binned.reset_index(), on="OA11CD", how="left")
+    disab_cols = ["disab_ltd_lot", "disab_ltd_little", "disab_not_ltd"]
+    df = df.merge(disability.drop_duplicates(subset="OA11CD"), on="OA11CD", how="left")
+    df = df.merge(urb_rur[["OA2011", "urb_rur_class"]].drop_duplicates(subset="OA2011"),
+                  left_on="OA11CD", right_on="OA2011", how="left").drop(columns="OA2011")
+    # An OA absent from a census table has no people in it for that table
+    fill = ew.AGE_BINS + disab_cols
+    missing = df[fill].isna().any(axis=1)
+    if missing.any():
+        logger.warning("%d OAs missing from the age or disability table", missing.sum())
+    df[fill] = df[fill].fillna(0)
+    if df["urb_rur_class"].isna().any():
+        logger.warning("%d OAs have no urban/rural class", df["urb_rur_class"].isna().sum())
+    return gpd.GeoDataFrame(df, geometry="geometry", crs=pwc.crs)
+
+
+def read_oa_la(oa_la_path, council_names_path):
+    """Read the NRS 2011 OA to council index as oa11cd, council_code and ladnm.
+
+    Args:
+        oa_la_path (str): OA_TO_HIGHER_AREAS (OutputArea2011Code, CouncilArea2011Code), which may
+            repeat an OA.
+        council_names_path (str): CouncilArea2011Code to CouncilArea2011Name.
+    """
+    oa_la = pd.read_csv(di.path_or_url(oa_la_path), encoding="ISO-8859-1",
+                        usecols=["OutputArea2011Code", "CouncilArea2011Code"])
+    names = pd.read_csv(di.path_or_url(council_names_path), encoding="ISO-8859-1",
+                        usecols=["CouncilArea2011Code", "CouncilArea2011Name"])
+    oa_la = oa_la.merge(names, on="CouncilArea2011Code", how="left")
+    return oa_la.rename(columns={"OutputArea2011Code": "oa11cd",
+                                 "CouncilArea2011Code": "council_code",
+                                 "CouncilArea2011Name": "ladnm"})
+
+
+def scale_to_mid2011(df, mid2011):
+    """Scale every OA count so each council's total equals its NRS mid-2011 estimate.
+
+    factor = mid-2011 total (under the council's 2011 code) / sum of the OA census
+    counts in the council. Counts stay floats.
+
+    Raises:
+        ValueError: if a council is not in the workbook, or has mid-2011 people but no census
+            people to scale up.
+    """
+    mid = dict(zip(mid2011["code"], mid2011["total"]))
+    df = df.copy()
+    df[_SCALED_COLS] = df[_SCALED_COLS].astype(float)
+    census = df.groupby("council_code")["pop_count"].sum()
+    factors = {}
+    for code, census_total in census.items():
+        if code not in mid:
+            raise ValueError(f"Council {code} is not in the NRS mid-2011 workbook")
+        if census_total == 0:
+            if mid[code] > 0:
+                raise ValueError(f"Council {code} has mid-2011 population {mid[code]} but a "
+                                 "census total of 0, so it cannot be scaled")
+            factors[code] = 0.0
+        else:
+            factors[code] = mid[code] / census_total
+    factor = df["council_code"].map(factors)
+    df[_SCALED_COLS] = df[_SCALED_COLS].mul(factor, axis=0)
+    return df
+
+
+def _parse_args(argv):
+    out_default = os.path.join(CONFIG["data_output"], CONFIG["outfile_sc"])
+    parser = argparse.ArgumentParser(description="SDG 11.2.1 Scotland")
+    parser.add_argument("--stops", default=DEFAULT_STOPS_PATH)
+    parser.add_argument("--pwc", default=DEFAULT_PWC_PATH)
+    parser.add_argument("--oa-la", default=DEFAULT_OA_LA_PATH)
+    parser.add_argument("--council-names", default=DEFAULT_COUNCIL_NAMES_PATH,
+                        help="council code to name lookup, used with the NRS 2011 --oa-la")
+    parser.add_argument("--output", default=out_default)
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    """Read the inputs, run the shared calculation and write the results CSV."""
+    start_time = time.time()
+    args = _parse_args(argv)
+
+    bus_hss = train_hss = None
+    if CONFIG.get("use_highly_serviced", False):
+        bus_hss, train_hss = ew.load_highly_serviced(BUS_HSS_PATH, TRAIN_HSS_PATH)
+
+    stops_df = di.read_file_if_exists(args.stops, lambda path: di.feath_to_df("Stops", path))
+    pwc = di.read_file_if_exists(args.pwc, gpd.read_file)
+    pwc = pwc.to_crs(CONFIG["default_crs"])
+    oa_la = read_oa_la(args.oa_la, args.council_names)
+
+    path, opts = di.input_spec(CONFIG, "sc_usual_pop")
+    pop = di.read_usual_pop_scotland(path, **opts)
+    path, opts = di.input_spec(CONFIG, "sc_age")
+    age = di.read_scottish_age(path, **opts)
+    path, opts = di.input_spec(CONFIG, "sc_disability")
+    disability = di.read_disability_scotland(path, **opts)
+    path, opts = di.input_spec(CONFIG, "sc_urban_rural")
+    urb_rur = di.read_urb_rur_class_scotland(path, **opts)
+
+    path, opts = di.input_spec(CONFIG, "sc_mid2011")
+    mid2011 = di.read_nrs_mid2011(path, **opts)
+
+    sc_df = build_scotland_df(pop, pwc, oa_la, age, disability, urb_rur, CONFIG["scot_age_lst"])
+    sc_df = scale_to_mid2011(sc_df, mid2011)
+    results = ew.calculate(sc_df, stops_df, CONFIG, bus_hss=bus_hss, train_hss=train_hss)
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    results.to_csv(args.output, index=False)
+    print(f"Time taken is {time.time() - start_time:.2f} seconds")
+
+
+if __name__ == "__main__":
+    main()

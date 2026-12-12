@@ -475,7 +475,7 @@ import yaml  # noqa: E402
 REPO = pathlib.Path(__file__).resolve().parent.parent
 INPUT_KEYS = ["sc_usual_pop", "sc_age", "sc_disability", "sc_urban_rural",
               "ni_usual_pop", "ni_age", "ni_disability", "ni_population_estimates",
-              "ni_oa_to_sa", "ni_sa_to_lgd"]
+              "ni_oa_to_sa", "ni_sa_to_lgd", "sc_mid2011"]
 NI_SHEET_KEYS = ["ni_usual_pop", "ni_age", "ni_disability",
                  "ni_population_estimates", "ni_oa_to_sa", "ni_sa_to_lgd"]
 
@@ -574,10 +574,10 @@ import csv  # noqa: E402
 import re  # noqa: E402
 
 
-def test_config_has_exactly_ten_input_keys_and_no_ni_urban_rural():
+def test_config_has_exactly_eleven_input_keys_and_no_ni_urban_rural():
     inputs = _real_config()["inputs"]
     assert "ni_urban_rural" not in inputs
-    assert len(INPUT_KEYS) == 10
+    assert len(INPUT_KEYS) == 11
     assert set(inputs) == set(INPUT_KEYS)
 
 
