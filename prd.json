@@ -252,7 +252,7 @@
       "owner": "ralph",
       "description": "M3 review finding 1/4. extract_mca reads the location as line[2:10], which includes the 8th-character suffix CIF uses for a second visit (e.g. 'LEEDS  2'); such calls never match the MSN TIPLOC. Use the 7-character TIPLOC line[2:9].strip() for matching (keep suffix only if needed elsewhere). Tidy the resolve_stp_schedules docstring so it says exactly what the code does (C removes the UID; otherwise the lowest-ranked of O, N, P on the date wins). Add tests built from CIF records copied character for character from the RDG CIF specification (LO, LI, LT with and without suffix, BS with each STP indicator).",
       "acceptance_criteria": "Spec-copied record tests pass; a suffixed LI at a station gives a departure for that station; real run gives 2,183 stations (Mottisfont & Dunbridge added, none lost); docs/limitations.md and existing_code_errors.md updated.",
-      "completed": false,
+      "completed": true,
       "priority": 8
     },
     {
@@ -375,6 +375,26 @@
       "priority": 12
     },
     {
+      "id": "TASK-21",
+      "milestone": "M6",
+      "epic": "Release",
+      "title": "readme_for_v1",
+      "owner": "ralph",
+      "description": "User request 2026-12-12: the README must be up to date before v1.0, written in the user's own voice (use the james-voice skill, normal/professional register). Do it last, after every other pre-v1.0 task has merged, so every figure is final. Cover: what SDG 11.2.1 is and why the UK's 2011 figure was never published; the headline figures for England and Wales, Scotland, Northern Ireland and the UK, each with its date and data sources; how to reproduce (clone, uv sync, fetch_data.py, the manual Rail Data Marketplace download, memory needs, run times); the method in plain words (highly serviced stops, 500 m/1 km, population-weighted centroids, single test date); the main limitations with a link to docs/limitations.md; licences and the RDG attribution line; links to the docs site, reviews and errors log. Check every number against the real outputs and docs; no figure may be stated that is not in an output file or a review note.",
+      "acceptance_criteria": "README.md rewritten; every figure traced to an output or doc (list them in the PR body); links checked (mkdocs build --strict; relative links resolve); the user reads and approves the wording before TASK-H4.",
+      "completed": false,
+      "priority": 19,
+      "blocked_by": [
+        "TASK-10",
+        "TASK-11",
+        "FIX-07",
+        "FIX-09",
+        "TASK-20",
+        "TASK-18",
+        "TASK-17"
+      ]
+    },
+    {
       "id": "TASK-H4",
       "milestone": "M6",
       "epic": "Release",
@@ -384,7 +404,10 @@
       "acceptance_criteria": "Tag v1.0 exists on james-westwood/SDG_11.2.1 with release notes.",
       "completed": false,
       "priority": 13,
-      "note": "Original issue #418"
+      "note": "Original issue #418",
+      "blocked_by": [
+        "TASK-21"
+      ]
     },
     {
       "id": "NTH-01",

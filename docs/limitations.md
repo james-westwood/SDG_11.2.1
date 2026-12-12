@@ -95,14 +95,14 @@ Limitations are grouped by theme:
   measured for rail. Bus effect is measured in the section above.
 - **Fix:** None needed. This follows the method.
 
-### Rail: repeat visits by a circular route
+### Rail: repeat visits to a station
 
-- **What:** The location suffix of a TIPLOC is not stripped. A circular route can call at the same
-  station twice, and each call is a separate record.
-- **Effect:** A call with a suffix (a train's second visit, written like `LEEDS  2`) never matches
-  a station, so that departure is lost. 80,453 of 9,245,726 location records have a suffix.
-  Measured: stripping it adds 1 station (Mottisfont & Dunbridge) and removes none.
-- **Fix:** FIX-07: match on the 7-character TIPLOC.
+- **What:** A circular route can call at the same station twice. The second call's TIPLOC carries a
+  location suffix (written like `LEEDS  2`).
+- **Effect:** Before FIX-07 the suffix was read as part of the code, so that call never matched a
+  station. 80,453 of 9,245,726 location records have a suffix. Stripping it adds 1 station
+  (Mottisfont & Dunbridge) and removes none: 2,183 highly serviced rail stations, up from 2,182.
+- **Fix:** Done in FIX-07: the 7-character TIPLOC is matched. No known limitation remains.
 
 ### Bus: only boardable calls count
 
@@ -125,11 +125,11 @@ Limitations are grouped by theme:
   date: cancellation (C), then overlay (O), then new (N), then permanent (P). So a cancellation
   removes every schedule with that UID, an overlay replaces the permanent schedule, and a new
   schedule also replaces the permanent schedule for that date. The docstring of
-  `resolve_stp_schedules` says new schedules count on their own, which the code does not do.
+  `resolve_stp_schedules` previously said new schedules count on their own, which the code does not do.
 - **Effect:** Only schedules valid on the single test date reach this step, and CIF has one
   schedule per UID, date and STP type, so per-UID precedence on one date is the standard reading.
-  The M3 review raised this; it was rejected for the code but the docstring is wrong.
-- **Fix:** FIX-07 corrects the docstring. Add a test from a CIF specification example.
+  The M3 review raised this; it was rejected for the code but the docstring was wrong.
+- **Fix:** FIX-07 corrected the docstring, so it now states the C, then O, N, P order the code applies.
 
 ### Weekend dates
 
