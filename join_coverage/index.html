@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Join Coverage - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Join Coverage";
+        var mkdocs_page_input_path = "join_coverage.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Join Coverage</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#what-is-measured">What is measured</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-joins">The joins</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#output-files">Output files</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#join_coveragecsv">join_coverage.csv</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#per-group-breakdown">Per-group breakdown</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#minimum-match-rates">Minimum match rates</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#results-of-the-real-run">Results of the real run</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#scope">Scope</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Join Coverage</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/join_coverage.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="join-coverage">Join coverage</h1>
+<p>A join that drops rows does not raise an error. A stop, station or output area with no partner
+in the other table simply disappears from the result. Join coverage counts those drops for each
+join in the England &amp; Wales run and the bus and rail timetable steps, so a shortfall is visible
+on every real run.</p>
+<h2 id="what-is-measured">What is measured</h2>
+<p>For each join:</p>
+<ul>
+<li><strong>n_left</strong>: the number of keys on the left side. The timetable joins count distinct keys (one
+  per stop, trip or TIPLOC). The OA joins count one key per output area.</li>
+<li><strong>n_matched</strong>: how many left keys have an exactly equal key on the right side.</li>
+<li><strong>n_dropped</strong>: <code>n_left - n_matched</code>.</li>
+<li><strong>match_rate</strong>: <code>n_matched / n_left</code>.</li>
+</ul>
+<p>Matching is exact. Nulls never match. Keys that would match only after trimming spaces,
+upper-casing or removing leading zeros are counted as <strong>near misses</strong>. They are never fixed
+silently: they stay unmatched, and the near-miss count is reported so the cause can be found
+at source.</p>
+<h2 id="the-joins">The joins</h2>
+<table>
+<thead>
+<tr>
+<th>Join</th>
+<th>Left side</th>
+<th>Right side</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bus_stop_times_to_naptan</code></td>
+<td>GTFS <code>stop_id</code> in the hourly <code>stop_times</code></td>
+<td>NaPTAN <code>ATCOCode</code></td>
+</tr>
+<tr>
+<td><code>bus_trips_to_stop_times</code></td>
+<td><code>trip_id</code>s running on the timetable date</td>
+<td><code>trip_id</code>s with any row in the full GTFS <code>stop_times.txt</code></td>
+</tr>
+<tr>
+<td><code>rail_mca_to_msn_tiploc</code></td>
+<td>TIPLOCs of MCA schedule calls in the time window</td>
+<td><code>tiploc_code</code> in the MSN station file</td>
+</tr>
+<tr>
+<td><code>rail_msn_to_station_locations</code></td>
+<td>CRS codes of the serviced MSN stations</td>
+<td><code>station_code</code> in <code>station_locations.csv</code></td>
+</tr>
+<tr>
+<td><code>rail_station_to_naptan</code></td>
+<td>TIPLOCs of serviced stations that have coordinates</td>
+<td>NaPTAN rail stops (<code>RLY</code>), ATCO code <code>9100</code> + TIPLOC</td>
+</tr>
+<tr>
+<td><code>stops_to_oa_buffers</code></td>
+<td>Every buffered bus stop (<code>ATCOCode</code>)</td>
+<td>The stops whose buffer contains at least one OA centroid</td>
+</tr>
+<tr>
+<td><code>oa_to_population</code></td>
+<td>OA codes of the population-weighted centroids</td>
+<td>OA codes in the population estimates</td>
+</tr>
+<tr>
+<td><code>oa_to_centroids</code></td>
+<td>OA codes in the population estimates</td>
+<td>OA codes in the population-weighted centroids</td>
+</tr>
+<tr>
+<td><code>oa_to_ruc</code></td>
+<td>OA codes of the population-weighted centroids</td>
+<td>OA codes in the rural urban classification</td>
+</tr>
+<tr>
+<td><code>oa_to_disability</code></td>
+<td>OA codes of the population-weighted centroids</td>
+<td>OA codes in the QS303 disability data</td>
+</tr>
+<tr>
+<td><code>oa_to_la_lookup</code></td>
+<td>OA codes of the population-weighted centroids</td>
+<td>OA codes in the OA to local authority lookup</td>
+</tr>
+<tr>
+<td><code>ni_bus_stop_locations</code></td>
+<td>Distinct non-rail NI bus stop refs with departures on the date</td>
+<td>Refs with a location, from the TransXChange StopPoint or the bus stops CSV</td>
+</tr>
+</tbody>
+</table>
+<p><code>stops_to_oa_buffers</code> is informational. A stop whose buffer contains no OA centroid is not a loss
+from the result, so its rate is not a measure of data lost.</p>
+<h2 id="output-files">Output files</h2>
+<h3 id="join_coveragecsv">join_coverage.csv</h3>
+<p>Written to <code>data/data_output/join_coverage.csv</code>, one row per join. Each step replaces the rows of
+the joins it ran and keeps the rows of the others, so the file holds the latest result for every
+join.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>join</code></td>
+<td>The join name from the table above</td>
+</tr>
+<tr>
+<td><code>n_left</code></td>
+<td>Number of left keys</td>
+</tr>
+<tr>
+<td><code>n_matched</code></td>
+<td>Number of left keys with an exact match</td>
+</tr>
+<tr>
+<td><code>n_dropped</code></td>
+<td>Number of left keys with no match</td>
+</tr>
+<tr>
+<td><code>match_rate</code></td>
+<td><code>n_matched / n_left</code></td>
+</tr>
+<tr>
+<td><code>min_rate</code></td>
+<td>The minimum from <code>config.yaml</code>, blank if none is set</td>
+</tr>
+<tr>
+<td><code>n_near_miss</code></td>
+<td>Unmatched keys that would match after trimming, upper-casing or removing leading zeros</td>
+</tr>
+<tr>
+<td><code>examples</code></td>
+<td>Up to 10 unmatched left keys, separated by <code>;</code></td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>When the row was written (local time)</td>
+</tr>
+<tr>
+<td><code>input_files</code></td>
+<td>The input files behind the join, separated by <code>;</code></td>
+</tr>
+<tr>
+<td><code>timetable_date</code></td>
+<td>The timetable date from <code>config.yaml</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-group-breakdown">Per-group breakdown</h3>
+<p>The bus stop join also writes <code>data/data_output/join_coverage_bus_stop_times_to_naptan_by_group.csv</code>,
+with one row per group and the columns <code>group</code>, <code>n_left</code>, <code>n_matched</code>, <code>n_dropped</code> and <code>match_rate</code>.
+The group is the first three characters of the GTFS <code>stop_id</code>, which is the ATCO area code. It is
+<strong>not</strong> a local authority: ATCO areas do not follow local authority boundaries.</p>
+<h2 id="minimum-match-rates">Minimum match rates</h2>
+<p>Each join has a minimum in <code>config.yaml</code>, under <code>join_coverage:</code>, one line per join:</p>
+<pre><code class="language-yaml">join_coverage:
+  bus_stop_times_to_naptan: 0.995
+  rail_mca_to_msn_tiploc: 0.98
+  # ...one line per join
+</code></pre>
+<p>A rate below its minimum stops the run with a <code>JoinCoverageError</code> that names the join, the rate
+and a few example keys. The CSV is still written before the error is raised, so the shortfall can
+be inspected. A minimum of <code>0.0</code> means report only. The minimums in the table below were set from
+the real run, so a later drop in coverage fails the run rather than passing unnoticed.</p>
+<h2 id="results-of-the-real-run">Results of the real run</h2>
+<p>Run on 2026-12-12 with timetable date 2026-12-16. The headline result is unchanged by these checks
+at 70.05 %.</p>
+<table>
+<thead>
+<tr>
+<th>Join</th>
+<th style="text-align: right;">Minimum</th>
+<th style="text-align: right;">Match rate</th>
+<th style="text-align: right;">Dropped</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rail_mca_to_msn_tiploc</code></td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.9907</td>
+<td style="text-align: right;">25 TIPLOCs</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rail_msn_to_station_locations</code></td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.9767</td>
+<td style="text-align: right;">52 CRS codes</td>
+<td>No coordinates. See <a href="../limitations/#some-stations-have-no-coordinates">Limitations</a></td>
+</tr>
+<tr>
+<td><code>rail_station_to_naptan</code></td>
+<td style="text-align: right;">0.995</td>
+<td style="text-align: right;">0.9995</td>
+<td style="text-align: right;">1</td>
+<td>WORCPHL</td>
+</tr>
+<tr>
+<td><code>bus_stop_times_to_naptan</code></td>
+<td style="text-align: right;">0.995</td>
+<td style="text-align: right;">0.9994</td>
+<td style="text-align: right;">174 stop IDs</td>
+<td>10 near misses</td>
+</tr>
+<tr>
+<td><code>bus_trips_to_stop_times</code></td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.6803</td>
+<td style="text-align: right;">about 146,000 trips (32 %)</td>
+<td>The source feed has no stop times for these trips. See <a href="../limitations/#bus-feed-has-no-stop-times-for-about-a-third-of-trips">Limitations</a></td>
+</tr>
+<tr>
+<td><code>oa_to_population</code>, <code>oa_to_centroids</code>, <code>oa_to_ruc</code>, <code>oa_to_disability</code>, <code>oa_to_la_lookup</code></td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0</td>
+<td>Any dropped OA fails the run</td>
+</tr>
+<tr>
+<td><code>stops_to_oa_buffers</code></td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.8628</td>
+<td style="text-align: right;">informational</td>
+<td>Stops outside every OA buffer are not a loss</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scope">Scope</h2>
+<p>The England &amp; Wales joins are covered, along with one Northern Ireland join, <code>ni_bus_stop_locations</code>,
+which the NI TransXChange step writes (<code>src/time_table/transxchange.py</code>). A bus stop ref is located from
+its TransXChange StopPoint first and from <code>bus_stops_ni.csv</code> only if it has no StopPoint location. On the
+real run it matched 12,883 of 12,883 bus stop refs with departures on the date (minimum 1.0).</p>
+<p>Not recorded:</p>
+<ul>
+<li>The Scotland (<code>src/SDG_scotland.py</code>) and Northern Ireland (<code>src/SDG_northern_ireland.py</code>) output
+  area and small area joins. Neither pipeline calls <code>record_join</code>, so a dropped area there would not
+  appear in <code>join_coverage.csv</code>.</li>
+<li>The NI rail stop locations. See <a href="../limitations/#northern-ireland-rail-join-coverage-is-not-recorded">limitations</a>.</li>
+</ul>
+<p>The code is in <code>src/join_coverage.py</code>. Its tests are in <code>tests/test_join_coverage.py</code>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../data_quality/" class="btn btn-neutral float-left" title="Data Quality"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../data_description/" class="btn btn-neutral float-right" title="Data Description">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../data_quality/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../data_description/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

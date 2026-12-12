@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Limitations - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Limitations";
+        var mkdocs_page_input_path = "limitations.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Limitations</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#time-mismatch">Time mismatch</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#population-is-2011-the-network-is-2026">Population is 2011, the network is 2026</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#population-uses-mid-2011-estimates-not-census-day">Population uses mid-2011 estimates, not census day</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#stations-closed-or-opened-since-2011">Stations closed or opened since 2011</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-highly-serviced-test">The highly serviced test</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#one-date-only">One date only</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#scotland-uses-the-england-and-wales-stop-files">Scotland uses the England and Wales stop files</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bank-holidays-are-not-read">Bank holidays are not read</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#a-date-outside-the-timetables-validity">A date outside the timetable's validity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#the-threshold-is-one-departure-per-clock-hour">The threshold is one departure per clock hour</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#only-departures-count">Only departures count</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#rail-repeat-visits-to-a-station">Rail: repeat visits to a station</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bus-only-boardable-calls-count">Bus: only boardable calls count</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#rail-stp-cancellations-remove-the-whole-uid">Rail: STP cancellations remove the whole UID</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#weekend-dates">Weekend dates</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-rail-is-tested-on-2-december-2026">Northern Ireland rail is tested on 2 December 2026</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-small-area-centroids-are-geographically-weighted">Northern Ireland small area centroids are geographically weighted</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-stop-locations-come-from-two-sources">Northern Ireland stop locations come from two sources</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-ignores-bank-holiday-operation">Northern Ireland ignores bank holiday operation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-services-outside-their-operating-period-are-skipped">Northern Ireland services outside their operating period are skipped</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-rail-join-coverage-is-not-recorded">Northern Ireland rail join coverage is not recorded</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#stop-types-and-capacity">Stop types and capacity</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#ferry-air-and-other-stop-types-are-not-counted">Ferry, air and other stop types are not counted</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#tram-metro-and-light-rail-are-not-checked-against-a-timetable">Tram, metro and light rail are not checked against a timetable</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#coach-stops-are-excluded-when-the-filter-is-on">Coach stops are excluded when the filter is on</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#rail-platforms-and-station-entrances-are-not-matched-to-the-timetable">Rail platforms and station entrances are not matched to the timetable</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#the-rail-timetable-covers-national-rail-only">The rail timetable covers National Rail only</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#geography-and-method">Geography and method</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#straight-line-distance-whole-output-areas">Straight-line distance, whole output areas</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#buffer-sizes-are-fixed-by-the-method">Buffer sizes are fixed by the method</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#population-and-breakdowns">Population and breakdowns</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#disability-breakdown-uses-the-census-base">Disability breakdown uses the census base</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-population-is-census-shares-scaled-to-the-estimate">Northern Ireland population is census shares scaled to the estimate</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#scotlands-mid-2011-base-is-per-council">Scotland's mid-2011 base is per council</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#scotlands-mid-2011-figures-were-revised-after-census-2022">Scotland's mid-2011 figures were revised after Census 2022</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#scotlands-output-counts-are-not-rounded">Scotland's output counts are not rounded</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#northern-ireland-has-no-urbanrural-breakdown">Northern Ireland has no urban/rural breakdown</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#uk-breakdown-rows">UK breakdown rows</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#pipeline-and-inputs">Pipeline and inputs</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#highly-serviced-files-are-reused">Highly serviced files are reused</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#rail-timetable-is-a-manual-download">Rail timetable is a manual download</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bus-stop-data-and-licence-not-recorded-here">Bus stop data and licence not recorded here</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#downloads-without-a-content-length-are-not-length-checked">Downloads without a Content-Length are not length-checked</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bus-feed-has-no-stop-times-for-about-a-third-of-trips">Bus feed has no stop times for about a third of trips</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#some-stations-have-no-coordinates">Some stations have no coordinates</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bus-breakdown-is-by-atco-area-not-local-authority">Bus breakdown is by ATCO area, not local authority</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#licence-and-attribution">Licence and attribution</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Limitations</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/limitations.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="limitations">Limitations</h1>
+<p>This page lists every known limitation of the SDG 11.2.1 figures. It is the single register: each
+limitation found in a task is added here. Each entry says what the limitation is, what it does to
+the figures, and what would fix it. "Not measured" means no one has yet tested how large the effect is.</p>
+<p>Limitations are grouped by theme:</p>
+<ul>
+<li><a href="#time-mismatch">Time mismatch</a></li>
+<li><a href="#the-highly-serviced-test">The highly serviced test</a></li>
+<li><a href="#stop-types-and-capacity">Stop types and capacity</a></li>
+<li><a href="#geography-and-method">Geography and method</a></li>
+<li><a href="#population-and-breakdowns">Population and breakdowns</a></li>
+<li><a href="#pipeline-and-inputs">Pipeline and inputs</a></li>
+<li><a href="#licence-and-attribution">Licence and attribution</a></li>
+</ul>
+<h2 id="time-mismatch">Time mismatch</h2>
+<h3 id="population-is-2011-the-network-is-2026">Population is 2011, the network is 2026</h3>
+<ul>
+<li><strong>What:</strong> The population is from 2011. The stops and timetables are current: NaPTAN stops
+  downloaded in December 2026 (active, pending and new stops only), the rail timetable release
+  RJTTF045 (generated 8 December 2026), and the DfT Bus Open Data Service (BODS) GTFS downloaded in
+  December 2026.</li>
+<li><strong>Effect:</strong> The result is 2011 people measured against today's network. It is not 2011 access.
+  A bus route cut or built since 2011 is counted as it is now. No public 2011 timetable exists:
+  rail data is public from 2018 and BODS from 2021. The original ONS code had the same mismatch
+  (it used a rail release from about 2020 to 2021).</li>
+<li><strong>Fix:</strong> No fix is possible with public data for 2011 access. A later version could use Census
+  2021 population to narrow the gap to about five years (after v1.0).</li>
+</ul>
+<h3 id="population-uses-mid-2011-estimates-not-census-day">Population uses mid-2011 estimates, not census day</h3>
+<ul>
+<li><strong>What:</strong> Results use ONS mid-2011 population estimates. The QA check compares them with the
+  census count for each local authority (LA).</li>
+<li><strong>Effect:</strong> 36 of the 348 LAs differ from the census by more than 0.5 %. For example Richmondshire
+  is +2.5 % and Oxford is -1.1 %. England and Wales as a whole differs by +0.17 %. The
+  <a href="../qa_report/">QA report</a> shows the full check.</li>
+<li><strong>Fix:</strong> Decide which reference is right and what the tolerance should be. This is an open
+  decision for James.</li>
+</ul>
+<h3 id="stations-closed-or-opened-since-2011">Stations closed or opened since 2011</h3>
+<ul>
+<li><strong>What:</strong> NaPTAN only lists stations that exist now.</li>
+<li><strong>Effect:</strong> Stations that closed since 2011 are not counted. Stations that opened since are
+  counted. Not measured.</li>
+<li><strong>Fix:</strong> None with current data.</li>
+</ul>
+<h2 id="the-highly-serviced-test">The highly serviced test</h2>
+<h3 id="one-date-only">One date only</h3>
+<ul>
+<li><strong>What:</strong> The hourly test runs on one date: <code>timetable_date</code> in <code>config.yaml</code>, currently
+  <strong>Wednesday 16 December 2026</strong>. For rail, it applies the STP cancellations, overlays and new
+  schedules that are valid on that date. For bus, it applies the GTFS calendar date ranges and
+  <code>calendar_dates.txt</code> for that date.</li>
+<li><strong>Effect:</strong> The result describes that one day. A stop that runs every hour on other weekdays but
+  not on this Wednesday is dropped. A stop that only runs on this date can pass. Not measured.</li>
+<li><strong>Fix:</strong> Test several dates, or define a typical day from many dates, and record the choice.</li>
+</ul>
+<h3 id="scotland-uses-the-england-and-wales-stop-files">Scotland uses the England and Wales stop files</h3>
+<ul>
+<li><strong>What:</strong> The Scotland hourly test uses the same GB bus and rail highly serviced stop files as
+  England and Wales. Scottish stops are a subset of those files. No Scotland-only timetable is used.</li>
+<li><strong>Effect:</strong> The test is the same for both nations. Scottish stops are only as complete as the
+  GB bus and rail data. Not measured separately.</li>
+<li><strong>Fix:</strong> None with current data. A Scotland-specific check would need the Scottish bus data
+  compared stop by stop.</li>
+</ul>
+<h3 id="bank-holidays-are-not-read">Bank holidays are not read</h3>
+<ul>
+<li><strong>What:</strong> The CIF bank-holiday running flag is not read.</li>
+<li><strong>Effect:</strong> None for 16 December 2026. If <code>timetable_date</code> is moved to a bank holiday, services
+  that do not run that day are still counted.</li>
+<li><strong>Fix:</strong> Read the bank-holiday flag in the CIF schedule records and skip those schedules on a
+  bank holiday.</li>
+</ul>
+<h3 id="a-date-outside-the-timetables-validity">A date outside the timetable's validity</h3>
+<ul>
+<li><strong>What:</strong> If <code>timetable_date</code> is outside the period covered by the downloaded timetables, no
+  service is found on that date.</li>
+<li><strong>Effect:</strong> Every stop fails the test, so the highly serviced figure is near zero. The pipeline
+  gives no warning yet.</li>
+<li><strong>Fix:</strong> Check the date against the validity period of the rail and bus files and stop with a
+  clear error.</li>
+</ul>
+<h3 id="the-threshold-is-one-departure-per-clock-hour">The threshold is one departure per clock hour</h3>
+<ul>
+<li><strong>What:</strong> A stop is highly serviced if it has at least one departure in every clock hour from
+  06:00 to 19:59 on the test date. This is the definition kept from the original code.</li>
+<li><strong>Effect:</strong> One departure an hour counts as frequent enough. A stop with a bus at 06:05 and 07:55
+  passes only if every hour has one. This is the method, not an error, but it is a loose test.
+  Measured on 2026-12-11 (England and Wales 2011): starting the window at 07:00 instead of 06:00
+  raises the headline from 70.55 % to 73.03 %. The 06:00 hour does not explain the lowest areas
+  (South Kesteven 13.2 % becomes 13.4 %); see TASK-18 and <a href="../reviews/M3/">reviews/M3.md</a>.</li>
+<li><strong>Fix:</strong> None needed unless the method changes. Any change is a method decision.</li>
+</ul>
+<h3 id="only-departures-count">Only departures count</h3>
+<ul>
+<li><strong>What:</strong> A call counts only if passengers can board there. Rail activity codes T, TB and U count.
+  Bus stop times count only when they have a departure time and a boardable <code>pickup_type</code> (0 or
+  empty). See <a href="#bus-only-boardable-calls-count">Bus: only boardable calls count</a>.</li>
+<li><strong>Effect:</strong> A rail terminus where trains only set down (activity D or TF) is not counted. Not
+  measured for rail. Bus effect is measured in the section above.</li>
+<li><strong>Fix:</strong> None needed. This follows the method.</li>
+</ul>
+<h3 id="rail-repeat-visits-to-a-station">Rail: repeat visits to a station</h3>
+<ul>
+<li><strong>What:</strong> A circular route can call at the same station twice. The second call's TIPLOC carries a
+  location suffix (written like <code>LEEDS  2</code>).</li>
+<li><strong>Effect:</strong> Before FIX-07 the suffix was read as part of the code, so that call never matched a
+  station. 80,453 of 9,245,726 location records have a suffix. Stripping it adds 1 station
+  (Mottisfont &amp; Dunbridge) and removes none: 2,183 highly serviced rail stations, up from 2,182.</li>
+<li><strong>Fix:</strong> Done in FIX-07: the 7-character TIPLOC is matched. No known limitation remains.</li>
+</ul>
+<h3 id="bus-only-boardable-calls-count">Bus: only boardable calls count</h3>
+<ul>
+<li><strong>What:</strong> A bus stop time counts only if passengers can board there: GTFS <code>pickup_type</code> in
+  <code>stop_times.txt</code> must be exactly <code>0</code> or empty (the GTFS default). Types 1, 2 and 3 are dropped.
+  Type 1 is no pick-up. Types 2 and 3 (phone the operator, or arrange with the driver) are
+  demand-responsive stops, so <strong>demand-responsive stops are therefore not counted</strong>. The column is
+  read only when the file has it. A value with spaces (such as <code>0</code>) would be dropped too. No such
+  value is in the data.</li>
+<li><strong>Effect:</strong> Set-down-only stops no longer count, as with rail. In the December 2026 BODS file,
+  1,726,968 of 75,570,066 bus calls have pickup_type 1, and no other value appears. Bus stops with
+  a departure in every hour fall from 90,547 to 89,122. The England and Wales headline falls from
+  70.55 % to 70.05 %.</li>
+<li><strong>Fix:</strong> Decide whether demand-responsive stops (types 2 and 3) should count. The current choice
+  is to exclude them, as a method decision (FIX-08).</li>
+</ul>
+<h3 id="rail-stp-cancellations-remove-the-whole-uid">Rail: STP cancellations remove the whole UID</h3>
+<ul>
+<li><strong>What:</strong> For each train UID, the code keeps only the lowest-ranked STP type valid on the test
+  date: cancellation (C), then overlay (O), then new (N), then permanent (P). So a cancellation
+  removes every schedule with that UID, an overlay replaces the permanent schedule, and a new
+  schedule also replaces the permanent schedule for that date. The docstring of
+  <code>resolve_stp_schedules</code> previously said new schedules count on their own, which the code does not do.</li>
+<li><strong>Effect:</strong> Only schedules valid on the single test date reach this step, and CIF has one
+  schedule per UID, date and STP type, so per-UID precedence on one date is the standard reading.
+  The M3 review raised this; it was rejected for the code but the docstring was wrong.</li>
+<li><strong>Fix:</strong> FIX-07 corrected the docstring, so it now states the C, then O, N, P order the code applies.</li>
+</ul>
+<h3 id="weekend-dates">Weekend dates</h3>
+<ul>
+<li><strong>What:</strong> The code accepts any date. Rail uses the day bit for the date's weekday (Monday to
+  Sunday). Bus uses the calendar column for the date's weekday, including <code>saturday</code> and <code>sunday</code>.
+  The old rail code read only Monday to Friday.</li>
+<li><strong>Effect:</strong> A weekend <code>timetable_date</code> now works in the code. Tests cover a service that runs only
+  at weekends. No weekend run on the real data has been done.</li>
+<li><strong>Fix:</strong> Run a weekend date on the real data and check the result.</li>
+</ul>
+<h3 id="northern-ireland-rail-is-tested-on-2-december-2026">Northern Ireland rail is tested on 2 December 2026</h3>
+<ul>
+<li><strong>What:</strong> The NI rail test uses Wednesday 2 December 2026 (<code>ni_rail_timetable_date</code> in
+  <code>config.yaml</code>), not 16 December. The published NIR timetable file (Translink, NI Railways and
+  Enterprise) has an OperatingPeriod that ends on 13 December 2026, so 16 December is outside it.
+  The NI bus test still uses <code>timetable_date</code>, 16 December 2026.</li>
+<li><strong>Effect:</strong> The NI rail figure describes a different day from the NI bus figure and from England
+  and Wales. 2 December is the last normal week inside the file, before the 7 to 13 December
+  non-operation. If the date is outside every Service's period in a file, the code raises an error
+  rather than returning no departures. Not measured.</li>
+<li><strong>Fix:</strong> Set <code>ni_rail_timetable_date</code> to <code>2026-12-16</code> if Translink publishes a newer NIR file
+  before release. This was a user decision on 12 December 2026.</li>
+</ul>
+<h3 id="northern-ireland-small-area-centroids-are-geographically-weighted">Northern Ireland small area centroids are geographically weighted</h3>
+<ul>
+<li><strong>What:</strong> NISRA publishes no 2011 population weighted centroids for small areas (only for 2021
+  Data Zones). Each NI small area is placed at the <code>X_COORD</code> / <code>Y_COORD</code> of the SA2011 shapefile
+  (geographically weighted centroid, TM65 Irish Grid), converted to EPSG:27700. This was a user
+  decision on 12 December 2026. England and Wales use population weighted centroids.</li>
+<li><strong>Effect:</strong> A geographically weighted centroid can sit away from where people live in a large or
+  uneven small area, so a small area can be counted served or unserved when most of its residents
+  are not. Not measured.</li>
+<li><strong>Fix:</strong> Use population weighted centroids if NISRA publishes them for 2011.</li>
+</ul>
+<h3 id="northern-ireland-stop-locations-come-from-two-sources">Northern Ireland stop locations come from two sources</h3>
+<ul>
+<li><strong>What:</strong> NI bus stops are placed at the <code>StopPoint</code> location (<code>Location</code> in WGS84) in the bus
+  TransXChange files, converted to EPSG:27700. Only a bus stop with no location in the XML falls
+  back to the <code>Latitude</code> and <code>Longitude</code> in Translink's <code>bus_stops_ni.csv</code>. The CSV is also the list
+  the timetable stop codes joined to first (<code>PTI_REF_GIS</code>), which left about 10% of stop codes with
+  no match. NI rail stations are placed at the <code>StopPoint</code> location inside the rail TransXChange file.
+  A stop with no location in either source is logged and counted, not silently dropped.</li>
+<li><strong>Effect:</strong> TXC and CSV coordinates for the same stop can differ; TXC wins. Placing bus stops from
+  TXC adds the stops missing from the CSV (highly serviced bus stops rose from 1,440 to 1,487), but
+  some stops that were in the CSV have moved, so a few areas fell outside 500 m. The NI headline
+  served share is 635,936 of 1,814,297 = 35.05% (was 35.10%). Not measured further.</li>
+<li><strong>Fix:</strong> Compare the two sources for stops that appear in both, and record how far they differ.</li>
+</ul>
+<h3 id="northern-ireland-ignores-bank-holiday-operation">Northern Ireland ignores bank holiday operation</h3>
+<ul>
+<li><strong>What:</strong> The TransXChange <code>BankHolidayOperation</code> element is not read.</li>
+<li><strong>Effect:</strong> None for 2 or 16 December 2026, which are not bank holidays. If a bank-holiday date is
+  chosen, services that do not run that day are still counted.</li>
+<li><strong>Fix:</strong> Read <code>BankHolidayOperation</code> and skip those journeys on a bank holiday.</li>
+</ul>
+<h3 id="northern-ireland-services-outside-their-operating-period-are-skipped">Northern Ireland services outside their operating period are skipped</h3>
+<ul>
+<li><strong>What:</strong> A Service whose <code>OperatingPeriod</code> does not cover the test date is skipped. The run only
+  raises an error if no Service in a file covers the date.</li>
+<li><strong>Effect:</strong> A file that covers the date only partly gives fewer departures than its full
+  timetable would, with no warning for each skipped Service. The per-file journey counts in
+  <a href="../method_timetable/#northern-ireland-transxchange">method_timetable.md</a> show how many journeys
+  run on each date. Not measured further.</li>
+<li><strong>Fix:</strong> Log the number of skipped Services per file, if a file is found to mix periods.</li>
+</ul>
+<h3 id="northern-ireland-rail-join-coverage-is-not-recorded">Northern Ireland rail join coverage is not recorded</h3>
+<ul>
+<li><strong>What:</strong> Join coverage is recorded for the NI bus stop locations (<code>ni_bus_stop_locations</code>, minimum
+  1.0). It matched 12,883 of 12,883 bus stop refs with departures on the date. Rail stops have no
+  join: they are placed from the rail TransXChange <code>StopPoint</code>, and a rail ref with no location is
+  logged and counted but not written to <code>join_coverage.csv</code>.</li>
+<li><strong>Effect:</strong> The rail stop locations have no recorded coverage. Not measured.</li>
+<li><strong>Fix:</strong> Record the rail stop locations in <code>join_coverage.csv</code>, in the same style as the bus join.</li>
+</ul>
+<h2 id="stop-types-and-capacity">Stop types and capacity</h2>
+<h3 id="ferry-air-and-other-stop-types-are-not-counted">Ferry, air and other stop types are not counted</h3>
+<ul>
+<li><strong>What:</strong> With the filter on, only these stop types count: bus (BCE, BST, BCS, BCT), rail (RLY),
+  and tram, metro and light rail (TMU, MET, PLT). Ferry, air and other NaPTAN types are not counted.</li>
+<li><strong>Effect:</strong> Ferry terminals, airports and other stops do not add any access. Isles of Scilly comes
+  out at 0 % because its only NaPTAN stops are an airport and ferry landings. Not measured for
+  other areas.</li>
+<li><strong>Fix:</strong> Decide whether ferries and airports should count, and with what rule (TASK-R1 covers the
+  related question for trams).</li>
+</ul>
+<h3 id="tram-metro-and-light-rail-are-not-checked-against-a-timetable">Tram, metro and light rail are not checked against a timetable</h3>
+<ul>
+<li><strong>What:</strong> Tram, metro and light rail stops (TMU, MET, PLT) count as served with no timetable test.
+  They are assumed to run at least hourly. Their buffer is 1,000 m.</li>
+<li><strong>Effect:</strong> A tram stop counts even if its service is less than hourly. It also means these stops
+  are not affected by the filter. Not measured.</li>
+<li><strong>Fix:</strong> Get a timetable for each light rail system (for example Metrolink, Tyne and Wear Metro,
+  the London Underground and DLR) and apply the same test. Open research: TASK-R1.</li>
+</ul>
+<h3 id="coach-stops-are-excluded-when-the-filter-is-on">Coach stops are excluded when the filter is on</h3>
+<ul>
+<li><strong>What:</strong> Coach stops (BCQ) are dropped when <code>use_highly_serviced</code> is true. They count in the
+  all-stops comparison.</li>
+<li><strong>Effect:</strong> Coach-only stops do not add access in the headline figure. Not measured.</li>
+<li><strong>Fix:</strong> Use coach timetables if they are available, or record the choice as a method decision.</li>
+</ul>
+<h3 id="rail-platforms-and-station-entrances-are-not-matched-to-the-timetable">Rail platforms and station entrances are not matched to the timetable</h3>
+<ul>
+<li><strong>What:</strong> When the filter is on, NaPTAN platform (RPL) and station entrance (RSE) stops are not
+  matched to the rail timetable. Only the station point (RLY) is matched and given the 1,000 m
+  buffer.</li>
+<li><strong>Effect:</strong> Platform and entrance points are dropped from the headline figure. They are normally
+  close to the station point, so the effect should be small. Not measured.</li>
+<li><strong>Fix:</strong> Match RPL and RSE stops to the station they belong to, through the TIPLOC in their
+  ATCO code.</li>
+</ul>
+<h3 id="the-rail-timetable-covers-national-rail-only">The rail timetable covers National Rail only</h3>
+<ul>
+<li><strong>What:</strong> The CIF timetable covers National Rail passenger services, including local and
+  commuter lines. It does not cover the London Underground, DLR, Metro or trams.</li>
+<li><strong>Effect:</strong> Those systems are dealt with by the tram, metro and light rail rule above.</li>
+<li><strong>Fix:</strong> As above.</li>
+</ul>
+<h2 id="geography-and-method">Geography and method</h2>
+<h3 id="straight-line-distance-whole-output-areas">Straight-line distance, whole output areas</h3>
+<ul>
+<li><strong>What:</strong> Distance is straight-line in EPSG:27700. An output area (OA) counts as served or not
+  served as a whole, using its population-weighted centroid. There is no walking network.</li>
+<li><strong>Effect:</strong> A person may be counted as served when the road route to the stop is much longer than
+  the straight line. Rural OAs are most affected. Not measured.</li>
+<li><strong>Fix:</strong> Use a walking network and count people, not OA centroids. This is a method change.</li>
+</ul>
+<h3 id="buffer-sizes-are-fixed-by-the-method">Buffer sizes are fixed by the method</h3>
+<ul>
+<li><strong>What:</strong> Bus and coach stops have a 500 m buffer. Rail, tram, metro and light rail stops have a
+  1,000 m buffer. Trams are treated as high capacity pending TASK-R1.</li>
+<li><strong>Effect:</strong> Results depend on these sizes. A different size would change the figures.</li>
+<li><strong>Fix:</strong> Change only by a method decision.</li>
+</ul>
+<h2 id="population-and-breakdowns">Population and breakdowns</h2>
+<h3 id="disability-breakdown-uses-the-census-base">Disability breakdown uses the census base</h3>
+<ul>
+<li><strong>What:</strong> The disability counts come from the 2011 census table QS303 (usual residents). The
+  total and the sex, age and urban/rural breakdowns use mid-2011 estimates.</li>
+<li><strong>Effect:</strong> Disabled plus non-disabled can differ slightly from the total. England and Wales has
+  56,075,912 census usual residents and 56,170,927 in the mid-2011 estimates. See
+  <a href="../data_quality/#disability-data">Disability Data</a>.</li>
+<li><strong>Fix:</strong> Rescale the counts to the mid-2011 total, or report the bases separately. This is a
+  method decision.</li>
+</ul>
+<h3 id="northern-ireland-population-is-census-shares-scaled-to-the-estimate">Northern Ireland population is census shares scaled to the estimate</h3>
+<ul>
+<li><strong>What:</strong> The Northern Ireland population is the NISRA small area mid-2011 estimate (SAPE, <code>Flat</code>
+  sheet, Year 2011), not the census count. Each small area's census sex, age and disability counts
+  are scaled by its SAPE total divided by its census total, so every breakdown sums to the estimate.
+  Non-disabled is the remainder after disabled. A small area with a census total of 0 but a SAPE
+  estimate above 0 raises an error, because there is no breakdown to scale.</li>
+<li><strong>Effect:</strong> The census only supplies the shares within each small area, so the NI breakdowns
+  describe the mid-2011 estimate, as in England and Wales. The NI total of 1,814,297 is 0.19 % above
+  1,810,863, the 2011 census figure the integration test is set against. The breakdowns are not
+  compared with census counts.</li>
+<li><strong>Fix:</strong> Decide whether NI breakdowns should be reported against the census base, as for England
+  and Wales (see the disability entry above). This is a method decision.</li>
+</ul>
+<h3 id="scotlands-mid-2011-base-is-per-council">Scotland's mid-2011 base is per council</h3>
+<ul>
+<li><strong>What:</strong> Scotland's population base is the NRS mid-2011 estimate for each council, not for each
+  output area. Each council's census counts are scaled by one factor so the council total matches
+  its estimate. Councils are matched by their 2011 council codes.</li>
+<li><strong>Effect:</strong> Within a council every OA is scaled by the same factor. Differences in population
+  change between OAs in the same council are not captured. Not measured.</li>
+<li><strong>Fix:</strong> Use a finer published mid-2011 estimate, if one exists, with an OA lookup to match it.
+  This is a method decision.</li>
+</ul>
+<h3 id="scotlands-mid-2011-figures-were-revised-after-census-2022">Scotland's mid-2011 figures were revised after Census 2022</h3>
+<ul>
+<li><strong>What:</strong> The Scottish base is from the NRS Mid-Year Population Estimates time series (published
+  14 July 2026). NRS revised mid-2011 to mid-2021 after Census 2022, and this workbook holds the
+  revised figures.</li>
+<li><strong>Effect:</strong> The Scotland total is 5,299,900, the NRS mid-2011 estimate. The 2011 census count is
+  5,295,403. The total can differ slightly from figures published in 2012.</li>
+<li><strong>Fix:</strong> None needed for the figures. Compare with the 2012 publication only if a like-for-like
+  check is wanted.</li>
+</ul>
+<h3 id="scotlands-output-counts-are-not-rounded">Scotland's output counts are not rounded</h3>
+<ul>
+<li><strong>What:</strong> Scottish counts are scaled, so they are not whole people. They are written as unrounded
+  floats.</li>
+<li><strong>Effect:</strong> Counts in <code>SC_results.csv</code> can have decimal places. The totals are the scaled values,
+  not whole numbers.</li>
+<li><strong>Fix:</strong> Round at the output step if the SDG data team needs whole people.</li>
+</ul>
+<h3 id="northern-ireland-has-no-urbanrural-breakdown">Northern Ireland has no urban/rural breakdown</h3>
+<ul>
+<li><strong>What:</strong> The Northern Ireland pipeline does not produce an urban/rural split. The column is
+  added to the output but left blank.</li>
+<li><strong>Effect:</strong> No urban/rural figures for Northern Ireland.</li>
+<li><strong>Fix:</strong> Add an urban/rural classification for Northern Ireland, or record that the breakdown is
+  not available.</li>
+</ul>
+<h3 id="uk-breakdown-rows">UK breakdown rows</h3>
+<ul>
+<li><strong>What:</strong> Breakdowns are only available for the nations that have been calculated.</li>
+<li><strong>Effect:</strong> All three nations are calculated. The UK breakdown rows still need the three results combined.</li>
+<li><strong>Fix:</strong> Combine the three nations' results into the UK table.</li>
+</ul>
+<h2 id="pipeline-and-inputs">Pipeline and inputs</h2>
+<h3 id="highly-serviced-files-are-reused">Highly serviced files are reused</h3>
+<ul>
+<li><strong>What:</strong> <code>run_timetables</code> in <code>src/main.py</code> skips building the bus and train stop files if they
+  already exist in <code>data/</code>. The same happens if <code>timetable_date</code> changes.</li>
+<li><strong>Effect:</strong> Changing the date or the timetable files in <code>config.yaml</code> does not change the stops
+  until the old files are deleted. The results would be stale without any warning.</li>
+<li><strong>Fix:</strong> Delete <code>bus_highly_serviced_stops.feather</code> and <code>train_highly_serviced_stops.feather</code>
+  after a change. Better: store the date and file names with the output and check them on each run.</li>
+</ul>
+<h3 id="rail-timetable-is-a-manual-download">Rail timetable is a manual download</h3>
+<ul>
+<li><strong>What:</strong> The rail timetable (CIF) must be downloaded by hand from the Rail Data Marketplace. The
+  file names are set in <code>config.yaml</code>. The current files are <code>RJTTF045MSN.txt</code> and
+  <code>RJTTF045MCA.txt</code>.</li>
+<li><strong>Effect:</strong> A new timetable release needs a new download and a config change. Old data stays in
+  use until changed.</li>
+<li><strong>Fix:</strong> Automate the download if the Rail Data Marketplace allows it under the licence, or add a
+  check that warns when the file is older than the test date.</li>
+</ul>
+<h3 id="bus-stop-data-and-licence-not-recorded-here">Bus stop data and licence not recorded here</h3>
+<ul>
+<li><strong>What:</strong> The NaPTAN and BODS licence terms are not yet recorded in this register.</li>
+<li><strong>Effect:</strong> Unknown until checked.</li>
+<li><strong>Fix:</strong> Read the licence terms for NaPTAN and BODS, and add them to
+  <a href="https://github.com/james-westwood/SDG_11.2.1/blob/master/data_sources.md">data_sources.md</a>.</li>
+</ul>
+<h3 id="downloads-without-a-content-length-are-not-length-checked">Downloads without a Content-Length are not length-checked</h3>
+<ul>
+<li><strong>What:</strong> <code>grab_zip</code> checks a download against its <code>Content-Length</code> header. A response without that
+  header cannot be checked for length.</li>
+<li><strong>Effect:</strong> A server that closes the connection cleanly part way through the body, without sending
+  <code>Content-Length</code>, would produce a truncated file that is accepted as complete. BODS sends
+  <code>Content-Length</code>, so the bus download is checked. Not measured for other sources.</li>
+<li><strong>Fix:</strong> Open the archive to check it before use, for sources that do not send <code>Content-Length</code>.</li>
+</ul>
+<h3 id="bus-feed-has-no-stop-times-for-about-a-third-of-trips">Bus feed has no stop times for about a third of trips</h3>
+<ul>
+<li><strong>What:</strong> About 146,000 bus trips that run on the timetable date (32 %) have no rows at all in the
+  BODS GTFS <code>stop_times.txt</code>. This was checked by searching the file for those trip IDs.</li>
+<li><strong>Effect:</strong> These trips contribute no stop calls, so bus stops served only by them cannot be
+  counted from this feed. The gap is in the source feed, not data dropped by the pipeline. The
+  effect on the headline figure is not measured.</li>
+<li><strong>Fix:</strong> Check whether a later BODS download fills the gap. Nothing in the code can recover the
+  missing rows.</li>
+</ul>
+<h3 id="some-stations-have-no-coordinates">Some stations have no coordinates</h3>
+<ul>
+<li><strong>What:</strong> 52 CRS codes in the serviced MSN stations have no row in <code>station_locations.csv</code>. Most
+  are not railway stations in this sense: buses, Ireland, Metrolink, Underground and
+  pseudo-locations. About 15 real stations that opened after 2011 are also missing: the Elizabeth
+  line codes, Barking Riverside, Wixams, Elland, White Rose, Charfield, Portishead, Pill, Henbury,
+  Winslow and Wellington (Somerset).</li>
+<li><strong>Effect:</strong> These stations are not counted. The stations that opened after 2011 did not exist in
+  2011, which fits a 2011 population base, but they are left out because they have no coordinates,
+  not because of a 2011 rule. The effect is not measured.</li>
+<li><strong>Fix:</strong> Add coordinates for these codes to <code>station_locations.csv</code>, then rerun.</li>
+</ul>
+<h3 id="bus-breakdown-is-by-atco-area-not-local-authority">Bus breakdown is by ATCO area, not local authority</h3>
+<ul>
+<li><strong>What:</strong> The per-group bus stop coverage file (<code>join_coverage_bus_stop_times_to_naptan_by_group.csv</code>)
+  groups stops by the first three characters of their ATCO code.</li>
+<li><strong>Effect:</strong> These groups do not follow local authority boundaries, so the file cannot be read
+  directly against a list of local authorities. It is a coverage report, not part of the result.</li>
+<li><strong>Fix:</strong> Map ATCO areas to local authorities, as TASK-18 needs.</li>
+</ul>
+<h2 id="licence-and-attribution">Licence and attribution</h2>
+<p>These terms come from the Rail Delivery Group (RDG) data sharing agreement for the rail timetable.
+The full text is on the Rail Data Marketplace. See also the rail row in <code>data_sources.md</code>.</p>
+<ul>
+<li><strong>Research and analysis only.</strong> The rail timetable may be used for research and analysis only.</li>
+<li><strong>No redistribution.</strong> Raw timetable files must not be redistributed. Only registered Rail Data
+  Marketplace users may hold them. They are never committed to the repository or backed up outside
+  the UK and Europe.</li>
+<li><strong>Use within the UK and Europe only.</strong></li>
+<li><strong>Attribution.</strong> Credit the Rail Delivery Group as the source. The required line is:
+  "Contains timetable data from the Rail Delivery Group (Rail Data Marketplace)."</li>
+<li><strong>No endorsement.</strong> Do not imply that the Rail Delivery Group endorses the results.</li>
+<li><strong>Not misleading.</strong> Outputs must not be presented in a misleading way. The 2011 population and
+  current network are described in the caveat in <code>README.md</code>.</li>
+<li><strong>Report defects.</strong> Report any data defects to the publisher.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../qa_report/" class="btn btn-neutral float-left" title="QA Report"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../reviews/M2/" class="btn btn-neutral float-right" title="M2 gate review: England &amp; Wales end to end">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../qa_report/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../reviews/M2/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>post M2 deepseek raw - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "post M2 deepseek raw";
+        var mkdocs_page_input_path = "reviews/post-M2_deepseek_raw.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">post M2 deepseek raw</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/reviews/post-M2_deepseek_raw.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <blockquote>
+<p>build · deepseek-v4-pro</p>
+</blockquote>
+<p>$ find /tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b -type f -not -path '<em>/.git/</em>' | sort
+/tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b/BRIEF.md
+/tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b/QA_REPORT_REAL.md
+/tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b/src/qa_checks.py
+/tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b/src/sdg_format.py
+/tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b/src/SDG_train_timetable_excerpt.py
+/tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b/src/station_locations.py
+/tmp/claude-1000/s/311567061793/scratchpad/adv-post-m2b/src/uk_table.py</p>
+<h1 id="1-independent-plan">1. INDEPENDENT PLAN</h1>
+<p>Before any further feature work, I would do this, in order:</p>
+<ol>
+<li>
+<p><strong>Reconcile the population denominator.</strong> Goal: make the QA "population vs reference" check compare against the <em>same source the method uses</em> (mid-2011 MYPE) or switch the method to the census. Why now: the QA is currently FAILing for 36 LAs (+2.5% Richmondshire) because results use mid-year estimates while the census file is the 2011 census — so the one external check is misfiring and no figure can be "released". Entry: <code>QA_REPORT_REAL.md</code> shows the FAIL. Exit: QA passes on a defensible tolerance against the correct reference, or the discrepancy is understood and documented as real. Effort ~3 h. Could fail if the method's denominator is genuinely inconsistent (some LAs MYPE, some census).</p>
+</li>
+<li>
+<p><strong>Add an external benchmark for the indicator itself.</strong> Goal: compare the served% (eventually frequency-filtered) against the ONS-published 11.2.1 for at least E&amp;W/2011 and a handful of LAs. Why now: none of the current QA checks touch the actual published figure — see finding 1. Entry: served count/percent exist (they do). Exit: served% within tolerance of the published figure for the headline and ≥1 known LA. Effort ~2 h. Fails if ONS's denominator OR buffer assumption differs from this implementation.</p>
+</li>
+<li>
+<p><strong>Add UK-table QA.</strong> Goal: assert <code>UK == Σ nations</code> and <code>nation == Σ LAs</code> per breakdown, and that every breakdown category sums to the total row. Why now: the deliverable (<code>SDG_11.2.1_UK_2011.csv</code>) is currently validated by nothing (qa_checks is only run on the E&amp;W file; it groups only by LA and would treat nation/UK rows as a pseudo-LA). Entry: uk_table output exists. Exit: a new check passes on all breakdowns incl. crosses. Effort ~3 h. Fails if a nation legitimately must not sum to total (non-additive breakdowns — none expected).</p>
+</li>
+<li>
+<p><strong>Stop silently dropping stations.</strong> Goal: log every dropped station (missing CrsRef, missing/out-of-range coords, dedup casualty) and assert the final count against an expected GB station count. Why now: a missing station silently undercounts served population, and the "2,629 stations" claim has no independent check. Entry: station_locations.py + timetable join. Exit: drop-count logged, count reconciles. Effort ~4 h. Fails if the expected count isn't knowable (then at least log the dropped codes).</p>
+</li>
+<li>
+<p><strong>Resolve the 2011 network question.</strong> Goal: decide whether current NaPTAN/MSN is an acceptable proxy for the 2011 station set, or source 2011-epoch inputs. Why now: a 2011 claim built from 2024 stations/timetable is not actually 2011. This is a decision, not code — see section 5.</p>
+</li>
+</ol>
+<p>DEFER/CUT: Scotland and NI (inputs missing; cannot be run). CUT: any further broad sub-national detail or new breakdowns; they multiply the reconciliation surface with no release value. DEFER the "release" verb until the frequency filter is applied — 98.07% is not the indicator.</p>
+<h1 id="2-attack-on-the-authors-plan-and-results">2. ATTACK ON THE AUTHOR'S PLAN AND RESULTS</h1>
+<p><strong>Finding 1 — The QA cannot catch a wrong published figure. [MAJOR, HIGH, VERIFIED]</strong>
+Evidence: <code>run_checks</code> (qa_checks.py:167-175) contains only six checks. Three are pure internal tautologies over the same <code>Value</code> column: <code>check_served_unserved_sum</code> (130-141) and <code>check_percent_consistency</code> (144-156) verify that served/unserved/percent are <em>arithmetically consistent with each other</em>. <code>check_sex_sum</code> (111-122) is another internal identity. None references any external served figure. Failure scenario: a buffer radius is set to 400m (not 500m), or a station join silently drops 200 stations (finding 4). Served population falls ~1-2 percentage points. Every check passes: totals still match (denominator unchanged), male+female still sums, served+unserved still sums (both recomputed from the same wrong buffer), percent still matches counts. The number is wrong and the QA prints "Overall: PASS". Smallest fix: add one check comparing the frequency-filtered served% against the ONS-published E&amp;W/2011 value (and drop <code>check_percent_consistency</code>'s claim of being a "sanity check" — it checks a restatement, not a result).</p>
+<p><strong>Finding 2 — The census reference check is mis-referenced and the tolerance is arbitrary. [MAJOR, HIGH, VERIFIED]</strong>
+Evidence: BRIEF:17 states the verified population is "56,170,927 persons (mid-2011)". That is the ONS <em>mid-year estimate</em>. <code>check_population_totals</code> (qa_checks.py:69-97) compares against <code>census_pop</code> (the 2011 Census, ~56.08M), with <code>tolerance=0.005</code>. QA_REPORT_REAL.md:3 shows the systematic FAIL, and the errors are dominated by the difference between mid-year estimates and census counts, not by data bugs (Richmondshire +2.5%, Oxford -1.1% — classic MYPE-vs-census drift). Failure scenario: a real user clones the repo, runs QA, gets FAIL, and either (a) cannot tell whether their <em>indicator</em> is wrong, or (b) "fixes" the denominator to make the census check pass, silently changing the served% for thousands of OAs. The check is also doing real work (0.5% tolerance) but against the wrong yardstick, so it yields neither a clean pass nor actionable signal. Smallest fix: compare against the <em>same</em> population source the buffers' population-weighted centroids use, and justify/derive the tolerance rather than hardcoding 0.5%.</p>
+<p><strong>Finding 3 — <code>uk_table</code> sums <em>every</em> non-percent measure as a count. [MAJOR, MEDIUM, VERIFIED from code]</strong>
+Evidence: <code>_count_totals</code> (uk_table.py:55) filters only <code>df["Unit Measure"] != PERCENT</code>; line 58 sums <code>"Value"</code> over that. Meanwhile <code>_template</code> (105) picks <code>counts["Unit Measure"].iloc[0]</code> as <em>the</em> measure to write. Failure scenario: any nation table carrying a second non-percent measure (a rate, a "per 100,000", a density, or a second unit) has it added into pop/served/unserved as though it were persons. Population inflates; the served% denominator is now persons+rate-units, silently wrong. This is a latent data-corruption bug, not an improbable one, because the filter's intent ("counts only") is not enforced. Smallest fix: filter <code>df["Unit Measure"] == template count measure</code> (or <code>.iloc[0]</code>) in <code>_count_totals</code>, or raise if more than one non-percent measure exists.</p>
+<p><strong>Finding 4 — Cross-nation category labels are assumed aligned, with no reconciliation. [MAJOR, HIGH, INFERRED]</strong>
+Evidence: the UK aggregation blanks a breakdown only when a nation is <em>entirely absent</em> (<code>absent</code> → <code>uk[:] = np.nan</code>, uk_table.py:127-129, 136-137) or when it genuinely lacks the dimension (reindex → NaN → UK NaN, 133-135). It silently assumes Scotland/NI emit the <em>same category strings</em> as E&amp;W for Sex/Age/Disability/Urban-Rural. There is no normalization and no assertion that a nation's per-category counts sum to its total row. The brief itself flags this as UNKNOWN (BRIEF:19-20). Failure scenario: Scotland emits <code>Sex == "Male"/"Female"</code> while E&amp;W emits <code>"male"/"female"</code>. Both nations contribute non-NaN values, so the UK <code>Sex=Male</code> row sums E&amp;W's "male" <em>and</em> Scotland's "Male" — two near-duplicate UK rows, each a partial population, each presented as a UK breakdown with no warning. The total ("") UK row would still be correct, so the headline survives but every sex/age/urban-rural disaggregation is wrong. Smallest fix: normalize breakdown strings in <code>_clean</code> (lower-case sex, canonical age/urban-rural), and add a reconciliation check that Σ(categories) == total per nation <em>before</em> summing to UK.</p>
+<p><strong>Finding 5 — Stations are dropped silently in three independent places. [MAJOR, HIGH, VERIFIED]</strong>
+Evidence: (a) <code>parse_rail_refs</code> returns no row when <code>CrsRef</code> is empty (station_locations.py:62-64) — the station is then absent from the merge. (b) <code>SDG_train_timetable_excerpt.py:116</code> does <code>dropna(subset=['latitude','longitude'], how='any')</code> with no count or list of dropped stations. (c) the bounding-box filter (station_locations.py:31) silently removes any stop outside 49.8-60.9 N / -8.7-1.8 E. (d) <code>drop_duplicates(subset=['crs_code'])</code> (excerpt:100) runs <em>before</em> the coordinate join, so if the first occurrence of a CRS lacks coordinates it is kept-and-then-dropped even when a later duplicate has valid coords. Failure scenario: a cluster of OAs lies entirely within 1 km of exactly one rail station whose NaPTAN record has a blank CrsRef (or a slightly out-of-range coordinate). That OA's served flag flips to unserved with no trace. The "VERIFIED ... 2,629 stations" claim has no independent check against an expected count. Smallest fix: log the dropped station codes and counts, and assert the station set size against a known/derived expectation.</p>
+<p><strong>Finding 6 — "2011" is built from current-era inputs, and "98.07% VERIFIED" is not the indicator. [MAJOR, MEDIUM, VERIFIED]</strong>
+Evidence: station coordinates come from the current NaPTAN stops CSV and rail XML; the timetable join uses the current MSN; both supply today's network. BRIEF:17 admits "no frequency filter yet", and the SDG methodology's 11.2.1 <em>requires</em> a service-frequency condition. Failure scenario: the headliner "98.07% served" is an upper bound that will fall materially once the frequency filter is added and once post-2011 stations are removed — but the brief positions it as "VERIFIED on real data" and "checked and released". A user citing the repo gets an over-count that is neither the indicator nor 2011-accurate. This is a method-flag (I am not redesigning), but it falsifies the "checked and released" claim. Smallest fix: mark the figure as <em>unfiltered upper bound</em>, and gate "release" on the frequency-filtered run.</p>
+<p><strong>Finding 7 — The UK table itself is never QA'd. [MAJOR, MEDIUM, VERIFIED]</strong>
+Evidence: <code>qa_checks._la_rows</code> (52-66) groups only by <code>Local Authority</code> and does not exclude rows with blank LA; <code>main</code> (220-237) is pointed at the E&amp;W results file (<code>--results</code>, DEFAULT EW at uk_table.py:28), not the UK table. If it <em>were</em> run on <code>SDG_11.2.1_UK_2011.csv</code>, nation-total and UK rows (Local Authority = "") would fold into one pseudo-LA <code>""</code> and corrupt every per-LA check. So the aggregation that produces the headline is validated by no test in the pack. Smallest fix: a <code>check_nation_uk_sums</code> that runs on the UK table with LA-level vs nation vs UK reconciliation.</p>
+<p><strong>Finding 8 — <code>sdg_format</code> emits rows it cannot make machine-usable, and several metadata choices are unchecked. [MINOR, MEDIUM, VERIFIED]</strong>
+Evidence: no <code>GeoCode</code> column (docstring acknowledges this, sdg_format.py:6-7; <code>SDG_COLUMNS</code> at 38-40), so <code>Country</code>/<code>Local authority</code> are free text that cannot be joined to ONS geography; UK rows get a blank <code>Country</code> (69); <code>Series</code> ends "(%)" while <code>Units</code> is "Percentage (%)" (41-43), a double unit-encoding; <code>Observation status</code> is hardcoded "Normal value" (44, 75). None of these changes the number, but they make the released file un-checkable against geographic references and could misstate units downstream. Smallest fix: add GeoCode (from the OA→LA mapping already used upstream) and remove the "%" from either Series or Units.</p>
+<p>I stopped at eight because the remaining cost is in already-covered territory: <code>_pct</code>'s 2-dp rounding is consistent with the 0.01 tolerance; <code>check_sex_sum</code>/<code>check_served_unserved_sum</code>'s exact-match label strings are covered by finding 1's "tautology" point for the E&amp;W case. Tests and fixtures are NOT IN PACK (only the seven attached files exist), so I cannot judge whether the "unit-tested" fixtures mirror the implementation — which is itself a gap: there is no test in evidence for any of the cross-nation or drop-count behaviours above.</p>
+<h1 id="3-pre-mortem">3. PRE-MORTEM</h1>
+<p>Two months later it failed. Most likely causes, earliest sign in week 1:</p>
+<ol>
+<li><strong>The figure shipped and was quietly wrong</strong> because no QA touched the indicator value. Earliest sign: someone edits the buffer radius and CI stays green — <code>qa_report.md</code> still "PASS".</li>
+<li><strong>The census-vs-MYPE mismatch was never resolved</strong>, so QA is permanently red and the repo ships with a known-failing check that newcomers "learn to ignore." Earliest sign: a PR adds "skip_population_check" flag or widens tolerance to paper over Richmondshire.</li>
+<li><strong>Scotland/NI labels didn't match E&amp;W</strong>, and the UK disaggregations went out wrong while the headline looked fine. Earliest sign: first successful Scotland run produces a second, near-duplicate set of UK Sex rows with count mismatches against the total.</li>
+<li><strong>Stations were undercounted</strong>, and the served% drifted down with no one noticing, because station dropa was silent. Earliest sign: the "2,629 stations" log line varies run-to-run but nobody compares it to a reference.</li>
+<li><strong>Release was attempted before the frequency filter</strong>, so the headline (98.07%) was correct-as-an-upper-bound but wrong-as-the-indicator, and had to be retracted after publication. Earliest sign: the SDG file header/series text was finalised while CALCULATION still had the filter TODO.</li>
+</ol>
+<h1 id="4-tests-that-would-have-caught-it">4. TESTS THAT WOULD HAVE CAUGHT IT</h1>
+<ol>
+<li><strong>Served%-against-published (finding 1).</strong> Input: E&amp;W served% output (frequency-filtered) + ONS published 11.2.1 E&amp;W 2011. Expected: <code>|computed - published| &lt;= 0.5 pp</code>. Run: <code>python scripts/qa_checks.py --results ... --reference onsv11_2_1_2011.csv</code>. Flag: pc of existing <code>check_percent_consistency</code> is tautological — it compares a percent to the counts it was derived from; keep it but don't treat it as validating the indicator.</li>
+<li><strong>Denominator source match (finding 2).</strong> Input: the same population file the centroids use, not the census. Expected: all LAs within an <em>explainable</em> tolerance derived from data-source rounding, not a magic 0.5%. Run: swap <code>--census</code> for <code>--popref</code>. Flag: the current <code>--census</code> flag name encodes the wrong assumption.</li>
+<li><strong>Multi-measure guard (finding 3).</strong> Unit test: fixture UK/E&amp;W table with two non-percent measures ("individual","density per sq km"). Expected: <code>_count_totals</code> raises or sums only "individual". Run: the existing synthetic-fixture runner (NOT IN PACK). Flag: existing <code>_count_totals</code> test, if any, presumably uses a one-measure fixture and would not catch this.</li>
+<li><strong>Cross-nation label normalization (finding 4).</strong> Unit test: E&amp;W with <code>Sex="male"</code>, Scotland with <code>Sex="Male"</code>. Expected: combined table yields a single normalized Sex category OR the UK sex rows are blank, never two partial duplicates. Run: <code>test_combine_nations_label_alignment</code>.</li>
+<li><strong>Station drop accounting (finding 5).</strong> Input: a stops CSV where one RLY record has empty <code>CrsRef</code> and one has out-of-range coords. Expected: both dropped codes are logged and <code>len(out)</code> reconciles with an expected station count; assertion fails if the count doesn't match. Run: <code>test_build_station_locations_drops</code>.</li>
+</ol>
+<p>Tests in the pack: none are IN PACK to inspect. The three internal-sum checks (sex-sum, served+unserved, percent-vs-counts) are weak by construction — they re-derive a number from the same <code>Value</code> column and cannot detect a wrong upstream number.</p>
+<h1 id="5-decisions-only-the-human-can-make">5. DECISIONS ONLY THE HUMAN CAN MAKE</h1>
+<ol>
+<li><strong>Which population denominator is correct for 2011 — mid-year estimate or census?</strong> Recommend: whatever denominators ONS actually used for the published figure (else you will never match them). Cost of wrong: a systematic bias in every served% and a QA that either fails forever or lies to pass.</li>
+<li><strong>Is current NaPTAN/MSN acceptable as "2011", or do you source 2011-epoch station and timetable data?</strong> Recommend: 2011-epoch. Cost of wrong: an irreproducible, defensible-only-as-"approximate" 2011 figure; stations opened 2011-2024 wrongly included.</li>
+<li><strong>Is the filterless 98.07% ever releasable, or is the release gated on the frequency filter?</strong> Recommend: gate on the filter. Cost of wrong: publishing an over-count as the indicator, then retracting.</li>
+<li><strong>Is a UK figure releasable without Scotland and NI?</strong> Recommend: no (the code already correctly blanks UK rows when nations are absent — do not override). Cost of wrong: a partial UK sum presented as UK.</li>
+<li><strong>Should the QA's census-vs-MYPE failure be fixed (source the right file) or documented-and-tolerated?</strong> Recommend: fix the source, do not lower to tolerance to silence it. Cost of wrong: you hide a real discrepancy that may also corrupt served%.</li>
+</ol>
+<h1 id="6-what-would-change-my-mind">6. WHAT WOULD CHANGE MY MIND</h1>
+<ol>
+<li><strong>Finding 1 (no served% benchmark):</strong> if the computed frequency-filtered E&amp;W served% already matches the ONS published figure within ~0.5 pp, this drops from a MAJOR correctness risk to a "nice-to-have instrumentation" gap.</li>
+<li><strong>Finding 4 (label alignment):</strong> if the Scotland/NI result writers are inspected and normalize to E&amp;W's exact strings (or the E&amp;W writer is seen to canonicalize), this downgrades to MINOR.</li>
+<li><strong>Finding 3 (multi-measure sum):</strong> if the E&amp;W/Scotland/NI tables are confirmed to contain exactly one non-percent <code>Unit Measure</code> each (and a guard test is added), this becomes a latent-only, MINOR risk.</li>
+</ol>
+<h1 id="7-verdict">7. VERDICT</h1>
+<p>PROCEED WITH CHANGES — the aggregation maths is mostly sound and conservatively blanks whole-nation gaps, but neither <code>qa_checks.py</code> nor anything else currently checks the actual served-percentage or the UK table against an external reference, so a wrong headline figure would pass review clean.</p>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

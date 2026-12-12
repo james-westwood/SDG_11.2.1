@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>For Developers - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "For Developers";
+        var mkdocs_page_input_path = "for_developers.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">For Developers</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#requirements">Requirements</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#cloning-the-repository">Cloning the repository</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#create-an-environment">Create an environment</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#activate-the-environment">Activate the environment</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#installing-dependencies">Installing dependencies</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#setting-git-configuration">Setting Git configuration</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#running-the-pipeline">Running the pipeline</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#bus-timetable-download-and-retries">Bus timetable download and retries</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#england-wales-calculation">England &amp; Wales calculation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#population-estimates-2011">Population estimates (2011)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#england-wales-pre-processing">England &amp; Wales pre-processing</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#reading-input-tables-csv-or-excel">Reading input tables (CSV or Excel)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#read_table">read_table</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#find_header_row">find_header_row</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#input_spec-and-the-inputs-block">input_spec and the inputs: block</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#named-readers">Named readers</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#limitations-found-in-task-16">Limitations found in TASK-16</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#what-mainpy-runs-in-order">What main.py runs, in order</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#join-coverage">Join coverage</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#uk-table">UK table</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sdg-format-output">SDG format output</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developers Guide</li>
+      <li class="breadcrumb-item active">For Developers</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/for_developers.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="for-developers">For Developers</h1>
+<h2 id="requirements">Requirements</h2>
+<p>A number of problems with dependencies have been experienced while developing this, so it is strongly recommended that you use a virtual environment (either conda or venv) and use the provided requirements.txt to install the needed versions of packages. </p>
+<p><strong>Note for ONS staff:</strong> It is unlikely that you will be able to install all the needed dependencies to run this script, therefore it is recommended that your devlopment work is carried out on an off-network computer.</p>
+<p>Before starting this process, please ensure that <a href="https://docs.anaconda.com/anaconda/install/index.html">Anaconda3</a> and <a href="https://git-scm.com/book/en/v2/Getting-Started-Installing-Git">Git</a> are installed. We recommend running the script using VSCode, as this is what we use in these instructions, and is downloadable <a href="https://code.visualstudio.com/download">here</a>.</p>
+<p>If you are using Windows, you will have to add the conda and python path into your Windows Path environment. For guidance, follow the tutorial <a href="https://www.datacamp.com/community/tutorials/installing-anaconda-windows">here</a>.</p>
+<h2 id="cloning-the-repository">Cloning the repository</h2>
+<p>The first step is setting up your SSH key for GitHub. The process will slightly vary depending on what OS you are running from. Here are useful tutorials for <a href="https://medium.com/devops-with-valentine/2021-how-to-set-up-your-ssh-key-for-github-on-windows-10-afe6e729a3c0">Windows 10</a> or <a href="https://www.atlassian.com/git/tutorials/git-ssh">Mac and Linux</a>.</p>
+<p>You should now have your SSH key set up. To clone the repository, we need to first go to the project directory (where you would like it saved on your local drive).</p>
+<pre><code>$ cd project-directory
+</code></pre>
+<p>Then activate use the SSH address to clone the repository </p>
+<pre><code>$ git clone SSH_address
+</code></pre>
+<p>You can then open the folder SDG_11.2.1 within VSCode using "Open Folder" in Source Control.</p>
+<h2 id="create-an-environment">Create an environment</h2>
+<p>Virtual environments are extremely useful when working on different projects as they can be set up in a way to only have packages installed in that environment and not globally - it does not affect base Python installation in any way.</p>
+<p>Create an environment called "SDG_11.2.1" with the version of Python that this was developed in</p>
+<pre><code>conda create --name SDG_11.2.1 python=3.10
+</code></pre>
+<p><strong>Troubleshooting:</strong> When creating the environment on Windows, it might fail with a HTTP error when trying to fetch package metadata. Following <a href="https://stackoverflow.com/questions/50125472/issues-with-installing-python-libraries-on-windows-condahttperror-http-000-co/62483686#62483686">these steps</a> should resolve the issue.</p>
+<h2 id="activate-the-environment">Activate the environment</h2>
+<p>First go to the project directory/wherever you have saved to on your local drive. On Windows this may look like:</p>
+<pre><code>$ cd C:\Users\name\project-directory
+</code></pre>
+<p>Then activate the environment</p>
+<pre><code>$ conda activate SDG_11.2.1
+</code></pre>
+<p>The above command will <strong>not work for Windows</strong> unless you have the Conda path linked to your Windows path environment (see <a href="https://www.datacamp.com/community/tutorials/installing-anaconda-windows">this tutorial</a>).</p>
+<p>If you do not have the Conda path linked, you can use the following for Windows:</p>
+<pre><code>$ activate SDG_11.2.1
+</code></pre>
+<p>Then you should see the environment name in brackets before the prompt, similar to:</p>
+<pre><code>(SDG_11.2.1) $
+</code></pre>
+<p><strong>Troubleshooting:</strong> Activating the environment in the Powershell terminal does not work for Windows. Set the default terminal to Command Prompt and activate from here.</p>
+<ol>
+<li>Press CTRL+Shift+P and search for 'Terminal: Configure Terminal Settings'.</li>
+<li>Under the 'Terminal &gt; External: Windows Exec' section enter the path to your cmd. E.g.<pre><code>C:\WINDOWS\System32\cmd.exe
+</code></pre>
+</li>
+</ol>
+<p>Make sure you are using the correct Python interpreter by checking your Python path:</p>
+<p>In Linux:</p>
+<pre><code>$ which python
+</code></pre>
+<p>And in Windows use the following command in cmd or Anaconda prompt:</p>
+<pre><code>$ where python
+</code></pre>
+<p>Which should return something like:</p>
+<p>C:\Python36\envs\SDG_11.2.1\python.exe</p>
+<p>Showing your are using the Python from the virtual environment, not the base installation of Python.</p>
+<h2 id="installing-dependencies">Installing dependencies</h2>
+<p>First, ensure you are in the project directory</p>
+<pre><code>$ cd C:\Users\name\project-directory
+</code></pre>
+<p>To install the requirements write</p>
+<pre><code>conda install --file requirements.txt
+</code></pre>
+<p>This may throw an error if you do not have all the packages required</p>
+<pre><code>PackageNotFoundError: The following packages are not available from current channels
+</code></pre>
+<p>If this does, write the following with the package names that the error has shown you are missing:</p>
+<pre><code>pip install packagename
+</code></pre>
+<p>The script should now be set up to use.</p>
+<h2 id="setting-git-configuration">Setting Git configuration</h2>
+<p>To be able to contribute to the project via Git, you will need to add the email and user name associated to your account to the config file</p>
+<pre><code>git config --global user.email "email"
+
+git config --global user.name "username"
+</code></pre>
+<h2 id="running-the-pipeline">Running the pipeline</h2>
+<p><code>src/main.py</code> is the single entry point. Run it from the repository root, using the project virtual environment:</p>
+<pre><code>    PYTHONPATH=src .venv/bin/python src/main.py
+</code></pre>
+<p>It takes two optional arguments:</p>
+<ul>
+<li><code>--countries</code>: comma-separated list of countries, overriding <code>countries</code> in <code>config.yaml</code> (default <code>['eng_wales']</code>). <code>main.py</code> does not run Scotland yet (see the README, Running Scotland), and Northern Ireland inputs are not available yet.</li>
+<li><code>--las</code>: comma-separated LAD11CD codes, to limit the England &amp; Wales run to those local authorities for a quick run:<pre><code>PYTHONPATH=src .venv/bin/python src/main.py --countries eng_wales --las E06000001,E06000002
+</code></pre>
+</li>
+</ul>
+<p>The results table is written to <code>data/data_output/SDG_11.2.1_results.csv</code>. Run <code>src/main.py --help</code> for the argument help text.</p>
+<p>Two settings in <code>config.yaml</code> control the run:</p>
+<ul>
+<li><code>countries</code>: the default country list, used when <code>--countries</code> is not given.</li>
+<li><code>run_timetables</code>: <code>false</code> by default. Set it to <code>true</code> to build the bus and train highly serviced stops. This needs the rail timetable (CIF) files in <code>data/england_train_timetable/</code>, which are downloaded by hand (see <code>data_sources.md</code>).</li>
+</ul>
+<p>A full run is memory heavy, so on Linux wrap it in a systemd scope to cap memory:</p>
+<pre><code>    systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python src/main.py
+</code></pre>
+<p>The stages, and when each is skipped, are listed in <a href="#what-mainpy-runs-in-order">What main.py runs, in order</a>. To force a rebuild of a pre-processing output (for example after changing an input), delete it first:</p>
+<ul>
+<li><code>data/population_estimates/2011/pop_estimate_2011.xlsx</code> rebuilds the population estimates.</li>
+<li><code>data/eng_wales_preprocessed/ew_df.geojson</code> rebuilds the England &amp; Wales pre-processing.</li>
+</ul>
+<h3 id="bus-timetable-download-and-retries">Bus timetable download and retries</h3>
+<p>When <code>auto_download_bus</code> is on and the bus data is more than 7 days old, <code>grab_zip</code> in <code>src/data_ingest.py</code> downloads the BODS zip (about 1.6 GB). Each attempt streams to <code>&lt;zip&gt;.part</code>, which is renamed to the zip name only once the download is complete. Up to 3 attempts are made, with a 10 s then 20 s backoff. Connection errors, timeouts, 5xx responses and downloads shorter than their <code>Content-Length</code> are retried; 4xx responses and malformed URLs are not, and fail at once.</p>
+<h2 id="england-wales-calculation">England &amp; Wales calculation</h2>
+<p><code>src/SDG_eng_wales.py</code> calculates the England &amp; Wales table. <code>main.py</code> calls it with the <code>--las</code> value. You can also run it directly from the repository root:</p>
+<pre><code>    PYTHONPATH=src .venv/bin/python src/SDG_eng_wales.py --las E06000001
+</code></pre>
+<p>Its options are:</p>
+<ul>
+<li><code>--las</code>: comma-separated LAD11CD codes. Default: all local authorities. An unknown code stops the run with an error.</li>
+<li><code>--ew-df</code>: the pre-processed output area file. Default <code>data/eng_wales_preprocessed/ew_df.geojson</code>.</li>
+<li><code>--stops</code>: the NaPTAN stops file. Default <code>data/stops/Stops.feather</code>.</li>
+<li><code>--output</code>: the results CSV. Default <code>data/data_output/SDG_11.2.1_results.csv</code>.</li>
+</ul>
+<p>The calculation works as follows:</p>
+<ul>
+<li><strong>Stops used.</strong> Stops with status active, pending or new are kept. Bus and coach stop types (<code>BCE</code>, <code>BST</code>, <code>BCQ</code>, <code>BCS</code>, <code>BCT</code>) are low capacity, with a 500 m buffer. Rail, metro and tram stop types (<code>RSE</code>, <code>RLY</code>, <code>RPL</code>, <code>TMU</code>, <code>MET</code>, <code>PLT</code>) are high capacity, with a 1,000 m buffer. Stops with any other StopType, or without coordinates, are dropped and the counts are logged.</li>
+<li><strong>Highly serviced stops.</strong> With <code>use_highly_serviced: true</code> (the default), only bus and rail stops that are in the two highly serviced outputs are used. Tram, metro and light rail stops are always used. Coach stops are dropped. Set it to <code>false</code> for an all-stops comparison. See <a href="../method_timetable/">Highly serviced stops</a>.</li>
+<li><strong>Served.</strong> An output area counts as served if its population-weighted centroid lies within the buffer of any stop. Distances are straight-line in EPSG:27700, and a centroid exactly on the buffer edge counts as served. The local authority a stop belongs to does not matter.</li>
+<li><strong>Stops file.</strong> If <code>data/stops/Stops.feather</code> does not exist and <code>--stops</code> is not given, the NaPTAN extract is downloaded from the <code>naptan_api</code> URL in <code>config.yaml</code> and saved there. Otherwise the existing file is read.</li>
+</ul>
+<p>The output is in long format, with one set of rows per local authority: the total population, the served and unserved counts and their percentages, then the same for each breakdown (sex, urban/rural, disability status and age).</p>
+<p><strong>Disability breakdown: population base.</strong> The disability counts come from the 2011 census table QS303 (usual residents). Day-to-day activities limited a lot or a little count as Disabled, and not limited counts as Non-disabled. The local authority total and the sex, age and urban/rural breakdowns use the ONS mid-2011 population estimates. The two bases differ slightly, so Disabled + Non-disabled can differ from the total. For example, England &amp; Wales has 56,075,912 census usual residents against 56,170,927 where the mid-2011 OA estimates sum to 56,170,927 (about 0.17 %), and Hartlepool has 92,028 against 92,088. Each disability percentage uses its own disability counts as the denominator, so the percentages are internally consistent. The counts are not rescaled to the mid-2011 total. See <a href="../data_quality/#disability-data">Disability Data</a> in the data quality notes.</p>
+<p>A one-authority run (Hartlepool, <code>E06000001</code>) takes about 20 seconds. A full England &amp; Wales run (348 LAs) takes about 45 seconds and peaks at about 0.7 GB.</p>
+<h2 id="population-estimates-2011">Population estimates (2011)</h2>
+<p>The 2011 population estimates are built from the archived ONS output area estimates (mid-2002 to mid-2012, one <code>.xls</code> workbook per English region and Wales). This runs locally; there is no cloud bucket.</p>
+<ol>
+<li>Make sure the workbooks are in place. <code>scripts/fetch_data.py</code> downloads them to <code>data/population_estimates/2002-2012/</code> (see <code>data_sources.md</code> in the repository root).</li>
+<li>From the repository root, run the pre-processing module:<pre><code>PYTHONPATH=src .venv/bin/python -m pre_processing.pop_estimates_pre_process
+</code></pre>
+</li>
+</ol>
+<p>The module loads <code>config.yaml</code> from the current directory, so it must be started from the repository root.</p>
+<ol>
+<li>The output is <code>data/population_estimates/2011/pop_estimate_2011.xlsx</code>, with the sheets <code>Mid-2011 Persons</code>, <code>Mid-2011 Males</code> and <code>Mid-2011 Females</code>.</li>
+</ol>
+<p>The run takes about 27 minutes and peaks at about 1.5 GB of memory. To cap memory on Linux, wrap it in a systemd scope:</p>
+<pre><code>    systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python -m pre_processing.pop_estimates_pre_process
+</code></pre>
+<p>The parsed sheets are cached in <code>data/population_estimates/2002-2012/pop_est_2002-2012.db</code>, keyed by file name and year, so a rerun skips the slow parsing. Delete that <code>.db</code> file to force a re-parse, for example if ONS republishes a workbook.</p>
+<h2 id="england-wales-pre-processing">England &amp; Wales pre-processing</h2>
+<p><code>pre_processing/eng_wales_pre_process.py</code> builds the England &amp; Wales 2011 inputs from the files listed in <code>data_sources.md</code>. It needs <code>data/population_estimates/2011/pop_estimate_2011.xlsx</code>, so run the population estimates step above first. Importing the module has no side effects; <code>main()</code> does the work.</p>
+<p>From the repository root:</p>
+<pre><code>    PYTHONPATH=src .venv/bin/python -m pre_processing.eng_wales_pre_process
+</code></pre>
+<p>It writes to <code>data/eng_wales_preprocessed/</code>:</p>
+<ul>
+<li><code>ew_df.geojson</code>: one row per output area (OA11CD, LAD11CD, LAD11NM, population counts, 5-year age bins and 90+, disability status, urban/rural class), with centroid geometry in EPSG:27700.</li>
+<li><code>ew_la_df.geojson</code>: the same at local authority level.</li>
+<li><code>ew_disability_df.feather</code>: disability counts.</li>
+<li><code>stops_geo_df.geojson</code>: only written when the highly-serviced stop files exist (<code>data/england_*_timetable/*highly_serviced_stops*</code>, from the timetable scripts). Otherwise a warning is logged and this file is skipped.</li>
+</ul>
+<p>A real run takes about 15 minutes and peaks at about 0.9 GB. To cap memory on Linux:</p>
+<pre><code>    systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python -m pre_processing.eng_wales_pre_process
+</code></pre>
+<h2 id="reading-input-tables-csv-or-excel">Reading input tables (CSV or Excel)</h2>
+<p>The Scotland and Northern Ireland inputs come from publishers who ship a mix of CSV and Excel,
+often with title lines above the header. <code>src/data_ingest.py</code> reads both formats with the same
+functions, so a publisher switching from CSV to Excel does not need a code change. The file
+locations and reader options live in the <code>inputs:</code> block of <code>config.yaml</code>.</p>
+<h3 id="read_table">read_table</h3>
+<pre><code>di.read_table(path, sheet=None, skiprows=None, header=0, usecols=None,
+              dtype=None, thousands=',', na_values=None, skipfooter=0)
+</code></pre>
+<ul>
+<li><strong>File type</strong> is chosen by extension: <code>.csv</code>, <code>.xlsx</code> (openpyxl) or <code>.xls</code> (xlrd). Any other
+  extension raises <code>ValueError</code>.</li>
+<li><strong>Sheets:</strong> <code>sheet</code> is a sheet name or a 0-based index. A workbook with more than one sheet
+  needs <code>sheet</code>; without it, <code>read_table</code> raises <code>ValueError</code> listing the sheet names. <code>sheet</code> is
+  ignored for CSV.</li>
+<li><strong>Memory:</strong> only the named sheet is read. Other sheets are not parsed. Use <code>usecols</code> to keep
+  only the columns you need.</li>
+<li><strong>Title and note lines:</strong> <code>skiprows</code> drops lines above the header, <code>header</code> says which row
+  (after <code>skiprows</code>) holds the column names, and <code>skipfooter</code> drops note lines at the bottom.
+  Blank lines do not count towards <code>skipfooter</code>, so check the last rows of the table after
+  changing it.</li>
+<li><strong>Numbers:</strong> <code>thousands</code> (default <code>,</code>) lets <code>1,200</code> read as 1200. <code>na_values</code> adds extra
+  strings to treat as missing. <code>"-"</code> is <strong>not</strong> treated as missing; the readers below turn it
+  into 0 where the column is a count.</li>
+<li><strong>Encoding (CSV):</strong> UTF-8 is tried first, then ISO-8859-1.</li>
+</ul>
+<h3 id="find_header_row">find_header_row</h3>
+<pre><code>di.find_header_row(path, sheet, first_col_label)
+</code></pre>
+<p>Returns the 0-based row number of the header, so there is no need to count title lines by hand.
+Pass the result to <code>read_table</code> as <code>skiprows</code>.</p>
+<ul>
+<li><code>first_col_label</code> is the text of the header's first cell (spaces at the ends are ignored).</li>
+<li><strong>The empty label <code>""</code></strong> matches the first row whose first cell is empty and which has at least
+  one other non-empty cell. Use this for NRS standard CSVs, whose header row starts with a blank
+  cell (for example <code>,All people,Males,Females</code>) after four title lines and a blank line.</li>
+<li>For CSV and <code>.xlsx</code>, rows are read one at a time, so the whole file is not loaded to find the
+  header.</li>
+<li>Raises <code>ValueError</code> if no row matches.</li>
+</ul>
+<h3 id="input_spec-and-the-inputs-block">input_spec and the <code>inputs:</code> block</h3>
+<p><code>config.yaml</code> has one <code>inputs:</code> entry per file that the Scotland and NI pipelines read. Each entry
+has a <code>path</code> (relative to the repo root) and, where they apply, a <code>sheet</code> (Excel only),
+<code>skiprows</code> and <code>skipfooter</code>:</p>
+<pre><code>inputs:
+  ni_age: {path: data/census-2011-qs103ni.xlsx, sheet: SA, skiprows: 5}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>File</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sc_usual_pop</code></td>
+<td><code>data/KS101SC.csv</code></td>
+<td><code>SDG_scotland.py</code></td>
+</tr>
+<tr>
+<td><code>sc_age</code></td>
+<td><code>data/QS103_scotland_age.csv</code></td>
+<td><code>SDG_scotland.py</code></td>
+</tr>
+<tr>
+<td><code>sc_disability</code></td>
+<td><code>data/disability_status/QS303_scotland.csv</code></td>
+<td><code>SDG_scotland.py</code></td>
+</tr>
+<tr>
+<td><code>sc_urban_rural</code></td>
+<td><code>data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv</code></td>
+<td><code>SDG_scotland.py</code></td>
+</tr>
+<tr>
+<td><code>sc_mid2011</code></td>
+<td><code>data/population_estimates/scotland/nrs-mye-time-series.xlsx</code> (sheet <code>Table 1</code>)</td>
+<td><code>SDG_scotland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_usual_pop</code></td>
+<td><code>data/ni_raw/census-2011-ks101ni.xlsx</code> (sheet <code>SA</code>)</td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_age</code></td>
+<td><code>data/census-2011-qs103ni.xlsx</code> (sheet <code>SA</code>)</td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_disability</code></td>
+<td><code>data/ni_raw/census-2011-qs303ni.xlsx</code> (sheet <code>SA</code>)</td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_population_estimates</code></td>
+<td><code>data/ni_raw/SAPE20-SA-Totals.xlsx</code> (sheet <code>Flat</code>)</td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_oa_to_sa</code></td>
+<td><code>data/ni_raw/Look-up Tables_0.xlsx</code> (sheet <code>SA2011</code>)</td>
+<td>not read by <code>SDG_northern_ireland.py</code> any more</td>
+</tr>
+<tr>
+<td><code>ni_sa_to_lgd</code></td>
+<td><code>data/ni_raw/11DC_Lookup_1_0.xls</code> (sheet <code>SA2011_2_LGD2014</code>)</td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_sa_shapefile</code></td>
+<td><code>data/ni_raw/SA2011_shapefile/SA2011.shp</code> (<code>X_COORD</code>, <code>Y_COORD</code>)</td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_bus_highly_serviced</code></td>
+<td><code>data/ni_timetable/ni_bus_highly_serviced_stops.feather</code></td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+<tr>
+<td><code>ni_train_highly_serviced</code></td>
+<td><code>data/ni_timetable/ni_train_highly_serviced_stops.feather</code></td>
+<td><code>SDG_northern_ireland.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>input_spec(config, key)</code> returns the path and a dict of the <code>sheet</code>, <code>skiprows</code> and <code>skipfooter</code>
+options that are set for that key. The pipelines pass both to a reader:</p>
+<pre><code>census_path, census_opts = di.input_spec(config, "ni_usual_pop")
+census_ni_df = di.read_ni_usual_pop(census_path, **census_opts)
+</code></pre>
+<p>An unknown key raises <code>KeyError</code>.</p>
+<p><strong>To use a new download,</strong> change <code>path</code> (and <code>sheet</code>, for a workbook) to the file as published,
+and check that <code>skiprows</code> and <code>skipfooter</code> still match its title and note lines. No hand
+conversion to CSV is needed. The Scottish urban/rural file is the exception so far: it is a CSV
+made from the NRS <code>.xlsx</code> (see <code>data_sources.md</code>), so pointing <code>sc_urban_rural</code> at the original
+would also need a <code>sheet:</code> added, and that sheet name has not been recorded yet.</p>
+<h3 id="named-readers">Named readers</h3>
+<p>Each reader takes a path plus any <code>read_table</code> options (normally the ones from <code>input_spec</code>).
+The other Scotland and NI readers (<code>read_usual_pop_scotland</code>, <code>read_scottish_age</code>,
+<code>read_ni_age_df</code>, and the urban/rural readers) take the same options.</p>
+<table>
+<thead>
+<tr>
+<th>Reader</th>
+<th>Reads</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read_disability_scotland(path, **opts)</code></td>
+<td>Scotland QS303 disability table</td>
+<td><code>OA11CD</code> plus <code>disab_ltd_lot</code>, <code>disab_ltd_little</code> and <code>disab_not_ltd</code> as integers. The Scotland total row is dropped. Defaults: <code>skiprows=4</code>, <code>skipfooter=4</code>.</td>
+</tr>
+<tr>
+<td><code>read_disability_ni(path, sheet="SA", **opts)</code></td>
+<td>NI QS303 disability table</td>
+<td>The same four columns, with <code>SA Code</code> renamed to <code>OA11CD</code>. Raises <code>ValueError</code> if there is no <code>SA Code</code> column. Default: <code>skiprows=5</code>.</td>
+</tr>
+<tr>
+<td><code>read_ni_usual_pop(path, **opts)</code></td>
+<td>NI KS101NI usual residents</td>
+<td><code>SA Code</code>, <code>All usual residents</code>, <code>Males</code> and <code>Females</code> as numbers (text that is not a number becomes missing).</td>
+</tr>
+<tr>
+<td><code>read_ni_population_estimates(path, year, **opts)</code></td>
+<td>NI small area mid-year estimates (<code>Flat</code> sheet)</td>
+<td><code>Area_Code</code>, and one column named for the year (for example <code>"2011"</code>) with that year's mid-year estimate. Only rows for <code>year</code> are kept.</td>
+</tr>
+<tr>
+<td><code>read_ni_oa_to_sa(path, **opts)</code></td>
+<td>2001 OA to 2011 small area lookup (<code>SA2011</code> sheet)</td>
+<td><code>SA2011</code> and <code>COA2001_1</code> (the first 2001 OA of each small area), one row per small area. Raises <code>ValueError</code> if a small area appears twice.</td>
+</tr>
+<tr>
+<td><code>read_ni_sa_to_lgd(path, **opts)</code></td>
+<td>2011 small area to local government district lookup (<code>.xls</code>)</td>
+<td>The sheet as read, with <code>SA2011</code>, <code>LGD2014</code> and <code>LGD2014NAME</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="limitations-found-in-task-16">Limitations found in TASK-16</h3>
+<p>Notes to move into a limitations page when one exists. Remove this list once they are dealt with.</p>
+<ul>
+<li>NISRA small area centroids are geographically weighted, not population weighted. Whether to
+  switch is a decision still open (TASK-11).</li>
+<li>The NI stop lists (Translink bus stops and NIR rail stations) are current (2024-2026), not 2011.</li>
+<li>The NI OA to SA lookup (<code>Look-up Tables_0.xlsx</code>, sheet <code>SA2011</code>) has a placeholder row with
+  code <code>000000000</code>. It is not a real small area. <code>read_ni_oa_to_sa</code> does not filter it out, so
+  filter it before any merge that counts people.</li>
+</ul>
+<h2 id="what-mainpy-runs-in-order">What main.py runs, in order</h2>
+<p><code>src/main.py</code> runs these stages in the order given below, from the repository root. Each per-stage section above is the reference for running that stage on its own.</p>
+<ol>
+<li><strong>Data check.</strong> The same check as <code>python scripts/fetch_data.py --check</code>. If any automatic input is missing, it lists the missing files and exits with status 1, and nothing else runs. Fetch the data first (see <code>data_sources.md</code>).</li>
+<li><strong>Timetables</strong> (only if <code>run_timetables: true</code> in <code>config.yaml</code>). Runs the <code>time_table</code> scripts below, unless the highly serviced stop files already exist:<ul>
+<li><code>time_table/SDG_bus_timetable.py</code></li>
+<li><code>time_table/SDG_train_timetable.py</code></li>
+</ul>
+</li>
+<li><strong>Population estimates</strong> (skipped if <code>data/population_estimates/2011/pop_estimate_2011.xlsx</code> exists). See <a href="#population-estimates-2011">Population estimates (2011)</a>.</li>
+<li><strong>England &amp; Wales pre-processing</strong> (skipped if <code>data/eng_wales_preprocessed/ew_df.geojson</code> exists). See <a href="#england-wales-pre-processing">England &amp; Wales pre-processing</a>.</li>
+<li><strong>Country pipelines</strong>, one per country in <code>countries</code> (or <code>--countries</code>), writing <code>data/data_output/SDG_11.2.1_results.csv</code>. England &amp; Wales runs <code>src/SDG_eng_wales.py</code>; see <a href="#england-wales-calculation">England &amp; Wales calculation</a>. The Scotland pipeline (<code>SDG_scotland.py</code>) is not run by <code>main.py</code> yet, and the Northern Ireland pipeline (<code>SDG_northern_ireland.py</code>) is not available yet.</li>
+</ol>
+<h2 id="join-coverage">Join coverage</h2>
+<p>Each join that could silently drop rows reports how many of its left keys found a match. The run writes <code>data/data_output/join_coverage.csv</code> (one row per join) and, for the bus stop join, a per-group CSV beside it. Each join has a minimum match rate under <code>join_coverage:</code> in <code>config.yaml</code>; a rate below it stops the run with <code>JoinCoverageError</code>, naming the join. The joins, the output columns and the current minimums are in <a href="../join_coverage/">Join Coverage</a>.</p>
+<h2 id="uk-table">UK table</h2>
+<p><code>src/uk_table.py</code> combines the England and Wales, Scotland and Northern Ireland results into
+<code>data/data_output/SDG_11.2.1_UK_2011.csv</code>. Run <code>python src/uk_table.py</code> from the repo root.</p>
+<ul>
+<li><strong>Inputs:</strong> <code>SDG_11.2.1_results.csv</code> (E&amp;W), <code>SC_results.csv</code> and <code>NI_results.csv</code>, all in
+  <code>data/data_output/</code> (override with <code>--ew</code>, <code>--scotland</code>, <code>--ni</code>, <code>--output</code>). A missing file is
+  skipped with a warning.</li>
+<li><strong>Columns:</strong> a <code>Nation</code> column first, then the usual 11 output columns, the same for every
+  nation. A breakdown column a nation lacks is added blank (NI has no urban/rural split).</li>
+<li><strong>Nation totals:</strong> rows with a blank <code>Local Authority</code>, summed from LA counts, with percentages
+  recomputed from the counts (never averaged). Input tables must not already contain such rows.</li>
+<li><strong>UK rows (<code>Nation</code> = <code>UK</code>):</strong> summed served and unserved counts over summed population, then
+  the percentage is computed from those.</li>
+<li><strong>Gaps:</strong> if a nation lacks a breakdown, or a nation file is missing, the UK value for it is
+  blank (not 0), because a partial figure would describe only part of the UK.</li>
+</ul>
+<h2 id="sdg-format-output">SDG format output</h2>
+<p><code>src/sdg_format.py</code> rewrites the UK table in the layout the SDG data team uses on sdgdata.gov.uk
+(open-sdg). Run <code>python src/sdg_format.py</code> from the repo root. It reads
+<code>data/data_output/SDG_11.2.1_UK_2011.csv</code> and writes <code>indicator_11-2-1.csv</code> and
+<code>indicator_11-2-1.xlsx</code> (same content, sheet 1) to <code>data/data_output/sdg_format/</code> (override with
+<code>--input</code> and <code>--outdir</code>). The existing UK table CSV is kept unchanged.</p>
+<ul>
+<li><strong>Format:</strong> checked against <code>ONSdigital/sdg-data</code> <code>indicator_11-1-1.csv</code>, whose header is
+  <code>Year,Series,Units,&lt;breakdowns&gt;,Observation status,GeoCode,Value</code>.</li>
+<li><strong>Columns:</strong> <code>Year</code>, <code>Series</code>, <code>Units</code>, <code>Country</code>, <code>Local authority</code>, <code>Sex</code>, <code>Age</code>,
+  <code>Disability status</code>, <code>Urban or rural</code>, <code>Observation status</code>, <code>Value</code>. One row per breakdown
+  combination.</li>
+<li><strong>GeoCode:</strong> omitted, because the results carry no local authority codes.</li>
+<li><strong>Rows:</strong> served percentages only. Counts and unserved rows are not written.</li>
+<li><strong>Blanks:</strong> a breakdown that does not apply is blank, never <code>Total</code> or <code>UK</code>. The UK headline
+  row and UK breakdown rows have a blank <code>Country</code>; nation rows have <code>Country</code> set and a blank
+  <code>Local authority</code>.</li>
+<li><strong>Missing values:</strong> rows whose <code>Value</code> is missing are omitted, so a UK figure for a breakdown
+  that a nation lacks does not appear.</li>
+<li><strong>Units and status:</strong> <code>Units</code> is <code>Percentage (%)</code>; <code>Series</code> is one constant string ending
+  <code>(%)</code>; <code>Observation status</code> is <code>Normal value</code> on every row.</li>
+<li><strong>Publication status:</strong> indicator 11.2.1 has no data on sdgdata.gov.uk, and UK uploads have been
+  paused since September 2023. This output is prepared for when they resume, not yet published.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../existing_code_errors/" class="btn btn-neutral float-left" title="Known Errors in the Original Code"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../main/" class="btn btn-neutral float-right" title="Main">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../existing_code_errors/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../main/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>SDG NI - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "SDG NI";
+        var mkdocs_page_input_path = "SDG_NI.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Code Reference</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">SDG NI</a>
+    <ul class="current">
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developers Guide</li>
+          <li class="breadcrumb-item">Code Reference</li>
+      <li class="breadcrumb-item active">SDG NI</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/SDG_NI.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <p>Technical documentation for the SDG_NI module. Any docstrings in this file are automatically copied to this page.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="src.SDG_northern_ireland"></a>
+    <div class="doc doc-contents first">
+
+        <p>Northern Ireland SDG 11.2.1 calculation.</p>
+<p>A small area (SA) is served if its centroid lies inside (or on the edge of) the buffer of ANY stop:
+500 m around bus stops, 1000 m around rail stations, straight line in EPSG:27700. The stop's own
+local government district is irrelevant.</p>
+<p>Population base is the NISRA small area mid-2011 estimate (SAPE). The 2011 census tables (KS101NI,
+QS103NI, QS303NI) only supply the sex, age and disability shares within each small area, which are
+scaled to the estimate. The centroid of a small area is the geographically weighted X_COORD /
+Y_COORD of the NISRA SA2011 shapefile (Irish Grid, TM65): NISRA publishes no 2011 population
+weighted centroids.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_northern_ireland.build_ni_df" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_ni_df</span><span class="p">(</span><span class="n">usual_pop</span><span class="p">,</span> <span class="n">age_df</span><span class="p">,</span> <span class="n">disability_df</span><span class="p">,</span> <span class="n">sa_to_lgd</span><span class="p">,</span> <span class="n">centroids</span><span class="p">,</span> <span class="n">sape</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Join the census tables, lookup, centroids and SAPE into one row per small area.</p>
+<p>Joins are by small area code. pop_count is the SAPE mid-2011 estimate; every census count
+(sex, age bin, disabled) is scaled by SAPE / census total of its small area and non-disabled
+is the remainder, so each breakdown sums to pop_count. Scaled counts are floats, not rounded.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>usual_pop</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>read_ni_usual_pop output.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>age_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>read_ni_age_df output (index "SA Code", columns "0".."100").</p>
+              </div>
+            </li>
+            <li>
+              <b><code>disability_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>read_disability_ni output.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>sa_to_lgd</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>read_ni_sa_to_lgd output (SA2011, LGD2014, LGD2014NAME).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>centroids</code></b>
+                  (<code><span title="geopandas.GeoDataFrame">GeoDataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>read_sa_centroids output.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>sape</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>read_ni_population_estimates output ("Area_Code", "2011").</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="geopandas.GeoDataFrame">GeoDataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>OA11CD (the SA code), LGD2014, LGD2014NAME, pop_count, males_pop,
+fem_pop, the 19 age bins, disab_ltd_lot, disab_ltd_little, disab_not_ltd, geometry.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Raises:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="ValueError">ValueError</span></code>
+              –
+              <div class="doc-md-description">
+                <p>if a census small area has no centroid, LGD, SAPE, age or disability row, or
+has a census total of 0 but a SAPE estimate above 0.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_northern_ireland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_ni_df</span><span class="p">(</span><span class="n">usual_pop</span><span class="p">,</span> <span class="n">age_df</span><span class="p">,</span> <span class="n">disability_df</span><span class="p">,</span> <span class="n">sa_to_lgd</span><span class="p">,</span> <span class="n">centroids</span><span class="p">,</span> <span class="n">sape</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Join the census tables, lookup, centroids and SAPE into one row per small area.</span>
+
+<span class="sd">    Joins are by small area code. pop_count is the SAPE mid-2011 estimate; every census count</span>
+<span class="sd">    (sex, age bin, disabled) is scaled by SAPE / census total of its small area and non-disabled</span>
+<span class="sd">    is the remainder, so each breakdown sums to pop_count. Scaled counts are floats, not rounded.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        usual_pop (pd.DataFrame): read_ni_usual_pop output.</span>
+<span class="sd">        age_df (pd.DataFrame): read_ni_age_df output (index "SA Code", columns "0".."100").</span>
+<span class="sd">        disability_df (pd.DataFrame): read_disability_ni output.</span>
+<span class="sd">        sa_to_lgd (pd.DataFrame): read_ni_sa_to_lgd output (SA2011, LGD2014, LGD2014NAME).</span>
+<span class="sd">        centroids (gpd.GeoDataFrame): read_sa_centroids output.</span>
+<span class="sd">        sape (pd.DataFrame): read_ni_population_estimates output ("Area_Code", "2011").</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        gpd.GeoDataFrame: OA11CD (the SA code), LGD2014, LGD2014NAME, pop_count, males_pop,</span>
+<span class="sd">            fem_pop, the 19 age bins, disab_ltd_lot, disab_ltd_little, disab_not_ltd, geometry.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: if a census small area has no centroid, LGD, SAPE, age or disability row, or</span>
+<span class="sd">            has a census total of 0 but a SAPE estimate above 0.</span>
+<span class="sd">    """</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">usual_pop</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SA Code"</span><span class="p">:</span> <span class="s2">"OA11CD"</span><span class="p">,</span> <span class="s2">"All usual residents"</span><span class="p">:</span> <span class="s2">"census_total"</span><span class="p">,</span>
+                                   <span class="s2">"Males"</span><span class="p">:</span> <span class="s2">"census_males"</span><span class="p">,</span> <span class="s2">"Females"</span><span class="p">:</span> <span class="s2">"census_females"</span><span class="p">})</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="s2">"census_total"</span><span class="p">,</span> <span class="s2">"census_males"</span><span class="p">,</span> <span class="s2">"census_females"</span><span class="p">]]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">codes</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"OA11CD"</span><span class="p">]</span>
+
+    <span class="n">lgd</span> <span class="o">=</span> <span class="n">sa_to_lgd</span><span class="p">[[</span><span class="s2">"SA2011"</span><span class="p">,</span> <span class="s2">"LGD2014"</span><span class="p">,</span> <span class="s2">"LGD2014NAME"</span><span class="p">]]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SA2011"</span><span class="p">:</span> <span class="s2">"OA11CD"</span><span class="p">})</span>
+    <span class="n">_require_all</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">lgd</span><span class="p">[</span><span class="s2">"OA11CD"</span><span class="p">],</span> <span class="s2">"local government district"</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">lgd</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">"one_to_one"</span><span class="p">)</span>
+
+    <span class="n">cents</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">centroids</span><span class="p">[[</span><span class="s2">"SA2011"</span><span class="p">,</span> <span class="s2">"geometry"</span><span class="p">]])</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SA2011"</span><span class="p">:</span> <span class="s2">"OA11CD"</span><span class="p">})</span>
+    <span class="n">_require_all</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">cents</span><span class="p">[</span><span class="s2">"OA11CD"</span><span class="p">],</span> <span class="s2">"centroid"</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">cents</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">"one_to_one"</span><span class="p">)</span>
+
+    <span class="n">est</span> <span class="o">=</span> <span class="n">sape</span><span class="p">[[</span><span class="s2">"Area_Code"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">SAPE_YEAR</span><span class="p">)]]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Area_Code"</span><span class="p">:</span> <span class="s2">"OA11CD"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">SAPE_YEAR</span><span class="p">):</span> <span class="s2">"pop_count"</span><span class="p">})</span>
+    <span class="n">_require_all</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">est</span><span class="p">[</span><span class="s2">"OA11CD"</span><span class="p">],</span> <span class="s2">"SAPE mid-2011 estimate"</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">est</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">"one_to_one"</span><span class="p">)</span>
+
+    <span class="n">census_total</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"census_total"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">estimate</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"pop_count"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">unscalable</span> <span class="o">=</span> <span class="p">(</span><span class="n">census_total</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">estimate</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">unscalable</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"small area(s) with a census total of 0 but a SAPE estimate above 0, "</span>
+                         <span class="sa">f</span><span class="s2">"so no breakdown to scale: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">unscalable</span><span class="p">,</span><span class="w"> </span><span class="s1">'OA11CD'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">estimate</span><span class="p">,</span> <span class="n">census_total</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">estimate</span><span class="p">),</span>
+                       <span class="n">where</span><span class="o">=</span><span class="n">census_total</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"pop_count"</span><span class="p">]</span> <span class="o">=</span> <span class="n">estimate</span>
+
+    <span class="n">df</span><span class="p">[</span><span class="s2">"males_pop"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"census_males"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"fem_pop"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"census_females"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span>
+
+    <span class="n">_require_all</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">age_df</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"age row"</span><span class="p">)</span>
+    <span class="n">ages</span> <span class="o">=</span> <span class="n">age_df</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">codes</span><span class="p">)[[</span><span class="nb">str</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">101</span><span class="p">)]]</span>
+    <span class="n">ages</span> <span class="o">=</span> <span class="n">ages</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">AGE_BINS</span><span class="p">):</span>
+        <span class="n">lo</span> <span class="o">=</span> <span class="mi">5</span> <span class="o">*</span> <span class="n">i</span>
+        <span class="n">hi</span> <span class="o">=</span> <span class="mi">101</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"90+"</span> <span class="k">else</span> <span class="n">lo</span> <span class="o">+</span> <span class="mi">5</span>  <span class="c1"># census ages 90 to 100 are "90+"</span>
+        <span class="n">df</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">ages</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="n">lo</span><span class="p">:</span><span class="n">hi</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span>
+
+    <span class="n">disab</span> <span class="o">=</span> <span class="n">disability_df</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"OA11CD"</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"OA11CD"</span><span class="p">)</span>
+    <span class="n">_require_all</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">disab</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"disability row"</span><span class="p">)</span>
+    <span class="n">disab</span> <span class="o">=</span> <span class="n">disab</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">codes</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"disab_ltd_lot"</span><span class="p">]</span> <span class="o">=</span> <span class="n">disab</span><span class="p">[</span><span class="s2">"disab_ltd_lot"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"disab_ltd_little"</span><span class="p">]</span> <span class="o">=</span> <span class="n">disab</span><span class="p">[</span><span class="s2">"disab_ltd_little"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span>
+    <span class="c1"># The table's own not-limited column is ignored: the remainder keeps the sum at pop_count</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"disab_not_ltd"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"pop_count"</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s2">"disab_ltd_lot"</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s2">"disab_ltd_little"</span><span class="p">]</span>
+
+    <span class="n">cols</span> <span class="o">=</span> <span class="p">([</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="s2">"LGD2014"</span><span class="p">,</span> <span class="s2">"LGD2014NAME"</span><span class="p">,</span> <span class="s2">"pop_count"</span><span class="p">,</span> <span class="s2">"males_pop"</span><span class="p">,</span> <span class="s2">"fem_pop"</span><span class="p">]</span>
+            <span class="o">+</span> <span class="n">AGE_BINS</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"disab_ltd_lot"</span><span class="p">,</span> <span class="s2">"disab_ltd_little"</span><span class="p">,</span> <span class="s2">"disab_not_ltd"</span><span class="p">,</span> <span class="s2">"geometry"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">cols</span><span class="p">],</span> <span class="n">geometry</span><span class="o">=</span><span class="s2">"geometry"</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">centroids</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_northern_ireland.calculate" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">calculate</span><span class="p">(</span><span class="n">ni_df</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">las</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">bus_hss</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">train_hss</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Calculate the Northern Ireland results table. No file IO.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>ni_df</code></b>
+                  (<code><span title="geopandas.GeoDataFrame">GeoDataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>one row per small area with centroid geometry (EPSG:27700),
+LGD2014/LGD2014NAME and the population, age and disability columns (build_ni_df).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>stops_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>Easting, Northing, capacity_type ("low"/"high") (load_stops).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>config</code></b>
+                  (<code><span title="dict">dict</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>config.yaml (buffers, calculation_year, use_highly_serviced).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>las</code></b>
+                  (<code><span title="list">list</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>LGD2014 codes to calculate. Defaults to all.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>bus_hss</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>NI bus highly serviced stops (ATCOCode, Easting,
+Northing). Used as the low capacity stops instead of stops_df.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>train_hss</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>NI rail highly serviced stops, the high capacity
+stops. Both are required when config["use_highly_serviced"] is true; they are
+ignored otherwise.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>long-format results in data_output.reorder_final_df order.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_northern_ireland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="n">ni_df</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">las</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">bus_hss</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">train_hss</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Calculate the Northern Ireland results table. No file IO.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        ni_df (gpd.GeoDataFrame): one row per small area with centroid geometry (EPSG:27700),</span>
+<span class="sd">            LGD2014/LGD2014NAME and the population, age and disability columns (build_ni_df).</span>
+<span class="sd">        stops_df (pd.DataFrame): Easting, Northing, capacity_type ("low"/"high") (load_stops).</span>
+<span class="sd">        config (dict): config.yaml (buffers, calculation_year, use_highly_serviced).</span>
+<span class="sd">        las (list, optional): LGD2014 codes to calculate. Defaults to all.</span>
+<span class="sd">        bus_hss (pd.DataFrame, optional): NI bus highly serviced stops (ATCOCode, Easting,</span>
+<span class="sd">            Northing). Used as the low capacity stops instead of stops_df.</span>
+<span class="sd">        train_hss (pd.DataFrame, optional): NI rail highly serviced stops, the high capacity</span>
+<span class="sd">            stops. Both are required when config["use_highly_serviced"] is true; they are</span>
+<span class="sd">            ignored otherwise.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: long-format results in data_output.reorder_final_df order.</span>
+<span class="sd">    """</span>
+    <span class="n">stop_points</span><span class="p">,</span> <span class="n">stop_distance</span> <span class="o">=</span> <span class="n">_stop_points</span><span class="p">(</span><span class="n">stops_df</span><span class="p">,</span> <span class="n">bus_hss</span><span class="p">,</span> <span class="n">train_hss</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">las</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">unknown</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">las</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">ni_df</span><span class="p">[</span><span class="s2">"LGD2014"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"LGD2014 not found in ni_df: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">ni_df</span> <span class="o">=</span> <span class="n">ni_df</span><span class="p">[</span><span class="n">ni_df</span><span class="p">[</span><span class="s2">"LGD2014"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">las</span><span class="p">)]</span>
+    <span class="n">ni_df</span> <span class="o">=</span> <span class="n">ni_df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">served</span> <span class="o">=</span> <span class="n">ew</span><span class="o">.</span><span class="n">_served_mask</span><span class="p">(</span><span class="n">ni_df</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">stop_points</span><span class="p">,</span> <span class="n">stop_distance</span><span class="p">)</span>
+
+    <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">la_idx</span> <span class="ow">in</span> <span class="n">ni_df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"LGD2014"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">la_pop</span> <span class="o">=</span> <span class="n">ni_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">la_idx</span><span class="p">]</span>
+        <span class="n">la_name</span> <span class="o">=</span> <span class="n">la_pop</span><span class="p">[</span><span class="s2">"LGD2014NAME"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Processing: </span><span class="si">{</span><span class="n">la_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_la_results</span><span class="p">(</span><span class="n">la_pop</span><span class="p">,</span> <span class="n">served</span><span class="p">[</span><span class="n">la_idx</span><span class="p">],</span> <span class="n">la_name</span><span class="p">))</span>
+
+    <span class="c1"># Stack by disaggregation, as the output has always been ordered</span>
+    <span class="n">final</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">group</span><span class="p">)</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">frames</span><span class="p">)])</span>
+    <span class="n">final</span><span class="p">[</span><span class="s2">"Year"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"calculation_year"</span><span class="p">])</span>
+    <span class="n">final</span><span class="p">[</span><span class="s2">"Urban/Rural"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span>  <span class="c1"># NI has no urban/rural split</span>
+    <span class="n">final</span> <span class="o">=</span> <span class="n">final</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">do</span><span class="o">.</span><span class="n">reorder_final_df</span><span class="p">(</span><span class="n">final</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_northern_ireland.load_ni_df" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">load_ni_df</span><span class="p">(</span><span class="n">config</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the NI inputs named in config and build the small area table (see build_ni_df).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_northern_ireland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_ni_df</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read the NI inputs named in config and build the small area table (see build_ni_df)."""</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"ni_usual_pop"</span><span class="p">)</span>
+    <span class="n">usual_pop</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_ni_usual_pop</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"ni_age"</span><span class="p">)</span>
+    <span class="n">age_df</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_ni_age_df</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"ni_disability"</span><span class="p">)</span>
+    <span class="n">disability_df</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_disability_ni</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"ni_sa_to_lgd"</span><span class="p">)</span>
+    <span class="n">sa_to_lgd</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_ni_sa_to_lgd</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"ni_population_estimates"</span><span class="p">)</span>
+    <span class="n">sape</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_ni_population_estimates</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">SAPE_YEAR</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"ni_sa_shapefile"</span><span class="p">)</span>
+    <span class="n">centroids</span> <span class="o">=</span> <span class="n">read_sa_centroids</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">build_ni_df</span><span class="p">(</span><span class="n">usual_pop</span><span class="p">,</span> <span class="n">age_df</span><span class="p">,</span> <span class="n">disability_df</span><span class="p">,</span> <span class="n">sa_to_lgd</span><span class="p">,</span> <span class="n">centroids</span><span class="p">,</span> <span class="n">sape</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_northern_ireland.load_stops" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">load_stops</span><span class="p">(</span><span class="n">bus_path</span><span class="p">,</span> <span class="n">train_path</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the Translink stop lists as stops in EPSG:27700.</p>
+<p>Bus stops use Latitude / Longitude (WGS84); the file's own Irish Grid columns are ignored.
+Rail stations use Easting / Northing (Irish Grid, TM65), only Type "R" kept. Rows without
+coordinates are dropped.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>Easting, Northing and capacity_type ("low" bus, "high" rail).</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_northern_ireland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_stops</span><span class="p">(</span><span class="n">bus_path</span><span class="p">,</span> <span class="n">train_path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read the Translink stop lists as stops in EPSG:27700.</span>
+
+<span class="sd">    Bus stops use Latitude / Longitude (WGS84); the file's own Irish Grid columns are ignored.</span>
+<span class="sd">    Rail stations use Easting / Northing (Irish Grid, TM65), only Type "R" kept. Rows without</span>
+<span class="sd">    coordinates are dropped.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: Easting, Northing and capacity_type ("low" bus, "high" rail).</span>
+<span class="sd">    """</span>
+    <span class="n">bus</span> <span class="o">=</span> <span class="n">_read_stop_csv</span><span class="p">(</span><span class="n">bus_path</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Latitude"</span><span class="p">,</span> <span class="s2">"Longitude"</span><span class="p">])</span>
+    <span class="n">bus</span> <span class="o">=</span> <span class="n">bus</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">east</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">_WGS84</span><span class="p">,</span> <span class="n">_BNG</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span>
+        <span class="n">bus</span><span class="p">[</span><span class="s2">"Longitude"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">bus</span><span class="p">[</span><span class="s2">"Latitude"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="n">bus_stops</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Easting"</span><span class="p">:</span> <span class="n">east</span><span class="p">,</span> <span class="s2">"Northing"</span><span class="p">:</span> <span class="n">north</span><span class="p">,</span> <span class="s2">"capacity_type"</span><span class="p">:</span> <span class="s2">"low"</span><span class="p">})</span>
+
+    <span class="n">train</span> <span class="o">=</span> <span class="n">_read_stop_csv</span><span class="p">(</span><span class="n">train_path</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Type"</span><span class="p">,</span> <span class="s2">"Easting"</span><span class="p">,</span> <span class="s2">"Northing"</span><span class="p">])</span>
+    <span class="n">train</span> <span class="o">=</span> <span class="n">train</span><span class="p">[</span><span class="n">train</span><span class="p">[</span><span class="s2">"Type"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"R"</span><span class="p">]</span>
+    <span class="n">xy</span> <span class="o">=</span> <span class="n">train</span><span class="p">[[</span><span class="s2">"Easting"</span><span class="p">,</span> <span class="s2">"Northing"</span><span class="p">]]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">east</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">_IRISH_GRID</span><span class="p">,</span> <span class="n">_BNG</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span>
+        <span class="n">xy</span><span class="p">[</span><span class="s2">"Easting"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">xy</span><span class="p">[</span><span class="s2">"Northing"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="n">train_stops</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Easting"</span><span class="p">:</span> <span class="n">east</span><span class="p">,</span> <span class="s2">"Northing"</span><span class="p">:</span> <span class="n">north</span><span class="p">,</span> <span class="s2">"capacity_type"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">})</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Stops read: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bus_stops</span><span class="p">)</span><span class="si">}</span><span class="s2"> bus (low capacity), "</span>
+          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_stops</span><span class="p">)</span><span class="si">}</span><span class="s2"> rail (high capacity)"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">bus_stops</span><span class="p">,</span> <span class="n">train_stops</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_northern_ireland.main" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">main</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the inputs, run calculate and write the results CSV.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_northern_ireland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read the inputs, run calculate and write the results CSV."""</span>
+    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">_parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+    <span class="n">las</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">las</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">las</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="n">bus_hss</span> <span class="o">=</span> <span class="n">train_hss</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">CONFIG</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"use_highly_serviced"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="n">bus_hss</span><span class="p">,</span> <span class="n">train_hss</span> <span class="o">=</span> <span class="n">_read_highly_serviced</span><span class="p">()</span>
+
+    <span class="n">ni_df</span> <span class="o">=</span> <span class="n">load_ni_df</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">)</span>
+    <span class="n">stops_df</span> <span class="o">=</span> <span class="n">load_stops</span><span class="p">(</span><span class="n">BUS_STOPS_PATH</span><span class="p">,</span> <span class="n">TRAIN_STOPS_PATH</span><span class="p">)</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">calculate</span><span class="p">(</span><span class="n">ni_df</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">,</span> <span class="n">CONFIG</span><span class="p">,</span> <span class="n">las</span><span class="o">=</span><span class="n">las</span><span class="p">,</span> <span class="n">bus_hss</span><span class="o">=</span><span class="n">bus_hss</span><span class="p">,</span> <span class="n">train_hss</span><span class="o">=</span><span class="n">train_hss</span><span class="p">)</span>
+
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="p">)),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time taken is </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_time</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> seconds"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_northern_ireland.read_sa_centroids" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">read_sa_centroids</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the SA2011 shapefile as one centroid point per small area in EPSG:27700.</p>
+<p>The point is the shapefile's X_COORD / Y_COORD attribute pair (geographically weighted
+centroid, TM65 Irish Grid EPSG:29900) transformed to British National Grid. The polygon
+geometry is not used.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>path</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>the path of the NISRA SA2011 .shp file.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="geopandas.GeoDataFrame">GeoDataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>column SA2011 and a Point geometry (EPSG:27700).</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_northern_ireland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_sa_centroids</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read the SA2011 shapefile as one centroid point per small area in EPSG:27700.</span>
+
+<span class="sd">    The point is the shapefile's X_COORD / Y_COORD attribute pair (geographically weighted</span>
+<span class="sd">    centroid, TM65 Irish Grid EPSG:29900) transformed to British National Grid. The polygon</span>
+<span class="sd">    geometry is not used.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        path (str): the path of the NISRA SA2011 .shp file.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        gpd.GeoDataFrame: column SA2011 and a Point geometry (EPSG:27700).</span>
+<span class="sd">    """</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">"X_COORD"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">"Y_COORD"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">no_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">no_coords</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"SA2011 shapefile has no X_COORD/Y_COORD for: "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">no_coords</span><span class="p">,</span><span class="w"> </span><span class="s1">'SA2011'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">east</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">_IRISH_GRID</span><span class="p">,</span> <span class="n">_BNG</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">({</span><span class="s2">"SA2011"</span><span class="p">:</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"SA2011"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()},</span>
+                            <span class="n">geometry</span><span class="o">=</span><span class="n">shapely</span><span class="o">.</span><span class="n">points</span><span class="p">(</span><span class="n">east</span><span class="p">,</span> <span class="n">north</span><span class="p">),</span> <span class="n">crs</span><span class="o">=</span><span class="n">_BNG</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../geospatial_mods/" class="btn btn-neutral float-left" title="Geospatial mods"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../SDG_scotland/" class="btn btn-neutral float-right" title="SDG scotland">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../geospatial_mods/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../SDG_scotland/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Known Errors in the Original Code - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Known Errors in the Original Code";
+        var mkdocs_page_input_path = "existing_code_errors.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Known Errors in the Original Code</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#calculation-affects-the-indicator">Calculation (affects the indicator)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#data-loading-and-plumbing-crashes-or-silent-misreads">Data loading and plumbing (crashes or silent misreads)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#found-not-yet-fixed">Found, not yet fixed</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Known Errors in the Original Code</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/existing_code_errors.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="mistakes-found-in-the-original-code">Mistakes found in the original code</h1>
+<p>A running log of errors found in the inherited ONS code (and its unfinished #443 branch) while
+bringing it to v1.0. Each entry gives where it was, what was wrong, what it did to the results, and
+the task that fixed it. "Effect on results" matters most: it says whether figures produced by the
+old code would have been wrong.</p>
+<p>Started 2026-12-10 at James's request. Add to it whenever a task finds another one.</p>
+<h2 id="calculation-affects-the-indicator">Calculation (affects the indicator)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>Mistake</th>
+<th>Effect on results</th>
+<th>Fixed in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>SDG_eng_wales.py</code> LA loop</td>
+<td>Stops were clipped to the LA polygon (<code>find_points_in_poly(stops_geo_df, la_poly)</code>) before buffering.</td>
+<td>A centroid near an LA boundary was not served by a stop just over the boundary. Against the method ("inside <em>any</em> buffer"); understated access in boundary OAs.</td>
+<td>TASK-05</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>SDG_eng_wales.py</code> LA loop</td>
+<td>Per-LA figures used the whole <code>ew_df</code>: <code>gpd.GeoDataFrame(ew_df…)</code>, <code>full_pop = ew_df.pop_count.sum()</code>, <code>pop_df=ew_df</code> in every disaggregation.</td>
+<td>Every LA's totals and breakdowns were computed over all of England &amp; Wales, not the LA.</td>
+<td>TASK-05</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>data_transform.served_proportions_disagg</code></td>
+<td>Every column other than male/female took its denominator from <code>pop_count</code>.</td>
+<td>Age-band and disability proportions were divided by the whole LA population, not the band's own population: badly understated.</td>
+<td>TASK-05 (replaced)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>time_table_utils.filter_stops</code></td>
+<td><code>(stops_df["Status"] is None)</code> is always <code>False</code>.</td>
+<td>Stops with no Status were dropped, against the docstring ("keep active, pending or new").</td>
+<td>TASK-05</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>SDG_eng_wales.py</code> (stops)</td>
+<td>NaPTAN stops were not filtered by Status on the all-stops path.</td>
+<td>Inactive and deleted stops counted as serving people: overstated access.</td>
+<td>TASK-05</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>eng_wales_pre_process.py</code></td>
+<td><code>highly_serviced_train_stops = highly_serviced_bus_stops[column_filter]</code>.</td>
+<td>Bus stops were relabelled as train stations and real stations were dropped: 1000 m buffers around bus stops and missing rail coverage.</td>
+<td>TASK-04</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>eng_wales_pre_process.py</code> final merge</td>
+<td>Disability (QS303) was read but never joined to <code>ew_df</code>.</td>
+<td>No disability breakdown in the joined table.</td>
+<td>TASK-04</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>eng_wales_pre_process.py</code></td>
+<td><code>how='right'</code> merge on the LA <em>name</em>.</td>
+<td>Added rows for LAs with no OAs; any name mismatch (case, spacing) dropped OAs silently.</td>
+<td>TASK-04</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>SDG_eng_wales.py</code></td>
+<td>LAs selected with <code>str.contains(name)</code>.</td>
+<td>An LA name contained in another pulled in extra polygons.</td>
+<td>TASK-05</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>pop_estimates_cloud_pre_process.py</code> (#443)</td>
+<td><code>age_pop_by_sex</code> returned <code>(male, female, persons)</code> but <code>main()</code> unpacked <code>(persons, male, female)</code>.</td>
+<td>Persons, Males and Females sheets would have been written under the wrong names.</td>
+<td>TASK-03</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>data_output.reshape_for_output</code></td>
+<td><code>df["variable"].replace(..., inplace=True)</code> on a column is a silent no-op under pandas copy-on-write.</td>
+<td>Output Series read "Percentage served/unserved" instead of "Served/Unserved".</td>
+<td>TASK-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-loading-and-plumbing-crashes-or-silent-misreads">Data loading and plumbing (crashes or silent misreads)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>Mistake</th>
+<th>Effect</th>
+<th>Fixed in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td><code>pop_estimates_cloud_pre_process.py</code></td>
+<td>Picked the 2011 table by list index (<code>yearly_table_names[9]</code>).</td>
+<td>Wrong year if sheet order differs. ONS sheet names also differ in case between files (<code>Wales_2011</code>, <code>north_east_2011</code>).</td>
+<td>TASK-03</td>
+</tr>
+<tr>
+<td>13</td>
+<td>same</td>
+<td>DuckDB <code>LIKE '%\_2011'</code> with no <code>ESCAPE</code> clause.</td>
+<td>Matched nothing.</td>
+<td>TASK-03</td>
+</tr>
+<tr>
+<td>14</td>
+<td>same</td>
+<td><code>pd.ExcelFile</code> on the .xls files parses every sheet of a workbook.</td>
+<td>20 GB RSS; the OOM killer took the terminal (2026-12-09).</td>
+<td>TASK-03 (xlrd <code>on_demand</code>, one sheet at a time)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>same</td>
+<td>Module-level <code>bucket = GCPBucket()</code>.</td>
+<td>Import failed without credentials; the bucket is deleted.</td>
+<td>TASK-03</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>data_ingest.get_whole_nation_pop_df</code></td>
+<td><code>["OA11CD","All Ages"].append(...)</code> returns <code>None</code>, so <code>usecols</code> was ignored; the filename regex can't match <code>pop_estimate_2011.xlsx</code>; it writes a feather cache under <code>data/</code>.</td>
+<td>Read every column; could not find the 2011 file; stale-cache risk.</td>
+<td>TASK-04 (bypassed; helper now unused)</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>eng_wales_pre_process.py</code></td>
+<td><code>ul_la_file = dvc.uppercase_column_names(...)</code>: the function works in place and returns <code>None</code>.</td>
+<td>Crash.</td>
+<td>TASK-04</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>eng_wales_pre_process.py</code></td>
+<td>Merges left both <code>LAD11CD_pop</code> and <code>LAD11CD_la</code>.</td>
+<td>No single <code>LAD11CD</code> column downstream.</td>
+<td>TASK-04</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>data_transform.py</code></td>
+<td><code>from convertbng.util import convert_bng</code>; convertbng 2.x moved it to <code>cutil</code>.</td>
+<td>Import error (dependency drift, not a logic error).</td>
+<td>TASK-04</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>main.py</code></td>
+<td>Ran timetables and all three countries unconditionally at import, with bucket downloads.</td>
+<td>No way to run E&amp;W alone; importing ran the pipeline.</td>
+<td>TASK-06</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>data_ingest.persistent_exists</code> / <code>read_file_if_exists</code></td>
+<td>Runs <code>os.chdir(CWD)</code> on every call; <code>get_stops_file</code> ignores its <code>dir</code> argument and hard-codes <code>os.getcwd()/data/stops/Stops.feather</code>.</td>
+<td>Relative paths resolve against the start-up directory, not the caller's; made a test read real data.</td>
+<td>TASK-05 (callers resolve paths first); the chdir itself is still there</td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>eng_wales_pre_process</code> (boundaries, lookup)</td>
+<td><code>drop_duplicates('OA11CD')</code> keeps the first row of a duplicated OA.</td>
+<td>A duplicate with a different LAD is silently resolved to whichever row comes first.</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>eng_wales_pre_process._build_parts</code></td>
+<td>Centroid, RUC11, QS303 and LA-name merges have no <code>validate</code>.</td>
+<td>A duplicate OA in any of them multiplies rows: population counted twice.</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>25</td>
+<td><code>eng_wales_pre_process.load_urb_rur</code></td>
+<td>Anything not in the urban code list maps to "rural", including a null RUC11 code; an OA absent from RUC11 gets NaN and falls out of both Urban and Rural.</td>
+<td>Missing codes are counted as rural, or dropped from the urban/rural breakdown.</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>26</td>
+<td><code>eng_wales_pre_process._build_parts</code></td>
+<td>Centroid CRS is overwritten with <code>config["default_crs"]</code>, never checked.</td>
+<td>A centroid file in another CRS would be relabelled, not reprojected: every distance wrong.</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>27</td>
+<td><code>eng_wales_pre_process.load_urb_rur</code></td>
+<td>dtype key <code>RU11CD</code>; the column is <code>RUC11CD</code>.</td>
+<td>dtype not applied (harmless).</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>28</td>
+<td><code>pop_estimates_pre_process.age_pop_by_sex</code></td>
+<td>Persons uses <code>Sex IN (1, 2)</code>; the sex tables use <code>Sex = 1</code> / <code>Sex = 2</code>.</td>
+<td>Any other Sex code is silently dropped from every table.</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>29</td>
+<td><code>pop_estimates_pre_process</code></td>
+<td>An OA in two regional files is summed.</td>
+<td>Double-counted population, no error.</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>30</td>
+<td><code>data_transform.disab_disagg</code> (Scotland/NI path)</td>
+<td>Non-disabled = <code>pop_count - disabled</code>, and both are rescaled as <code>round(pop_count * census_share)</code>.</td>
+<td>Different base from E&W; if census disabled exceeds the OA estimate, the share is &gt; 1 and non-disabled goes negative. Unverified on real data.</td>
+<td>Scotland no longer calls <code>disab_disagg</code> (TASK-10); NI still does, open (TASK-11)</td>
+</tr>
+<tr>
+<td>31</td>
+<td><code>data_transform.disab_disagg</code></td>
+<td><code>.astype(int)</code> after 0/0 when an OA has <code>pop_count</code> 0.</td>
+<td>Crash.</td>
+<td>Scotland no longer calls <code>disab_disagg</code> (TASK-10); NI still does, open (TASK-11)</td>
+</tr>
+<tr>
+<td>32</td>
+<td><code>data_sources.md</code></td>
+<td><code>station_locations.csv</code> described as keyed on TIPLOC; <code>SDG_train_timetable.py</code> joins MSN <code>crs_code</code> to <code>station_code</code>.</td>
+<td>Anyone rebuilding the lost file from the docs would key it wrongly: every station gets NaN coordinates.</td>
+<td>TASK-07</td>
+</tr>
+<tr>
+<td>33</td>
+<td><code>SDG_train_timetable.py</code></td>
+<td><code>config['station_locations']</code> builds a path, then <code>'station_locations.csv'</code> is hard-coded again.</td>
+<td>Config value ignored.</td>
+<td>open</td>
+</tr>
+<tr>
+<td>34</td>
+<td><code>SDG_train_timetable.py</code></td>
+<td><code>msn_df.drop_duplicates(subset=['crs_code'])</code> keeps an arbitrary TIPLOC per CRS ("tiploc_code is unique, but crs_code isnt").</td>
+<td>The kept TIPLOC may not be the one with services: a station could drop out of the highly-serviced set.</td>
+<td>TASK-08 (keeps the TIPLOC with services; logs dropped rows)</td>
+</tr>
+<tr>
+<td>35</td>
+<td><code>SDG_northern_ireland.py</code></td>
+<td>Never calls <code>do.reorder_final_df</code> and has no urban/rural split, so its CSV lacks the <code>Urban/Rural</code> column the E&amp;W and Scotland outputs have.</td>
+<td>Outputs could not be combined into one UK table.</td>
+<td>TASK-12 (column added blank)</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>scripts/fetch_data.py</code> <code>_get</code></td>
+<td>Sleeps after the final 429 too.</td>
+<td>Up to ~630 s wasted before raising.</td>
+<td>open (minor)</td>
+</tr>
+<tr>
+<td>36</td>
+<td><code>time_table_utils</code> hourly test, as in <code>SDG_bus_timetable.py</code> and <code>SDG_train_timetable.py</code> (<code>pivot_table(...)</code> then <code>(&gt; 0).all(axis=1)</code>)</td>
+<td><code>pivot_table</code> has one column per hour that some stop departs in. If no stop departed in an hour, that column was missing, and the <code>.all(axis=1)</code> test never checked that hour.</td>
+<td>Stops with a gap in service passed the test, so the filter was looser than the method.</td>
+<td>TASK-08 (hours are checked explicitly, so a missing hour fails)</td>
+</tr>
+<tr>
+<td>37</td>
+<td><code>SDG_train_timetable.py</code></td>
+<td>Only activity <code>T</code> was kept (<code>mca_stop_df['activity_type'] == 'T'</code>). Origin calls (<code>TB</code>) and pick-up only calls (<code>U</code>) were dropped.</td>
+<td>Stations where trains start were not counted, and pick-up only stops were missed: access understated.</td>
+<td>TASK-08 (<code>TB</code>, <code>T</code> and <code>U</code> count)</td>
+</tr>
+<tr>
+<td>38</td>
+<td><code>time_table_utils.extract_mca</code>, <code>SDG_train_timetable.py</code></td>
+<td>CIF STP indicators and date ranges were ignored. Cancelled schedules (<code>C</code>) were still counted. Overlays (<code>O</code>) were added on top of the permanent schedule (<code>P</code>). Schedules valid only for one date, or expired, were counted for every Wednesday in the general day filter.</td>
+<td>Services that did not run on the test date were counted, and overlays were double counted: access overstated.</td>
+<td>TASK-08 (STP precedence and the test date; see the limitations page for the open questions)</td>
+</tr>
+<tr>
+<td>39</td>
+<td><code>SDG_bus_timetable.py</code></td>
+<td>The default (<code>general</code>) day filter kept any trip whose calendar weekday flag was 1. The calendar start and end dates were not checked, and <code>calendar_dates.txt</code> was never read.</td>
+<td>Services outside their date range were counted, and holiday additions and removals were ignored: access overstated for those dates.</td>
+<td>TASK-08 (date range and <code>calendar_dates</code> applied)</td>
+</tr>
+<tr>
+<td>40</td>
+<td><code>time_table_utils.filter_timetable_by_day</code></td>
+<td>Called <code>logger(...)</code> instead of <code>logger.info(...)</code> in four places.</td>
+<td>A <code>TypeError</code> when the function ran (the <code>exact</code> day filter). The default setting never reached it, so the bug was latent.</td>
+<td>TASK-08 (<code>logger.info</code>; the pipeline no longer calls the function)</td>
+</tr>
+<tr>
+<td>44</td>
+<td><code>SDG_bus_timetable.py</code> (bus stop times)</td>
+<td>Original bus code counted every <code>stop_times</code> call as a departure, ignoring <code>pickup_type</code>.</td>
+<td>Set-down-only calls (pickup_type 1) counted as boardable: bus stops overstated. Headline 70.55 % → 70.05 %.</td>
+<td>FIX-08</td>
+</tr>
+<tr>
+<td>41</td>
+<td><code>data_ingest.read_scottish_age</code></td>
+<td><code>pd.read_csv(..., skiprows=4)</code> then <code>iloc[1:-4]</code>. pandas had already skipped the blank lines, so the cut dropped the last real output area (S00135306). Counts stayed strings, with <code>-</code> for zero.</td>
+<td>The last Scottish output area (87 people) was missing from the age table. String counts also break any sum.</td>
+<td>TASK-16 (<code>skipfooter=4</code>, <code>iloc[1:]</code>, <code>-</code> read as 0)</td>
+</tr>
+<tr>
+<td>42</td>
+<td><code>SDG_scotland.py</code> age merge</td>
+<td>The age table is joined to the population table by row position (<code>left_index=True</code>, <code>right_index=True</code>), not by OA code.</td>
+<td>Right only while both tables have the same rows in the same order. A row dropped from one (see 36) moves every later area's ages onto the wrong OA. Not fixed in TASK-16; flagged for TASK-10.</td>
+<td>Fixed in TASK-10: Scotland joins the age table by OA code.</td>
+</tr>
+<tr>
+<td>43</td>
+<td><code>SDG_scotland.py</code>, <code>SDG_northern_ireland.py</code> QS303 reads</td>
+<td>Disability reads were inline, with <code>drop_lst</code> and rename dictionaries keyed on the long nomis-style header text (e.g. "Disability: Day-to-day activities limited a lot; measures: Value").</td>
+<td>Any change to the publisher's header wording left the columns unrenamed, so the disability breakdown could not be found. NRS and NISRA headers differ from the old text.</td>
+<td>TASK-16 (<code>read_disability_scotland</code>, <code>read_disability_ni</code>)</td>
+</tr>
+<tr>
+<td>45</td>
+<td><code>time_table_utils.extract_mca</code></td>
+<td>Read the location as columns 3-10, which includes the CIF location suffix (8th character).</td>
+<td>Repeat-visit calls (suffix <code>2</code> or <code>3</code>, a circular route calling at the same station twice) never matched a station, so those departures were lost. Stripping it adds 1 station (Mottisfont &amp; Dunbridge).</td>
+<td>FIX-07 (+1 station)</td>
+</tr>
+<tr>
+<td>46</td>
+<td><code>data_ingest.grab_zip</code></td>
+<td>No <code>raise_for_status</code> and no retry; the zip was streamed straight to its final path.</td>
+<td>An HTTP error page could be saved as the zip. A dropped connection lost the whole 1.6 GB BODS download (happened 2026-12-11).</td>
+<td>FIX-09 (<code>raise_for_status</code>, 3 attempts with backoff, rename only after a complete download)</td>
+</tr>
+<tr>
+<td>47</td>
+<td><code>eng_wales_pre_process.load_stops</code></td>
+<td>The train frame's <code>crs_code</code> was not renamed to <code>station_code</code>, although the bus frame's columns were.</td>
+<td>A fresh clone crashed with <code>KeyError: 'station_code'</code> once both highly serviced feathers existed.</td>
+<td>TASK-20</td>
+</tr>
+<tr>
+<td>48</td>
+<td><code>SDG_scotland.py</code> (original)</td>
+<td>OAs were joined to councils through a postcode lookup, <code>PCD_OA_LSOA_MSOA_LAD_NOV21_UK_LU.csv</code> (postcode to 2011 OA to 2021 LAD).</td>
+<td>The lookup missed 222 OAs, with 17,179 people (0.3 % of Scotland). Those OAs had no council, so they could not be placed in any council's figures.</td>
+<td>TASK-10 (NRS 2011 Census Index, all 46,351 OAs)</td>
+</tr>
+<tr>
+<td>49</td>
+<td><code>SDG_northern_ireland.py</code> (whole module)</td>
+<td>No <code>if __name__ == "__main__"</code> guard. The whole pipeline ran on import: it read the inputs, downloaded the shapefiles, picked one local authority with <code>random.choice</code> (<code>ni_auth = [random_la]</code>) and wrote the output for that one area.</td>
+<td>Importing the module ran a full calculation with network downloads, and the output covered one random local authority, not Northern Ireland.</td>
+<td>TASK-11 (<code>main()</code> behind a <code>__main__</code> guard, <code>--las</code> and <code>--output</code> options)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="found-not-yet-fixed">Found, not yet fixed</h2>
+<ul>
+<li><strong>Joins without duplicate guards</strong> (<code>eng_wales_pre_process._build_parts</code>): no <code>validate="m:1"</code>, so a repeated OA11CD in RUC11, QS303 or the boundaries CSV would duplicate an OA silently. None in the real data today (181,408 unique). For the M2 review.</li>
+<li><strong>Duplicate OAs across regional population files, and Sex codes other than 1 or 2</strong>, are not rejected in <code>pop_estimates_pre_process</code>. Not present in the real data. For the M2 review.</li>
+<li><strong>Stale outputs reused by <code>main.py</code></strong>: pre-processing is skipped whenever <code>ew_df.geojson</code> exists, even if the population workbook was rebuilt after it. For the M2 review.</li>
+<li><strong>Tram capacity</strong> (PLT/TMU/MET treated as high capacity) is a method question, not a mistake: see TASK-R1.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../reviews/M3/" class="btn btn-neutral float-left" title="M3 milestone review (highly serviced stops filter)"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../for_developers/" class="btn btn-neutral float-right" title="For Developers">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../reviews/M3/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../for_developers/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

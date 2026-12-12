@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>M2 gate review: England &amp; Wales end to end - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "M2 gate review: England \u0026amp; Wales end to end";
+        var mkdocs_page_input_path = "reviews/M2.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul class="current">
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">M2 gate review: England &amp; Wales end to end</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#real-data-totals-england-wales-2011-population-naptan-2026-12-10-all-stops">Real-data totals (England &amp; Wales, 2011 population, NaPTAN 2026-12-10, all stops)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#findings-and-decisions">Findings and decisions</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fix-tasks-created-milestone-m2-before-m3">FIX tasks created (milestone M2, before M3)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#decisions-for-james">Decisions for James</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Reviews</li>
+      <li class="breadcrumb-item active">M2 gate review: England &amp; Wales end to end</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/reviews/M2.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="m2-gate-review-england-wales-end-to-end">M2 gate review: England &amp; Wales end to end</h1>
+<ul>
+<li><strong>Range reviewed:</strong> <code>m2-start</code> (8bcdd92) .. <code>m2-end</code> (ef9843d), TASK-01 to TASK-06 (PRs #2, #3, #5, #6, #7, #8).</li>
+<li><strong>Reviewer:</strong> DeepSeek V4 Pro via opencode (adversarial-review skill), 2026-12-10. Raw output: <a href="../M2_deepseek_raw/">M2_deepseek_raw.md</a>.</li>
+<li><strong>Pack:</strong> M2 source (<code>SDG_eng_wales.py</code>, <code>eng_wales_pre_process.py</code>, <code>pop_estimates_pre_process.py</code>,
+  <code>data_output.py</code>, excerpts of <code>time_table_utils.py</code> and <code>data_transform.py</code>), the E&amp;W calculation tests,
+  the CLAUDE.md method, the ROADMAP M2 definition, <code>existing_code_errors.md</code> and the real-data totals.
+  Brief: attack the maths and logic, not style.</li>
+<li><strong>Verdict from the reviewer:</strong> PROCEED WITH CHANGES. The core served logic, capacity mapping, CRS
+  and per-OA counting were traced and found correct.</li>
+</ul>
+<h2 id="real-data-totals-england-wales-2011-population-naptan-2026-12-10-all-stops">Real-data totals (England &amp; Wales, 2011 population, NaPTAN 2026-12-10, all stops)</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output areas</td>
+<td>181,408, unique</td>
+<td>181,408 (2011 census)</td>
+</tr>
+<tr>
+<td>LADs</td>
+<td>348, no null LAD11CD</td>
+<td>348</td>
+</tr>
+<tr>
+<td>Persons</td>
+<td>56,170,927</td>
+<td>mid-2011 estimate 56,170,900; census usual residents 56,075,912 (+0.17 %)</td>
+</tr>
+<tr>
+<td>Males / females</td>
+<td>27,637,637 / 28,533,290</td>
+<td>sum = persons</td>
+</tr>
+<tr>
+<td>Persons after all joins</td>
+<td>56,170,927</td>
+<td>unchanged: no OA lost or duplicated</td>
+</tr>
+<tr>
+<td>Served (all stops)</td>
+<td>55,087,233 = <strong>98.07 %</strong></td>
+<td>provisional: no frequency filter yet (M3)</td>
+</tr>
+<tr>
+<td>Lowest LAs</td>
+<td>Isles of Scilly 0.00, Powys 79.02, Ceredigion 82.30, Eden 84.73, Malvern Hills 86.30</td>
+<td>63 LAs at 100 %</td>
+</tr>
+<tr>
+<td>Hartlepool</td>
+<td>92,088 people; sex, urban/rural and age bins each sum to 92,088; disability sums to 92,028</td>
+<td>see finding 2</td>
+</tr>
+</tbody>
+</table>
+<p>Full real-data suite (<code>pytest -m data</code>, all 9 tests): <strong>9 passed</strong> in 42:31, peak 1.60 GB.</p>
+<p>Peak memory: population step 1.47 GB, E&amp;W pre-processing 0.87 GB, full calculation 0.66 GB.</p>
+<h2 id="findings-and-decisions">Findings and decisions</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding (reviewer severity)</th>
+<th>Verdict</th>
+<th>Evidence</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Isles of Scilly 0 % unexplained (BLOCKER)</td>
+<td>ACCEPT, explained</td>
+<td>NaPTAN has only airports (AIR) and ferry landings (FTD) for Scilly, no active bus stops; ferries and airports are not in the capacity map. Not a code bug.</td>
+<td>Method question for James: do ferries count? Added to TASK-R1. Document in results caveats.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Disability breakdown uses census usual residents, other rows mid-2011 estimates (MAJOR)</td>
+<td>ACCEPT</td>
+<td>Hartlepool: Disabled + Non-disabled = 92,028 vs 92,088 population. Disability proportions use their own denominator, so the percentages are self-consistent.</td>
+<td>FIX-02: test with a mismatched base; document the different base in the output docs.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Breakdown-sums test is tautological on its fixture (MAJOR)</td>
+<td>ACCEPT</td>
+<td>Fixture forces lot + little + not = pop_count.</td>
+<td>FIX-02</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Joins lack many-to-one guards; name fallback can mis-assign; NaN LAD not rejected (MAJOR)</td>
+<td>ACCEPT</td>
+<td><code>eng_wales_pre_process.py</code> merges have no <code>validate</code>.</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Several blank-Series "total" rows per LA can disagree (MINOR)</td>
+<td>REJECT</td>
+<td>Real output has one total row per LA; breakdown rows carry their Sex/Age/Disability/Urban-Rural label.</td>
+<td>Output format is reviewed again in TASK-15.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Ferry stops (FER/FBT/FTD) silently excluded (MAJOR/MINOR)</td>
+<td>DEFER to James</td>
+<td>1,141 active ferry stops excluded. Recollection, unverified: UN 11.2.1 metadata lists ferries as high capacity.</td>
+<td>Added to TASK-R1 with tram capacity.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>CRS never asserted (MAJOR if wrong)</td>
+<td>ACCEPT (guard only)</td>
+<td>Centroid CRS is assigned from config, not checked. Real output is correct (EPSG:27700, test passes).</td>
+<td>FIX-01: assert CRS 27700 on centroids and stops.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>main.py</code> reuses stale <code>ew_df.geojson</code> after the population workbook is rebuilt (MAJOR)</td>
+<td>ACCEPT</td>
+<td>Already in the open list.</td>
+<td>FIX-03</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Age binning relies on <code>age_lst</code> order (MINOR, latent)</td>
+<td>ACCEPT</td>
+<td><code>get_col_bins</code> steps by 5 over the list.</td>
+<td>FIX-01: assert <code>age_lst</code> is 0..89, 90+.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Missing RUC11 code becomes "rural"; NaN class falls out of both (MINOR)</td>
+<td>ACCEPT</td>
+<td><code>lambda x: "urban" if x in [...] else "rural"</code>.</td>
+<td>FIX-01: assert every OA has a RUC11 code.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>NaN in a side table gives an unhelpful <code>int(nan)</code> crash (MINOR)</td>
+<td>ACCEPT</td>
+<td>Covered by the FIX-01 validation (fail early with OA codes).</td>
+<td>FIX-01</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Null-Status NaPTAN stops are kept (MINOR)</td>
+<td>REJECT</td>
+<td>The original <code>filter_stops</code> docstring keeps them; active stops with bad coordinates: 0.</td>
+<td>None</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Test docstring still says "red"; no evidence tests run (MINOR)</td>
+<td>PARTLY ACCEPT</td>
+<td><code>pyproject.toml</code> with <code>pythonpath=src</code> was not in the pack; the stale docstring is real.</td>
+<td>Fix the docstring in FIX-02.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fix-tasks-created-milestone-m2-before-m3">FIX tasks created (milestone M2, before M3)</h2>
+<ul>
+<li><strong>FIX-01</strong>: input and join validation in E&amp;W pre-processing (findings 4, 7, 9, 10, 11; plus the open
+  items "duplicate OAs across population files / Sex codes other than 1 or 2").</li>
+<li><strong>FIX-02</strong>: disability base: realistic test fixture and documentation (findings 2, 3, 13).</li>
+<li><strong>FIX-03</strong>: <code>main.py</code> rebuilds stage outputs when their inputs are newer (finding 8).</li>
+</ul>
+<h2 id="decisions-for-james">Decisions for James</h2>
+<ol>
+<li><strong>Ferries</strong> (and possibly airports): count as public transport? If yes, high capacity (1 km)?
+   This decides the Isles of Scilly figure. Folded into TASK-R1.</li>
+<li><strong>Disability base:</strong> keep census usual residents (self-consistent percentages, totals differ from
+   the headline by ~0.2 %) or rescale to mid-2011? Recommendation: keep and document.</li>
+</ol>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../../limitations/" class="btn btn-neutral float-left" title="Limitations"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../M3/" class="btn btn-neutral float-right" title="M3 milestone review (highly serviced stops filter)">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../../limitations/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../M3/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

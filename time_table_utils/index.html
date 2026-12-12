@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Time table utils - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Time table utils";
+        var mkdocs_page_input_path = "time_table_utils.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Code Reference</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" >Time Table</a>
+    <ul class="current">
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3 current"><a class="reference internal current" href="#">Time table utils</a>
+    <ul class="current">
+    </ul>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developers Guide</li>
+          <li class="breadcrumb-item">Code Reference</li>
+          <li class="breadcrumb-item">Time Table</li>
+      <li class="breadcrumb-item active">Time table utils</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/time_table_utils.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <p>Technical documentation for the time_table_utils module. Any docstrings in this file are automatically copied to this page.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="src.time_table.time_table_utils"></a>
+    <div class="doc doc-contents first">
+
+        <p>All functions realted to the bus and train timetable data.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.activity_codes" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">activity_codes</span><span class="p">(</span><span class="n">activity_field</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Split a CIF activity field into its 2-character codes.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>activity_field</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>e.g. "T D" (T then D) or "TB".</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="list">list</span></code>
+              –
+              <div class="doc-md-description">
+                <p>the codes with padding removed, blanks omitted.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">activity_codes</span><span class="p">(</span><span class="n">activity_field</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Split a CIF activity field into its 2-character codes.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        activity_field (str): e.g. "T D" (T then D) or "TB".</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        list: the codes with padding removed, blanks omitted.</span>
+<span class="sd">    """</span>
+    <span class="n">field</span> <span class="o">=</span> <span class="n">activity_field</span> <span class="ow">or</span> <span class="s2">""</span>
+    <span class="n">codes</span> <span class="o">=</span> <span class="p">(</span><span class="n">field</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">field</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">code</span> <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">codes</span> <span class="k">if</span> <span class="n">code</span><span class="p">]</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.add_stop_capacity_type" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">add_stop_capacity_type</span><span class="p">(</span><span class="n">stops_df</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Adds capacity_type column.</p>
+<p>Column is defined with the following dictionary using the StopType
+Bus stops are low capacity, train stations are high capacity.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>stops_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>The dataframe to add the column to.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>dataframe with new capacity_type column.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">add_stop_capacity_type</span><span class="p">(</span><span class="n">stops_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Adds capacity_type column.</span>
+
+<span class="sd">    Column is defined with the following dictionary using the StopType</span>
+<span class="sd">    Bus stops are low capacity, train stations are high capacity.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        stops_df (pd.DataFrame): The dataframe to add the column to.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: dataframe with new capacity_type column.</span>
+<span class="sd">    """</span>
+    <span class="c1"># Create a dictionary to map the StopType to capacity level</span>
+    <span class="n">capacity_map</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"RSE"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">,</span>
+                    <span class="s2">"RLY"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">,</span>
+                    <span class="s2">"RPL"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">,</span>
+                    <span class="s2">"TMU"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">,</span>
+                    <span class="s2">"MET"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">,</span>
+                    <span class="s2">"PLT"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">,</span>
+                    <span class="s2">"BCE"</span><span class="p">:</span> <span class="s2">"low"</span><span class="p">,</span>
+                    <span class="s2">"BST"</span><span class="p">:</span> <span class="s2">"low"</span><span class="p">,</span>
+                    <span class="s2">"BCQ"</span><span class="p">:</span> <span class="s2">"low"</span><span class="p">,</span>
+                    <span class="s2">"BCS"</span><span class="p">:</span> <span class="s2">"low"</span><span class="p">,</span>
+                    <span class="s2">"BCT"</span><span class="p">:</span> <span class="s2">"low"</span><span class="p">}</span>
+
+    <span class="c1"># Add the capacity_type column to the stops dataframe</span>
+    <span class="n">stops_df</span><span class="p">[</span><span class="s2">"capacity_type"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stops_df</span><span class="p">[</span><span class="s2">"StopType"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">capacity_map</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">stops_df</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.bus_highly_serviced_stops" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">bus_highly_serviced_stops</span><span class="p">(</span><span class="n">stop_times_df</span><span class="p">,</span> <span class="n">trips_df</span><span class="p">,</span> <span class="n">calendar_df</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">calendar_dates_df</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reports</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">all_stop_times_trip_ids</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Bus stops with a departure in every hour on the timetable date.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>stop_times_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>GTFS stop_times (trip_id,
+departure_time, stop_id); may be pre-filtered to the date
+and hours (see read_stop_times_filtered).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>trips_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>GTFS trips (service_id, trip_id).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>calendar_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>GTFS calendar.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>stops_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>raw NaPTAN stops.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>config</code></b>
+                  (<code><span title="dict">dict</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>early/late_timetable_hour, timetable_date.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>calendar_dates_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>GTFS calendar_dates
+(service_id, date, exception_type).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>reports</code></b>
+                  (<code><span title="list">list</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>when given, join coverage reports are appended and the
+config["join_coverage"] minimum rates enforced (JoinCoverageError).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>all_stop_times_trip_ids</code></b>
+                  (<code>collection</code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>trip_ids in the whole stop_times file,
+when stop_times_df is pre-filtered to the hours. bus_trips_to_stop_times then
+measures real loss; by default it uses the trip_ids of stop_times_df.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>ATCOCode, NaptanCode, Easting, Northing per kept stop.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">520</span>
+<span class="normal">521</span>
+<span class="normal">522</span>
+<span class="normal">523</span>
+<span class="normal">524</span>
+<span class="normal">525</span>
+<span class="normal">526</span>
+<span class="normal">527</span>
+<span class="normal">528</span>
+<span class="normal">529</span>
+<span class="normal">530</span>
+<span class="normal">531</span>
+<span class="normal">532</span>
+<span class="normal">533</span>
+<span class="normal">534</span>
+<span class="normal">535</span>
+<span class="normal">536</span>
+<span class="normal">537</span>
+<span class="normal">538</span>
+<span class="normal">539</span>
+<span class="normal">540</span>
+<span class="normal">541</span>
+<span class="normal">542</span>
+<span class="normal">543</span>
+<span class="normal">544</span>
+<span class="normal">545</span>
+<span class="normal">546</span>
+<span class="normal">547</span>
+<span class="normal">548</span>
+<span class="normal">549</span>
+<span class="normal">550</span>
+<span class="normal">551</span>
+<span class="normal">552</span>
+<span class="normal">553</span>
+<span class="normal">554</span>
+<span class="normal">555</span>
+<span class="normal">556</span>
+<span class="normal">557</span>
+<span class="normal">558</span>
+<span class="normal">559</span>
+<span class="normal">560</span>
+<span class="normal">561</span>
+<span class="normal">562</span>
+<span class="normal">563</span>
+<span class="normal">564</span>
+<span class="normal">565</span>
+<span class="normal">566</span>
+<span class="normal">567</span>
+<span class="normal">568</span>
+<span class="normal">569</span>
+<span class="normal">570</span>
+<span class="normal">571</span>
+<span class="normal">572</span>
+<span class="normal">573</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span>
+<span class="normal">578</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bus_highly_serviced_stops</span><span class="p">(</span><span class="n">stop_times_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">trips_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                              <span class="n">calendar_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                              <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+                              <span class="n">calendar_dates_df</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                              <span class="n">reports</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                              <span class="n">all_stop_times_trip_ids</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Bus stops with a departure in every hour on the timetable date.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        stop_times_df (pd.DataFrame): GTFS stop_times (trip_id,</span>
+<span class="sd">            departure_time, stop_id); may be pre-filtered to the date</span>
+<span class="sd">            and hours (see read_stop_times_filtered).</span>
+<span class="sd">        trips_df (pd.DataFrame): GTFS trips (service_id, trip_id).</span>
+<span class="sd">        calendar_df (pd.DataFrame): GTFS calendar.</span>
+<span class="sd">        stops_df (pd.DataFrame): raw NaPTAN stops.</span>
+<span class="sd">        config (dict): early/late_timetable_hour, timetable_date.</span>
+<span class="sd">        calendar_dates_df (pd.DataFrame, optional): GTFS calendar_dates</span>
+<span class="sd">            (service_id, date, exception_type).</span>
+<span class="sd">        reports (list, optional): when given, join coverage reports are appended and the</span>
+<span class="sd">            config["join_coverage"] minimum rates enforced (JoinCoverageError).</span>
+<span class="sd">        all_stop_times_trip_ids (collection, optional): trip_ids in the whole stop_times file,</span>
+<span class="sd">            when stop_times_df is pre-filtered to the hours. bus_trips_to_stop_times then</span>
+<span class="sd">            measures real loss; by default it uses the trip_ids of stop_times_df.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: ATCOCode, NaptanCode, Easting, Northing per kept stop.</span>
+<span class="sd">    """</span>
+    <span class="n">early</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"early_timetable_hour"</span><span class="p">]</span>
+    <span class="n">late</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"late_timetable_hour"</span><span class="p">]</span>
+    <span class="n">date</span> <span class="o">=</span> <span class="n">get_timetable_date</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+
+    <span class="c1"># Some departure times are &gt; 24:00; restricting to the hours used drops them</span>
+    <span class="n">stop_times</span> <span class="o">=</span> <span class="n">stop_times_df</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"departure_time"</span><span class="p">])</span>
+    <span class="n">hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">stop_times</span><span class="p">[</span><span class="s2">"departure_time"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+                          <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">stop_times</span> <span class="o">=</span> <span class="n">stop_times</span><span class="p">[</span><span class="n">hours</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">early</span><span class="p">,</span> <span class="n">late</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)]</span>
+
+    <span class="n">running</span> <span class="o">=</span> <span class="n">bus_services_running_on</span><span class="p">(</span><span class="n">calendar_df</span><span class="p">,</span> <span class="n">calendar_dates_df</span><span class="p">,</span> <span class="n">date</span><span class="p">)</span>
+    <span class="n">trips</span> <span class="o">=</span> <span class="n">trips_df</span><span class="p">[[</span><span class="s2">"trip_id"</span><span class="p">,</span> <span class="s2">"service_id"</span><span class="p">]]</span>
+    <span class="n">trips</span> <span class="o">=</span> <span class="n">trips</span><span class="p">[</span><span class="n">trips</span><span class="p">[</span><span class="s2">"service_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">running</span><span class="p">)]</span>
+    <span class="n">trips</span> <span class="o">=</span> <span class="n">trips</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">trip_id</span><span class="o">=</span><span class="n">trips</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
+    <span class="n">stop_times</span> <span class="o">=</span> <span class="n">stop_times</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">trip_id</span><span class="o">=</span><span class="n">stop_times</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">reports</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">stop_ids</span> <span class="o">=</span> <span class="n">stop_times</span><span class="p">[</span><span class="s2">"stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+        <span class="n">jc</span><span class="o">.</span><span class="n">record_join</span><span class="p">(</span>
+            <span class="n">reports</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">stop_ids</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">[</span><span class="s2">"ATCOCode"</span><span class="p">],</span> <span class="s2">"bus_stop_times_to_naptan"</span><span class="p">,</span>
+            <span class="n">breakdown</span><span class="o">=</span><span class="n">jc</span><span class="o">.</span><span class="n">coverage_by_group</span><span class="p">(</span><span class="n">stop_ids</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">[</span><span class="s2">"ATCOCode"</span><span class="p">],</span>
+                                           <span class="n">stop_ids</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+        <span class="n">stop_trip_ids</span> <span class="o">=</span> <span class="p">(</span><span class="n">stop_times</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span> <span class="k">if</span> <span class="n">all_stop_times_trip_ids</span> <span class="ow">is</span> <span class="kc">None</span>
+                         <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">all_stop_times_trip_ids</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">))</span>
+        <span class="n">jc</span><span class="o">.</span><span class="n">record_join</span><span class="p">(</span><span class="n">reports</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">trips</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(),</span>
+                       <span class="n">stop_trip_ids</span><span class="p">,</span> <span class="s2">"bus_trips_to_stop_times"</span><span class="p">)</span>
+    <span class="n">timetable</span> <span class="o">=</span> <span class="n">stop_times</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"trip_id"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">)</span>
+
+    <span class="n">keep</span> <span class="o">=</span> <span class="n">highly_serviced_ids</span><span class="p">(</span><span class="n">timetable</span><span class="p">,</span> <span class="s2">"stop_id"</span><span class="p">,</span> <span class="n">early</span><span class="p">,</span> <span class="n">late</span><span class="p">)</span>
+    <span class="n">stops</span> <span class="o">=</span> <span class="n">stops_df</span><span class="p">[</span><span class="n">stops_df</span><span class="p">[</span><span class="s2">"ATCOCode"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">keep</span><span class="p">)]</span>
+    <span class="n">stops</span> <span class="o">=</span> <span class="n">stops</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"Easting"</span><span class="p">,</span> <span class="s2">"Northing"</span><span class="p">],</span> <span class="n">how</span><span class="o">=</span><span class="s2">"any"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">stops</span><span class="p">[[</span><span class="s2">"ATCOCode"</span><span class="p">,</span> <span class="s2">"NaptanCode"</span><span class="p">,</span> <span class="s2">"Easting"</span><span class="p">,</span> <span class="s2">"Northing"</span><span class="p">]]</span>
+            <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"ATCOCode"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.bus_services_running_on" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">bus_services_running_on</span><span class="p">(</span><span class="n">calendar_df</span><span class="p">,</span> <span class="n">calendar_dates_df</span><span class="p">,</span> <span class="n">date</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>GTFS service_ids running on a date.</p>
+<p>A service runs if (calendar start_date &lt;= date &lt;= end_date, its weekday
+flag is 1 and there is no exception_type 2 row for the date) or there is
+an exception_type 1 row for the date.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span>
+<span class="normal">503</span>
+<span class="normal">504</span>
+<span class="normal">505</span>
+<span class="normal">506</span>
+<span class="normal">507</span>
+<span class="normal">508</span>
+<span class="normal">509</span>
+<span class="normal">510</span>
+<span class="normal">511</span>
+<span class="normal">512</span>
+<span class="normal">513</span>
+<span class="normal">514</span>
+<span class="normal">515</span>
+<span class="normal">516</span>
+<span class="normal">517</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bus_services_running_on</span><span class="p">(</span><span class="n">calendar_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                            <span class="n">calendar_dates_df</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">],</span>
+                            <span class="n">date</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""GTFS service_ids running on a date.</span>
+
+<span class="sd">    A service runs if (calendar start_date &lt;= date &lt;= end_date, its weekday</span>
+<span class="sd">    flag is 1 and there is no exception_type 2 row for the date) or there is</span>
+<span class="sd">    an exception_type 1 row for the date.</span>
+<span class="sd">    """</span>
+    <span class="n">date_str</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y%m</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%A"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="n">cal</span> <span class="o">=</span> <span class="n">calendar_df</span>
+    <span class="n">in_range</span> <span class="o">=</span> <span class="p">((</span><span class="n">cal</span><span class="p">[</span><span class="s2">"start_date"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">date_str</span><span class="p">)</span>
+                <span class="o">&amp;</span> <span class="p">(</span><span class="n">cal</span><span class="p">[</span><span class="s2">"end_date"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">date_str</span><span class="p">)</span>
+                <span class="o">&amp;</span> <span class="p">(</span><span class="n">cal</span><span class="p">[</span><span class="n">flag</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">running</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">cal</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">in_range</span><span class="p">,</span> <span class="s2">"service_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">calendar_dates_df</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">calendar_dates_df</span><span class="p">):</span>
+        <span class="n">on_date</span> <span class="o">=</span> <span class="n">calendar_dates_df</span><span class="p">[</span><span class="n">calendar_dates_df</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">==</span> <span class="n">date_str</span><span class="p">]</span>
+        <span class="n">kind</span> <span class="o">=</span> <span class="n">on_date</span><span class="p">[</span><span class="s2">"exception_type"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+        <span class="n">running</span> <span class="o">-=</span> <span class="nb">set</span><span class="p">(</span><span class="n">on_date</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">kind</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"service_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
+        <span class="n">running</span> <span class="o">|=</span> <span class="nb">set</span><span class="p">(</span><span class="n">on_date</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">kind</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"service_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">running</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.dedupe_stations_by_crs" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">dedupe_stations_by_crs</span><span class="p">(</span><span class="n">msn_df</span><span class="p">,</span> <span class="n">serviced_tiplocs</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>One row per CRS code, preferring the TIPLOC that has services.</p>
+<p>Logs how many rows were dropped and their CRS codes.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">dedupe_stations_by_crs</span><span class="p">(</span><span class="n">msn_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">serviced_tiplocs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One row per CRS code, preferring the TIPLOC that has services.</span>
+
+<span class="sd">    Logs how many rows were dropped and their CRS codes.</span>
+<span class="sd">    """</span>
+    <span class="n">serviced</span> <span class="o">=</span> <span class="n">msn_df</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">serviced_tiplocs</span><span class="p">))</span>
+    <span class="n">ordered</span> <span class="o">=</span> <span class="n">msn_df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">_serviced</span><span class="o">=~</span><span class="n">serviced</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+        <span class="s2">"_serviced"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"crs_code"</span><span class="p">])</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="n">kept</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"_serviced"</span><span class="p">)</span>
+
+    <span class="n">dropped</span> <span class="o">=</span> <span class="n">msn_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">msn_df</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">kept</span><span class="o">.</span><span class="n">index</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dropped</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Dropped </span><span class="si">%d</span><span class="s2"> station rows sharing a CRS code with another TIPLOC: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="nb">len</span><span class="p">(</span><span class="n">dropped</span><span class="p">),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">dropped</span><span class="p">[</span><span class="s2">"crs_code"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+    <span class="k">return</span> <span class="n">kept</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.drop_stations_without_coordinates" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">drop_stations_without_coordinates</span><span class="p">(</span><span class="n">msn_df</span><span class="p">,</span> <span class="n">station_locations_df</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Attach latitude/longitude by CRS code and drop stations that have none.</p>
+<p>Logs how many stations were dropped and their CRS codes.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span>
+<span class="normal">610</span>
+<span class="normal">611</span>
+<span class="normal">612</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">drop_stations_without_coordinates</span><span class="p">(</span><span class="n">msn_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                                      <span class="n">station_locations_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Attach latitude/longitude by CRS code and drop stations that have none.</span>
+
+<span class="sd">    Logs how many stations were dropped and their CRS codes.</span>
+<span class="sd">    """</span>
+    <span class="n">locations</span> <span class="o">=</span> <span class="n">station_locations_df</span><span class="p">[[</span><span class="s2">"station_code"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">]]</span>
+    <span class="n">joined</span> <span class="o">=</span> <span class="n">msn_df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">locations</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">left_on</span><span class="o">=</span><span class="s2">"crs_code"</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="s2">"station_code"</span><span class="p">)</span>
+    <span class="n">joined</span> <span class="o">=</span> <span class="n">joined</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"station_code"</span><span class="p">)</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="n">joined</span><span class="p">[[</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">]]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Dropped </span><span class="si">%d</span><span class="s2"> stations with no coordinates: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="n">missing</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">joined</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">missing</span><span class="p">,</span> <span class="s2">"crs_code"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+    <span class="k">return</span> <span class="n">joined</span><span class="p">[</span><span class="o">~</span><span class="n">missing</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.extract_mca" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">extract_mca</span><span class="p">(</span><span class="n">mca_file</span><span class="p">,</span> <span class="n">target_date</span><span class="p">,</span> <span class="n">stop_filter</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Extract data from the mca file for the schedules valid on one date.</p>
+
+
+<details class="the-logic-for-this-extraction-is-as-follows" open>
+  <summary>The logic for this extraction is as follows</summary>
+  <p>Each new journey starts with "BS". Within this journey we have
+* multiple stops
+* LO is origin
+* LI are inbetween stops
+* LT is terminating stop
+* Then a new journey starts with BS again
+Within each journey are a few more lines that we can ignore e.g.
+* BX = extra details of the journey
+* CR = changes en route. Doesnt contain any arrival / departure times.</p>
+</details>        <p>A schedule is kept only if its start date &lt;= target_date &lt;= end date and
+the day bit for the weekday of target_date is set. The STP indicator
+(BS record column 80, 0-based index 79: P permanent, O overlay, N new,
+C cancellation) is
+recorded so that resolve_stp_schedules can apply the precedence per UID.
+Calls are only read for kept schedules (cancellations have none).</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>mca_file</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>path to the CIF MCA file, read line by line.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>target_date</code></b>
+                  (<code><span title="datetime.date">date</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>the date being timetabled.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>stop_filter</code></b>
+                  (<code><span title="callable">callable</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>called with (activity_type,
+departure_time) for every stop record; records for which it
+returns False are not kept. Keeps memory down on the full file.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code>schedules (list</code>
+              –
+              <div class="doc-md-description">
+                <p>[schedule_id, uid, stp_indicator] for every
+schedule valid on the date. schedule_id includes the STP
+indicator (uid + stp + start + end + days).</p>
+              </div>
+            </li>
+            <li>
+                  <code>stops (list</code>
+              –
+              <div class="doc-md-description">
+                <p>[schedule_id, departure_time, tiploc_code,
+activity_type] for the calls of those schedules.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_mca</span><span class="p">(</span><span class="n">mca_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                <span class="n">target_date</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">,</span>
+                <span class="n">stop_filter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Extract data from the mca file for the schedules valid on one date.</span>
+
+<span class="sd">    The logic for this extraction is as follows:</span>
+<span class="sd">        Each new journey starts with "BS". Within this journey we have</span>
+<span class="sd">        * multiple stops</span>
+<span class="sd">        * LO is origin</span>
+<span class="sd">        * LI are inbetween stops</span>
+<span class="sd">        * LT is terminating stop</span>
+<span class="sd">        * Then a new journey starts with BS again</span>
+<span class="sd">        Within each journey are a few more lines that we can ignore e.g.</span>
+<span class="sd">        * BX = extra details of the journey</span>
+<span class="sd">        * CR = changes en route. Doesnt contain any arrival / departure times.</span>
+
+<span class="sd">    A schedule is kept only if its start date &lt;= target_date &lt;= end date and</span>
+<span class="sd">    the day bit for the weekday of target_date is set. The STP indicator</span>
+<span class="sd">    (BS record column 80, 0-based index 79: P permanent, O overlay, N new,</span>
+<span class="sd">    C cancellation) is</span>
+<span class="sd">    recorded so that resolve_stp_schedules can apply the precedence per UID.</span>
+<span class="sd">    Calls are only read for kept schedules (cancellations have none).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        mca_file (str): path to the CIF MCA file, read line by line.</span>
+<span class="sd">        target_date (datetime.date): the date being timetabled.</span>
+<span class="sd">        stop_filter (callable, optional): called with (activity_type,</span>
+<span class="sd">            departure_time) for every stop record; records for which it</span>
+<span class="sd">            returns False are not kept. Keeps memory down on the full file.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        schedules (list): [schedule_id, uid, stp_indicator] for every</span>
+<span class="sd">            schedule valid on the date. schedule_id includes the STP</span>
+<span class="sd">            indicator (uid + stp + start + end + days).</span>
+<span class="sd">        stops (list): [schedule_id, departure_time, tiploc_code,</span>
+<span class="sd">            activity_type] for the calls of those schedules.</span>
+<span class="sd">    """</span>
+    <span class="n">date_str</span> <span class="o">=</span> <span class="n">target_date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%y%m</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">day_idx</span> <span class="o">=</span> <span class="mi">21</span> <span class="o">+</span> <span class="n">target_date</span><span class="o">.</span><span class="n">weekday</span><span class="p">()</span>
+
+    <span class="c1"># Create a flag that specifies when we are inside a wanted journey</span>
+    <span class="n">journey</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="c1"># Store schedule information</span>
+    <span class="n">schedules</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># Store stop information</span>
+    <span class="n">stops</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">mca_file</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">mca_data</span><span class="p">:</span>
+        <span class="c1"># Skip the header</span>
+        <span class="nb">next</span><span class="p">(</span><span class="n">mca_data</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">mca_data</span><span class="p">:</span>
+            <span class="c1"># A schedule is started by a record beginning with BS.</span>
+            <span class="c1"># Other entries exist but are not needed for our purpose.</span>
+            <span class="c1"># Schedules are then further broken down by transaction type</span>
+            <span class="c1"># (N - new, R - revised, D - delete)</span>
+            <span class="c1"># Ignore any that are transaction type delete.</span>
+            <span class="k">if</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'BS'</span><span class="p">:</span>
+                <span class="n">journey</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="n">line</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'N'</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">):</span>
+                    <span class="k">continue</span>
+
+                <span class="c1"># Dates (yymmdd) and day bits: only schedules in force on the</span>
+                <span class="c1"># target date matter.</span>
+                <span class="n">start_date</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">9</span><span class="p">:</span><span class="mi">15</span><span class="p">]</span>
+                <span class="n">end_date</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">21</span><span class="p">]</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">start_date</span> <span class="o">&lt;=</span> <span class="n">date_str</span> <span class="o">&lt;=</span> <span class="n">end_date</span>
+                        <span class="ow">and</span> <span class="n">line</span><span class="p">[</span><span class="n">day_idx</span><span class="p">:</span><span class="n">day_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'1'</span><span class="p">):</span>
+                    <span class="k">continue</span>
+
+                <span class="n">uid</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span>
+                <span class="n">stp</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">79</span><span class="p">:</span><span class="mi">80</span><span class="p">]</span>
+
+                <span class="c1"># ID in dataset is not actually unique as same train has</span>
+                <span class="c1"># several schedules with different dates, calendars and STP</span>
+                <span class="c1"># indicators. Create ID from these variables.</span>
+                <span class="n">schedule_id</span> <span class="o">=</span> <span class="n">uid</span> <span class="o">+</span> <span class="n">stp</span> <span class="o">+</span> <span class="n">line</span><span class="p">[</span><span class="mi">9</span><span class="p">:</span><span class="mi">28</span><span class="p">]</span>
+                <span class="n">schedules</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">schedule_id</span><span class="p">,</span> <span class="n">uid</span><span class="p">,</span> <span class="n">stp</span><span class="p">])</span>
+
+                <span class="c1"># Cancellations carry no calls</span>
+                <span class="n">journey</span> <span class="o">=</span> <span class="n">stp</span> <span class="o">!=</span> <span class="s1">'C'</span>
+
+                <span class="c1"># Skip as this is all we need to do for an entry starting</span>
+                <span class="c1"># with BS</span>
+                <span class="k">continue</span>
+
+        <span class="c1"># If we have found a wanted journey, go through the lines that are</span>
+        <span class="c1"># part of this jounrey and give them the schedule id.</span>
+
+        <span class="c1"># Journeys split into origin (LO), stops (LI) and terminus (LT)</span>
+        <span class="c1"># CR (changes en route) and BX (extra schedule details) can be</span>
+        <span class="c1"># ignored as not relevant to our purpose.</span>
+
+        <span class="c1"># If station has a departure time extract time, tiploc_code and</span>
+        <span class="c1"># activity type.</span>
+
+        <span class="c1"># NB times can end on a H sometimes which indicates a half minute</span>
+        <span class="c1"># Rather than rounding up and down, just ignoring this for the moment</span>
+        <span class="c1"># and taking only first four characters (hh:mm)</span>
+
+            <span class="k">if</span> <span class="n">journey</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'LO'</span><span class="p">:</span>
+                    <span class="n">departure_time</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">14</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="n">tiploc_code</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="n">activity_type</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">29</span><span class="p">:</span><span class="mi">41</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+                <span class="k">elif</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'LI'</span><span class="p">:</span>
+                    <span class="n">departure_time</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">19</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="n">tiploc_code</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="n">activity_type</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">42</span><span class="p">:</span><span class="mi">54</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+                <span class="k">elif</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'LT'</span><span class="p">:</span>
+                    <span class="n">departure_time</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">19</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="n">tiploc_code</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="n">activity_type</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">25</span><span class="p">:</span><span class="mi">37</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+                <span class="c1"># As we know that LT signifies the last stop in a journey</span>
+                <span class="c1"># and we have extracted everything we need we now switch the</span>
+                <span class="c1"># flag off</span>
+                    <span class="n">journey</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># Skipping BR and CX</span>
+                    <span class="k">continue</span>
+
+                <span class="k">if</span> <span class="n">stop_filter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stop_filter</span><span class="p">(</span>
+                        <span class="n">activity_type</span><span class="p">,</span> <span class="n">departure_time</span><span class="p">):</span>
+                    <span class="k">continue</span>
+
+                <span class="c1"># Store data to be added to dataframe</span>
+                <span class="n">stops</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">schedule_id</span><span class="p">,</span>
+                              <span class="n">departure_time</span><span class="p">,</span>
+                              <span class="n">tiploc_code</span><span class="p">,</span>
+                              <span class="n">activity_type</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">schedules</span><span class="p">,</span> <span class="n">stops</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.extract_msn_data" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">extract_msn_data</span><span class="p">(</span><span class="n">msn_file</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Extract data from the msn file.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>msn_file</code></b>
+                  (<code>msn</code>)
+              –
+              <div class="doc-md-description">
+                <p>A text file containing the msn data.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="list">list</span></code>
+              –
+              <div class="doc-md-description">
+                <p>A list of lists containing the msn data.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_msn_data</span><span class="p">(</span><span class="n">msn_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Extract data from the msn file.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        msn_file (msn): A text file containing the msn data.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        list: A list of lists containing the msn data.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># Store msn data</span>
+    <span class="n">msn_data_lst</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">msn_file</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">msn_data</span><span class="p">:</span>
+        <span class="c1"># Skip header</span>
+        <span class="nb">next</span><span class="p">(</span><span class="n">msn_data</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">msn_data</span><span class="p">:</span>
+            <span class="c1"># Only interested in rows starting with A.</span>
+            <span class="c1"># Rows starting with L display aliases of station names</span>
+            <span class="c1"># Stripping the values because some are padded out with blank</span>
+            <span class="c1"># spaces as part of the file format.</span>
+            <span class="c1"># Coordinate data provided is actually the grid reference</span>
+            <span class="c1"># but without the 100km square (two letters at the start) so</span>
+            <span class="c1"># very difficult to extract coordinates. Hence, will add in</span>
+            <span class="c1"># coordinate data from an external source.</span>
+            <span class="c1"># NB tiploc_code is unique, but crs_code isnt.</span>
+            <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'A'</span><span class="p">):</span>
+                <span class="n">station_name</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">31</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="n">tiploc_code</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">36</span><span class="p">:</span><span class="mi">43</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="n">crs_code</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">49</span><span class="p">:</span><span class="mi">52</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+                <span class="n">msn_data_lst</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">station_name</span><span class="p">,</span>
+                                     <span class="n">tiploc_code</span><span class="p">,</span>
+                                     <span class="n">crs_code</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">msn_data_lst</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.filter_stops" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">filter_stops</span><span class="p">(</span><span class="n">stops_df</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Filters the stops dataframe based on two things:</p>
+<p>| 1) Status column. We want to keep stops which are active, pending or new.
+| 2) StopType want only to include bus and rail stops.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>stops_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>the dataframe to filter.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>Filtered_stops which meet the criteria
+of keeping based on status/stoptype columns.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">filter_stops</span><span class="p">(</span><span class="n">stops_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Filters the stops dataframe based on two things:</span>
+
+<span class="sd">    | 1) Status column. We want to keep stops which are active, pending or new.</span>
+<span class="sd">    | 2) StopType want only to include bus and rail stops.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        stops_df (pd.DataFrame): the dataframe to filter.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: Filtered_stops which meet the criteria</span>
+<span class="sd">            of keeping based on status/stoptype columns.</span>
+<span class="sd">    """</span>
+    <span class="c1"># stop_types we would like to keep within the dataframe</span>
+    <span class="n">stop_types</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"RSE"</span><span class="p">,</span> <span class="s2">"RLY"</span><span class="p">,</span> <span class="s2">"RPL"</span><span class="p">,</span> <span class="s2">"TMU"</span><span class="p">,</span> <span class="s2">"MET"</span><span class="p">,</span> <span class="s2">"PLT"</span><span class="p">,</span>
+                  <span class="s2">"BCE"</span><span class="p">,</span> <span class="s2">"BST"</span><span class="p">,</span> <span class="s2">"BCQ"</span><span class="p">,</span> <span class="s2">"BCS"</span><span class="p">,</span> <span class="s2">"BCT"</span><span class="p">]</span>
+
+    <span class="c1"># Filter the stops based on the status column (active, pending, new and</span>
+    <span class="c1"># None)</span>
+    <span class="n">filtered_stops</span> <span class="o">=</span> <span class="n">stops_df</span><span class="p">[</span><span class="n">stops_df</span><span class="p">[</span><span class="s2">"Status"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">|</span>
+                              <span class="n">stops_df</span><span class="p">[</span><span class="s2">"Status"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"active"</span><span class="p">,</span> <span class="s2">"pending"</span><span class="p">,</span> <span class="s2">"new"</span><span class="p">])]</span>
+
+    <span class="c1"># Filter the stops based on the stop types (bus and rail)</span>
+    <span class="n">boolean_stops_type</span> <span class="o">=</span> <span class="n">filtered_stops</span><span class="p">[</span><span class="s2">"StopType"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">stop_types</span><span class="p">)</span>
+    <span class="n">filter_stops</span> <span class="o">=</span> <span class="n">filtered_stops</span><span class="p">[</span><span class="n">boolean_stops_type</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">filter_stops</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.filter_timetable_by_day" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">filter_timetable_by_day</span><span class="p">(</span><span class="n">timetable_df</span><span class="p">,</span> <span class="n">day</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Extract serviced stops based on specific day of the week.</p>
+<p>The day is selected from the available days in the date range present in
+  timetable data.</p>
+<p>1) identifies which days dates in the entire date range
+2) counts days of each type to get the maximum position order
+3) validates user's choice for <code>day</code> - provides useful errors
+4) creates ord value that is half of maximum position order to ensure
+as many services get included as possible.
+4) selects a date based on the day and ord parameters
+5) filters the dataframe to that date</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>timetable_df</code></b>
+                  (<code>pandas dataframe</code>)
+              –
+              <div class="doc-md-description">
+                <p>df to filter</p>
+              </div>
+            </li>
+            <li>
+              <b><code>day (str) </code></b>
+              –
+              <div class="doc-md-description">
+                <p>day of the week in title case, e.g. "Wednesday"</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>filtered pandas dataframe</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">filter_timetable_by_day</span><span class="p">(</span><span class="n">timetable_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                            <span class="n">day</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Extract serviced stops based on specific day of the week.</span>
+
+<span class="sd">    The day is selected from the available days in the date range present in</span>
+<span class="sd">      timetable data.</span>
+
+<span class="sd">    1) identifies which days dates in the entire date range</span>
+<span class="sd">    2) counts days of each type to get the maximum position order</span>
+<span class="sd">    3) validates user's choice for `day` - provides useful errors</span>
+<span class="sd">    4) creates ord value that is half of maximum position order to ensure</span>
+<span class="sd">    as many services get included as possible.</span>
+<span class="sd">    4) selects a date based on the day and ord parameters</span>
+<span class="sd">    5) filters the dataframe to that date</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        timetable_df (pandas dataframe): df to filter</span>
+<span class="sd">        day (str) : day of the week in title case, e.g. "Wednesday"</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: filtered pandas dataframe</span>
+<span class="sd">    """</span>
+    <span class="c1"># Measure the dataframe</span>
+    <span class="n">original_rows</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="c1"># Count the services</span>
+    <span class="n">orig_service_count</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="o">.</span><span class="n">service_id</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="c1"># Get the minimum date range</span>
+    <span class="n">earliest_start_date</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="o">.</span><span class="n">start_date</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
+    <span class="n">latest_end_date</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="o">.</span><span class="n">end_date</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+
+    <span class="c1"># Identify days in the range and count them</span>
+    <span class="n">date_range</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">earliest_start_date</span><span class="p">,</span> <span class="n">latest_end_date</span><span class="p">)</span>
+    <span class="n">date_day_couplings_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"date"</span><span class="p">:</span> <span class="n">date_range</span><span class="p">,</span>
+                                          <span class="s2">"day_name"</span><span class="p">:</span> <span class="n">date_range</span><span class="o">.</span><span class="n">day_name</span><span class="p">()})</span>
+    <span class="n">days_counted</span> <span class="o">=</span> <span class="n">date_day_couplings_df</span><span class="o">.</span><span class="n">day_name</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+    <span class="n">days_counted_dict</span> <span class="o">=</span> <span class="n">days_counted</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
+    <span class="c1"># Validate user choices</span>
+    <span class="k">if</span> <span class="n">day</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">days_counted_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""The day chosen in not available.</span>
+<span class="sd">            Should be a weekday in title case."""</span><span class="p">)</span>
+    <span class="c1"># Get the maximum position order (ordinal)</span>
+    <span class="n">max_ord</span> <span class="o">=</span> <span class="n">days_counted_dict</span><span class="p">[</span><span class="n">day</span><span class="p">]</span>
+    <span class="nb">ord</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">max_ord</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+
+    <span class="c1"># Filter all the dates down the to the day needed</span>
+    <span class="n">day_filtered_dates</span> <span class="o">=</span> <span class="p">(</span><span class="n">date_day_couplings_df</span>
+                          <span class="p">[</span><span class="n">date_day_couplings_df</span><span class="o">.</span><span class="n">day_name</span> <span class="o">==</span> <span class="n">day</span><span class="p">])</span>
+
+    <span class="c1"># Get date of the nth (ord) day</span>
+    <span class="n">nth</span> <span class="o">=</span> <span class="nb">ord</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">date_of_day_entered</span> <span class="o">=</span> <span class="n">day_filtered_dates</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">nth</span><span class="p">]</span><span class="o">.</span><span class="n">date</span>
+
+    <span class="c1"># Filter the timetable_df by date range</span>
+    <span class="n">timetable_df</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="p">[(</span><span class="n">timetable_df</span><span class="p">[</span><span class="s1">'start_date'</span><span class="p">]</span>
+                                 <span class="o">&lt;=</span> <span class="n">date_of_day_entered</span><span class="p">)</span> <span class="o">&amp;</span>
+                                <span class="p">(</span><span class="n">timetable_df</span><span class="p">[</span><span class="s1">'end_date'</span><span class="p">]</span>
+                                 <span class="o">&gt;=</span> <span class="n">date_of_day_entered</span><span class="p">)]</span>
+
+    <span class="c1"># Then filter to day of interest</span>
+    <span class="n">timetable_df</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="p">[</span><span class="n">timetable_df</span><span class="p">[</span><span class="n">day</span><span class="o">.</span><span class="n">lower</span><span class="p">()]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
+
+    <span class="c1"># Filter the timetable_df by date range</span>
+    <span class="n">timetable_df</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="p">[(</span><span class="n">timetable_df</span><span class="p">[</span><span class="s1">'start_date'</span><span class="p">]</span>
+                                 <span class="o">&lt;=</span> <span class="n">date_of_day_entered</span><span class="p">)</span> <span class="o">&amp;</span>
+                                <span class="p">(</span><span class="n">timetable_df</span><span class="p">[</span><span class="s1">'end_date'</span><span class="p">]</span>
+                                 <span class="o">&gt;=</span> <span class="n">date_of_day_entered</span><span class="p">)]</span>
+
+    <span class="c1"># Then filter to day of interest</span>
+    <span class="n">timetable_df</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="p">[</span><span class="n">timetable_df</span><span class="p">[</span><span class="n">day</span><span class="o">.</span><span class="n">lower</span><span class="p">()]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
+
+    <span class="c1"># Print date being used (consider logging instead)</span>
+    <span class="n">day_date</span> <span class="o">=</span> <span class="n">date_of_day_entered</span><span class="o">.</span><span class="n">date</span><span class="p">()</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The date of </span><span class="si">{</span><span class="n">day</span><span class="si">}</span><span class="s2"> number </span><span class="si">{</span><span class="nb">ord</span><span class="si">}</span><span class="s2"> is </span><span class="si">{</span><span class="n">day_date</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="c1"># Print how many rows have been dropped (consider logging instead)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Selecting only services covering </span><span class="si">{</span><span class="n">day_date</span><span class="si">}</span><span class="s2"> reduced records"</span>
+        <span class="sa">f</span><span class="s2">"by </span><span class="si">{</span><span class="n">original_rows</span><span class="o">-</span><span class="n">timetable_df</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> rows"</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Print how many services are in the analysis and how many were dropped</span>
+    <span class="n">service_count</span> <span class="o">=</span> <span class="n">timetable_df</span><span class="o">.</span><span class="n">service_id</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">dropped_services</span> <span class="o">=</span> <span class="n">orig_service_count</span> <span class="o">-</span> <span class="n">service_count</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There are </span><span class="si">{</span><span class="n">service_count</span><span class="si">}</span><span class="s2"> services in the analysis"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Filtering by day has reduced services by </span><span class="si">{</span><span class="n">dropped_services</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">timetable_df</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.get_timetable_date" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_timetable_date</span><span class="p">(</span><span class="n">config</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The single date the hourly test runs on (config["timetable_date"]).</p>
+<p>The weekday is derived from the date. If config["timetable_day"] is also
+set and names a different weekday, that is an error.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Raises:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="ValueError">ValueError</span></code>
+              –
+              <div class="doc-md-description">
+                <p>if timetable_date is missing or disagrees with
+timetable_day.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">424</span>
+<span class="normal">425</span>
+<span class="normal">426</span>
+<span class="normal">427</span>
+<span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_timetable_date</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The single date the hourly test runs on (config["timetable_date"]).</span>
+
+<span class="sd">    The weekday is derived from the date. If config["timetable_day"] is also</span>
+<span class="sd">    set and names a different weekday, that is an error.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: if timetable_date is missing or disagrees with</span>
+<span class="sd">            timetable_day.</span>
+<span class="sd">    """</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timetable_date"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"config timetable_date (YYYY-MM-DD) is required"</span><span class="p">)</span>
+    <span class="n">date</span> <span class="o">=</span> <span class="n">raw</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">)</span> <span class="k">else</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">raw</span><span class="p">))</span>
+    <span class="n">day</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timetable_day"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">day</span> <span class="ow">and</span> <span class="n">date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%A"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="nb">str</span><span class="p">(</span><span class="n">day</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"timetable_date </span><span class="si">{</span><span class="n">date</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span><span class="si">}</span><span class="s2"> is a </span><span class="si">{</span><span class="n">date</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%A'</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"but timetable_day is </span><span class="si">{</span><span class="n">day</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">date</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.highly_serviced_ids" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">highly_serviced_ids</span><span class="p">(</span><span class="n">departures_df</span><span class="p">,</span> <span class="n">id_col</span><span class="p">,</span> <span class="n">early_hour</span><span class="p">,</span> <span class="n">late_hour</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Ids with at least one departure in every hour of range(early, late).</p>
+<p>An hour with no departure for any id counts as missing for every id (a
+pivot table would silently lose that column).</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>departures_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>id_col and departure_time ("HH:MM:SS"
+or "HHMM").</p>
+              </div>
+            </li>
+            <li>
+              <b><code>id_col</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>column identifying the stop.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>early_hour</code></b>
+                  (<code><span title="int">int</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>first hour of the window.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>late_hour</code></b>
+                  (<code><span title="int">int</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>end of the window (exclusive).</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="set">set</span></code>
+              –
+              <div class="doc-md-description">
+                <p>the highly serviced ids.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">396</span>
+<span class="normal">397</span>
+<span class="normal">398</span>
+<span class="normal">399</span>
+<span class="normal">400</span>
+<span class="normal">401</span>
+<span class="normal">402</span>
+<span class="normal">403</span>
+<span class="normal">404</span>
+<span class="normal">405</span>
+<span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
+<span class="normal">410</span>
+<span class="normal">411</span>
+<span class="normal">412</span>
+<span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span>
+<span class="normal">416</span>
+<span class="normal">417</span>
+<span class="normal">418</span>
+<span class="normal">419</span>
+<span class="normal">420</span>
+<span class="normal">421</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">highly_serviced_ids</span><span class="p">(</span><span class="n">departures_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">id_col</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                        <span class="n">early_hour</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">late_hour</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Ids with at least one departure in every hour of range(early, late).</span>
+
+<span class="sd">    An hour with no departure for any id counts as missing for every id (a</span>
+<span class="sd">    pivot table would silently lose that column).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        departures_df (pd.DataFrame): id_col and departure_time ("HH:MM:SS"</span>
+<span class="sd">            or "HHMM").</span>
+<span class="sd">        id_col (str): column identifying the stop.</span>
+<span class="sd">        early_hour (int): first hour of the window.</span>
+<span class="sd">        late_hour (int): end of the window (exclusive).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        set: the highly serviced ids.</span>
+<span class="sd">    """</span>
+    <span class="n">hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">departures_df</span><span class="p">[</span><span class="s2">"departure_time"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+                          <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="n">hours</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">early_hour</span><span class="p">,</span> <span class="n">late_hour</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">id_col</span><span class="p">:</span> <span class="n">departures_df</span><span class="p">[</span><span class="n">id_col</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)[</span><span class="n">window</span><span class="p">],</span>
+                           <span class="s2">"hour"</span><span class="p">:</span> <span class="n">hours</span><span class="p">[</span><span class="n">window</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)})</span>
+             <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">())</span>
+    <span class="n">needed</span> <span class="o">=</span> <span class="n">late_hour</span> <span class="o">-</span> <span class="n">early_hour</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">pairs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">id_col</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"hour"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">counts</span> <span class="o">==</span> <span class="n">needed</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.is_train_departure" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">is_train_departure</span><span class="p">(</span><span class="n">activity_field</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True if a stop record picks up passengers (activity T, TB or U).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_train_departure</span><span class="p">(</span><span class="n">activity_field</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""True if a stop record picks up passengers (activity T, TB or U)."""</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="n">DEPARTURE_ACTIVITY_CODES</span><span class="o">.</span><span class="n">isdisjoint</span><span class="p">(</span><span class="n">activity_codes</span><span class="p">(</span><span class="n">activity_field</span><span class="p">))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.read_stop_times_filtered" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">read_stop_times_filtered</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">trip_ids</span><span class="p">,</span> <span class="n">early_hour</span><span class="p">,</span> <span class="n">late_hour</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span> <span class="n">seen_trip_ids</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Stream a GTFS stop_times.txt keeping only the rows needed.</p>
+<p>The full file can be several GB, so it is read in chunks and each chunk
+is filtered before the next is read.</p>
+<p>Only boardable calls are kept: if the file has a pickup_type column, rows
+must have pickup_type '0' or be empty (GTFS 1, 2 and 3 are set-down only
+or not offered, so they are dropped). Without the column every row is kept.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>path</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>path to stop_times.txt.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>trip_ids</code></b>
+                  (<code>collection</code>)
+              –
+              <div class="doc-md-description">
+                <p>trip_ids to keep.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>early_hour</code></b>
+                  (<code><span title="int">int</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>first hour of the window.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>late_hour</code></b>
+                  (<code><span title="int">int</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>end of the window (exclusive).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>chunksize</code></b>
+                  (<code><span title="int">int</span></code>, default:
+                      <code>1000000</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>rows per chunk.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>seen_trip_ids</code></b>
+                  (<code><span title="set">set</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>filled with the trip_ids (of <code>trip_ids</code>) that have any
+row in the file, before the hour filter. Used by the join coverage check.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>trip_id, stop_id, departure_time (strings, file order)
+for boardable rows of those trips departing within range(early, late).
+Rows with no departure time are dropped.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_stop_times_filtered</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">trip_ids</span><span class="p">,</span> <span class="n">early_hour</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">late_hour</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+                             <span class="n">chunksize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1_000_000</span><span class="p">,</span>
+                             <span class="n">seen_trip_ids</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Stream a GTFS stop_times.txt keeping only the rows needed.</span>
+
+<span class="sd">    The full file can be several GB, so it is read in chunks and each chunk</span>
+<span class="sd">    is filtered before the next is read.</span>
+
+<span class="sd">    Only boardable calls are kept: if the file has a pickup_type column, rows</span>
+<span class="sd">    must have pickup_type '0' or be empty (GTFS 1, 2 and 3 are set-down only</span>
+<span class="sd">    or not offered, so they are dropped). Without the column every row is kept.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        path (str): path to stop_times.txt.</span>
+<span class="sd">        trip_ids (collection): trip_ids to keep.</span>
+<span class="sd">        early_hour (int): first hour of the window.</span>
+<span class="sd">        late_hour (int): end of the window (exclusive).</span>
+<span class="sd">        chunksize (int): rows per chunk.</span>
+<span class="sd">        seen_trip_ids (set, optional): filled with the trip_ids (of ``trip_ids``) that have any</span>
+<span class="sd">            row in the file, before the hour filter. Used by the join coverage check.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: trip_id, stop_id, departure_time (strings, file order)</span>
+<span class="sd">            for boardable rows of those trips departing within range(early, late).</span>
+<span class="sd">            Rows with no departure time are dropped.</span>
+<span class="sd">    """</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"trip_id"</span><span class="p">,</span> <span class="s2">"stop_id"</span><span class="p">,</span> <span class="s2">"departure_time"</span><span class="p">]</span>
+    <span class="c1"># Read just the header line, to see whether pickup_type is present</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
+        <span class="n">has_pickup_type</span> <span class="o">=</span> <span class="s2">"pickup_type"</span> <span class="ow">in</span> <span class="nb">next</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">fh</span><span class="p">))</span>
+    <span class="n">usecols</span> <span class="o">=</span> <span class="n">columns</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"pickup_type"</span><span class="p">]</span> <span class="k">if</span> <span class="n">has_pickup_type</span> <span class="k">else</span> <span class="n">columns</span>
+    <span class="n">wanted</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">trip_ids</span><span class="p">)</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="n">usecols</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="n">chunksize</span><span class="p">):</span>
+        <span class="c1"># Hours can exceed 23 (after midnight); the window excludes them</span>
+        <span class="n">hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">chunk</span><span class="p">[</span><span class="s2">"departure_time"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                              <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+        <span class="n">in_wanted</span> <span class="o">=</span> <span class="n">chunk</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">wanted</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">seen_trip_ids</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">seen_trip_ids</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">in_wanted</span><span class="p">,</span> <span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="n">in_wanted</span> <span class="o">&amp;</span> <span class="n">hours</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">early_hour</span><span class="p">,</span> <span class="n">late_hour</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">has_pickup_type</span><span class="p">:</span>
+            <span class="n">keep</span> <span class="o">&amp;=</span> <span class="n">chunk</span><span class="p">[</span><span class="s2">"pickup_type"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">|</span> <span class="p">(</span><span class="n">chunk</span><span class="p">[</span><span class="s2">"pickup_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"0"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">keep</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">keep</span><span class="p">,</span> <span class="n">columns</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">kept</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">c</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.resolve_stp_schedules" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">resolve_stp_schedules</span><span class="p">(</span><span class="n">schedules_df</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Apply STP precedence per UID to schedules all valid on one date.</p>
+<p>If any schedule for a UID is C (cancellation), every schedule with that
+UID is removed. Otherwise the lowest-ranked of O, N and P wins (O over
+N over P), and only the schedules with that STP indicator count.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>schedules_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>schedule_id, uid, stp.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>the schedules whose calls count on the date.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resolve_stp_schedules</span><span class="p">(</span><span class="n">schedules_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Apply STP precedence per UID to schedules all valid on one date.</span>
+
+<span class="sd">    If any schedule for a UID is C (cancellation), every schedule with that</span>
+<span class="sd">    UID is removed. Otherwise the lowest-ranked of O, N and P wins (O over</span>
+<span class="sd">    N over P), and only the schedules with that STP indicator count.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        schedules_df (pd.DataFrame): schedule_id, uid, stp.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: the schedules whose calls count on the date.</span>
+<span class="sd">    """</span>
+    <span class="n">rank</span> <span class="o">=</span> <span class="n">schedules_df</span><span class="p">[</span><span class="s2">"stp"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">STP_PRECEDENCE</span><span class="p">)</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">rank</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">schedules_df</span><span class="p">[</span><span class="s2">"uid"</span><span class="p">])</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"min"</span><span class="p">)</span>
+    <span class="n">winners</span> <span class="o">=</span> <span class="n">schedules_df</span><span class="p">[(</span><span class="n">rank</span> <span class="o">==</span> <span class="n">best</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">best</span> <span class="o">!=</span> <span class="n">STP_PRECEDENCE</span><span class="p">[</span><span class="s2">"C"</span><span class="p">])]</span>
+    <span class="k">return</span> <span class="n">winners</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"schedule_id"</span><span class="p">])</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.time_table.time_table_utils.train_highly_serviced_stops" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">train_highly_serviced_stops</span><span class="p">(</span><span class="n">msn_file</span><span class="p">,</span> <span class="n">mca_file</span><span class="p">,</span> <span class="n">station_locations_df</span><span class="p">,</span> <span class="n">naptan_df</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">reports</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Train stations with a departure in every hour on the timetable date.</p>
+<p>A stop counts as a departure if its CIF activity includes T, TB or U.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>msn_file</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>CIF station file.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>mca_file</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>CIF timetable file (read line by line; only
+departures inside the hour window are kept in memory).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>station_locations_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>station_code, latitude, longitude.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>naptan_df</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>raw NaPTAN (ATCOCode "9100"+TIPLOC, StopType).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>config</code></b>
+                  (<code><span title="dict">dict</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>early/late_timetable_hour, timetable_date.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>reports</code></b>
+                  (<code><span title="list">list</span></code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>when given, join coverage reports are appended and the
+config["join_coverage"] minimum rates enforced (JoinCoverageError).</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="pandas.DataFrame">DataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>tiploc_code, crs_code, Easting, Northing per station.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/time_table/time_table_utils.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">615</span>
+<span class="normal">616</span>
+<span class="normal">617</span>
+<span class="normal">618</span>
+<span class="normal">619</span>
+<span class="normal">620</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
+<span class="normal">640</span>
+<span class="normal">641</span>
+<span class="normal">642</span>
+<span class="normal">643</span>
+<span class="normal">644</span>
+<span class="normal">645</span>
+<span class="normal">646</span>
+<span class="normal">647</span>
+<span class="normal">648</span>
+<span class="normal">649</span>
+<span class="normal">650</span>
+<span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span>
+<span class="normal">661</span>
+<span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span>
+<span class="normal">675</span>
+<span class="normal">676</span>
+<span class="normal">677</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">train_highly_serviced_stops</span><span class="p">(</span><span class="n">msn_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mca_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                                <span class="n">station_locations_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                                <span class="n">naptan_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+                                <span class="n">reports</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Train stations with a departure in every hour on the timetable date.</span>
+
+<span class="sd">    A stop counts as a departure if its CIF activity includes T, TB or U.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        msn_file (str): CIF station file.</span>
+<span class="sd">        mca_file (str): CIF timetable file (read line by line; only</span>
+<span class="sd">            departures inside the hour window are kept in memory).</span>
+<span class="sd">        station_locations_df (pd.DataFrame): station_code, latitude, longitude.</span>
+<span class="sd">        naptan_df (pd.DataFrame): raw NaPTAN (ATCOCode "9100"+TIPLOC, StopType).</span>
+<span class="sd">        config (dict): early/late_timetable_hour, timetable_date.</span>
+<span class="sd">        reports (list, optional): when given, join coverage reports are appended and the</span>
+<span class="sd">            config["join_coverage"] minimum rates enforced (JoinCoverageError).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: tiploc_code, crs_code, Easting, Northing per station.</span>
+<span class="sd">    """</span>
+    <span class="n">early</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"early_timetable_hour"</span><span class="p">]</span>
+    <span class="n">late</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"late_timetable_hour"</span><span class="p">]</span>
+    <span class="n">date</span> <span class="o">=</span> <span class="n">get_timetable_date</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">in_window</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">early</span><span class="p">,</span> <span class="n">late</span><span class="p">))</span>
+
+    <span class="n">msn_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">extract_msn_data</span><span class="p">(</span><span class="n">msn_file</span><span class="p">),</span>
+                          <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"station_name"</span><span class="p">,</span> <span class="s2">"tiploc_code"</span><span class="p">,</span> <span class="s2">"crs_code"</span><span class="p">])</span>
+
+    <span class="n">schedules</span><span class="p">,</span> <span class="n">stops</span> <span class="o">=</span> <span class="n">extract_mca</span><span class="p">(</span>
+        <span class="n">mca_file</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span>
+        <span class="n">stop_filter</span><span class="o">=</span><span class="k">lambda</span> <span class="n">activity</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">in_window</span><span class="p">)</span>
+                                            <span class="ow">and</span> <span class="n">is_train_departure</span><span class="p">(</span><span class="n">activity</span><span class="p">)))</span>
+    <span class="n">mca_schedule_df</span> <span class="o">=</span> <span class="n">resolve_stp_schedules</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">schedules</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"schedule_id"</span><span class="p">,</span> <span class="s2">"uid"</span><span class="p">,</span> <span class="s2">"stp"</span><span class="p">]))</span>
+    <span class="n">mca_stop_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">stops</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"schedule_id"</span><span class="p">,</span> <span class="s2">"departure_time"</span><span class="p">,</span> <span class="s2">"tiploc_code"</span><span class="p">,</span> <span class="s2">"activity_type"</span><span class="p">])</span>
+    <span class="k">del</span> <span class="n">schedules</span><span class="p">,</span> <span class="n">stops</span>
+
+    <span class="n">timetable</span> <span class="o">=</span> <span class="n">mca_stop_df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">mca_schedule_df</span><span class="p">[[</span><span class="s2">"schedule_id"</span><span class="p">]],</span>
+                                  <span class="n">on</span><span class="o">=</span><span class="s2">"schedule_id"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">)</span>
+    <span class="n">serviced</span> <span class="o">=</span> <span class="n">highly_serviced_ids</span><span class="p">(</span><span class="n">timetable</span><span class="p">,</span> <span class="s2">"tiploc_code"</span><span class="p">,</span> <span class="n">early</span><span class="p">,</span> <span class="n">late</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">reports</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">jc</span><span class="o">.</span><span class="n">record_join</span><span class="p">(</span><span class="n">reports</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">timetable</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(),</span>
+                       <span class="n">msn_df</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">],</span> <span class="s2">"rail_mca_to_msn_tiploc"</span><span class="p">)</span>
+
+    <span class="n">stations</span> <span class="o">=</span> <span class="n">dedupe_stations_by_crs</span><span class="p">(</span><span class="n">msn_df</span><span class="p">,</span> <span class="n">serviced</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">reports</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">serviced_crs</span> <span class="o">=</span> <span class="n">stations</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">stations</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">serviced</span><span class="p">),</span> <span class="s2">"crs_code"</span><span class="p">]</span>
+        <span class="n">jc</span><span class="o">.</span><span class="n">record_join</span><span class="p">(</span><span class="n">reports</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">serviced_crs</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(),</span>
+                       <span class="n">station_locations_df</span><span class="p">[</span><span class="s2">"station_code"</span><span class="p">],</span> <span class="s2">"rail_msn_to_station_locations"</span><span class="p">)</span>
+    <span class="n">stations</span> <span class="o">=</span> <span class="n">drop_stations_without_coordinates</span><span class="p">(</span><span class="n">stations</span><span class="p">,</span> <span class="n">station_locations_df</span><span class="p">)</span>
+    <span class="n">stations</span> <span class="o">=</span> <span class="n">stations</span><span class="p">[</span><span class="n">stations</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">serviced</span><span class="p">)]</span>
+
+    <span class="n">rail</span> <span class="o">=</span> <span class="n">naptan_df</span><span class="p">[</span><span class="n">naptan_df</span><span class="p">[</span><span class="s2">"StopType"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"RLY"</span><span class="p">]</span>
+    <span class="n">rail</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"tiploc_code"</span><span class="p">:</span> <span class="n">rail</span><span class="p">[</span><span class="s2">"ATCOCode"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"9100"</span><span class="p">),</span>
+                         <span class="s2">"Easting"</span><span class="p">:</span> <span class="n">rail</span><span class="p">[</span><span class="s2">"Easting"</span><span class="p">],</span> <span class="s2">"Northing"</span><span class="p">:</span> <span class="n">rail</span><span class="p">[</span><span class="s2">"Northing"</span><span class="p">]})</span>
+    <span class="k">if</span> <span class="n">reports</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">jc</span><span class="o">.</span><span class="n">record_join</span><span class="p">(</span><span class="n">reports</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">stations</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(),</span>
+                       <span class="n">rail</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">],</span> <span class="s2">"rail_station_to_naptan"</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">stations</span><span class="p">[[</span><span class="s2">"tiploc_code"</span><span class="p">,</span> <span class="s2">"crs_code"</span><span class="p">]]</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">rail</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"tiploc_code"</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"Easting"</span><span class="p">,</span> <span class="s2">"Northing"</span><span class="p">],</span> <span class="n">how</span><span class="o">=</span><span class="s2">"any"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"tiploc_code"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../SDG_train_timetable/" class="btn btn-neutral float-left" title="SDG train timetable"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../building_docs/" class="btn btn-neutral float-right" title="Using mkdocs to edit these pages">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../SDG_train_timetable/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../building_docs/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

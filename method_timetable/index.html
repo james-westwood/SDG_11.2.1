@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Highly serviced stops (timetable filter) - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Highly serviced stops (timetable filter)";
+        var mkdocs_page_input_path = "method_timetable.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Highly serviced stops (timetable filter)</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#the-rule">The rule</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#which-stop-types-are-checked">Which stop types are checked</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#which-departures-count">Which departures count</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#rail-cif-timetable">Rail (CIF timetable)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bus-gtfs-timetable">Bus (GTFS timetable)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#where-the-data-comes-from">Where the data comes from</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#running-it">Running it</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#northern-ireland-transxchange">Northern Ireland (TransXChange)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#related-pages">Related pages</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Methodology</li>
+      <li class="breadcrumb-item active">Highly serviced stops (timetable filter)</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/method_timetable.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="highly-serviced-stops-timetable-filter">Highly serviced stops (timetable filter)</h1>
+<p>The UN method counts a person as served only if a public transport stop nearby is <strong>highly
+serviced</strong>. A stop is highly serviced if it has a departure in every clock hour of the day. This
+page says exactly what the code does. The code is in <code>src/time_table/</code>.</p>
+<h2 id="the-rule">The rule</h2>
+<p>A stop is highly serviced if it has <strong>at least one departure in every clock hour from 06:00 to
+19:59 on the test date</strong>. That is 14 hours: 06, 07, ..., 19. A departure from 06:00 to 06:59
+counts for the 06 hour, and so on.</p>
+<ul>
+<li><strong>The test date.</strong> The test runs on one date only: <code>timetable_date</code> in <code>config.yaml</code>. It is
+  currently <strong>Wednesday 16 December 2026</strong>. <code>timetable_day</code> must name the same weekday, or the run
+  stops with an error.</li>
+<li><strong>The hours.</strong> <code>early_timetable_hour</code> (06) and <code>late_timetable_hour</code> (20) set the window. The end
+  hour is not included.</li>
+<li><strong>Headline and comparison.</strong> <code>use_highly_serviced: true</code> (the default) counts only highly serviced
+  stops. This is the headline figure. <code>use_highly_serviced: false</code> counts all active stops. It is
+  kept for comparison.</li>
+</ul>
+<p>The result describes that one day. See the <a href="../limitations/#the-highly-serviced-test">limitations</a>.</p>
+<h2 id="which-stop-types-are-checked">Which stop types are checked</h2>
+<table>
+<thead>
+<tr>
+<th>Stop type (NaPTAN)</th>
+<th>Checked against the timetable?</th>
+<th>Buffer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bus stops: <code>BCE</code>, <code>BST</code>, <code>BCS</code>, <code>BCT</code></td>
+<td>Yes, bus timetable (GTFS)</td>
+<td>500 m</td>
+</tr>
+<tr>
+<td>Rail stations: <code>RLY</code></td>
+<td>Yes, rail timetable (CIF)</td>
+<td>1,000 m</td>
+</tr>
+<tr>
+<td>Tram, metro, light rail: <code>TMU</code>, <code>MET</code>, <code>PLT</code></td>
+<td>No. Always counted</td>
+<td>1,000 m</td>
+</tr>
+<tr>
+<td>Coach stops: <code>BCQ</code></td>
+<td>Dropped when <code>use_highly_serviced</code> is true</td>
+<td>500 m (all-stops run only)</td>
+</tr>
+<tr>
+<td>Rail platforms and entrances: <code>RPL</code>, <code>RSE</code></td>
+<td>Not matched. Dropped when the filter is on</td>
+<td>1,000 m (all-stops run only)</td>
+</tr>
+<tr>
+<td>Ferry, air and other types</td>
+<td>Not counted</td>
+<td>not used</td>
+</tr>
+</tbody>
+</table>
+<p>Tram, metro and light rail stops are assumed to run at least hourly, so the filter does not test
+them. Stops must also have a status of active, pending or new (see <code>filter_stops</code>).</p>
+<h2 id="which-departures-count">Which departures count</h2>
+<h3 id="rail-cif-timetable">Rail (CIF timetable)</h3>
+<p>A rail call counts as a departure if its activity code is one of:</p>
+<ul>
+<li><code>TB</code>: the train starts here (origin station).</li>
+<li><code>T</code>: the train stops to take up and set down passengers (an intermediate station).</li>
+<li><code>U</code>: the train stops to take up passengers only.</li>
+</ul>
+<p>A terminus (<code>TF</code>) and set-down only (<code>D</code>) do not count. A station where a train only arrives is not
+served by that train.</p>
+<p>Only schedules that run on the test date are used. The date must fall between the schedule's start
+and end dates, and the bit for that weekday must be set. For each train UID, the STP indicator (in
+the <code>BS</code> record) then decides which schedules count on that date. The lowest-ranked type wins:</p>
+<ol>
+<li><code>C</code> (cancellation): removes every schedule with that UID on the date.</li>
+<li><code>O</code> (overlay): if the UID has an overlay, only the overlay's calls count.</li>
+<li><code>N</code> (new): if the UID has no overlay, only the new schedules count.</li>
+<li><code>P</code> (permanent): counts only if the UID has no cancellation, overlay or new schedule on the date.</li>
+</ol>
+<p>This means a new schedule (<code>N</code>) replaces the permanent one for the same UID on the same date. See the
+<a href="../limitations/#the-highly-serviced-test">limitations</a>.</p>
+<p>Each station is identified by its TIPLOC. Where several TIPLOCs share a CRS code, the station keeps
+the TIPLOC that has services on the date. If none has services, the first one in the file is kept.
+Rows dropped this way are logged with their CRS codes. A station with no coordinates in
+<code>station_locations.csv</code> is also dropped and logged. The station's position is the NaPTAN rail stop
+for its TIPLOC.</p>
+<h3 id="bus-gtfs-timetable">Bus (GTFS timetable)</h3>
+<p>A bus stop time counts as a departure if its departure time falls in the window (06 to 19 hours).
+Only trips whose service runs on the test date are used. A service runs on the date if either:</p>
+<ul>
+<li>the <code>calendar.txt</code> start date is on or before the date, the end date is on or after it, the flag for
+  that weekday is 1, and <code>calendar_dates.txt</code> has no removal (exception type 2) for the date; or</li>
+<li><code>calendar_dates.txt</code> adds it for the date (exception type 1).</li>
+</ul>
+<p>The stop is matched on its NaPTAN ATCO code, which is the GTFS <code>stop_id</code>. Its position comes from
+NaPTAN. Stops with no coordinates are dropped.</p>
+<p>Only boardable calls count: GTFS <code>pickup_type</code> must be <code>0</code> or empty (the GTFS default). Types 1, 2
+and 3 are dropped, so set-down-only stops and demand-responsive stops (phone or arrange with driver)
+are not counted. See the <a href="../limitations/#bus-only-boardable-calls-count">limitations</a>.</p>
+<h2 id="where-the-data-comes-from">Where the data comes from</h2>
+<ul>
+<li><strong>Stops:</strong> NaPTAN (DfT), downloaded by the pipeline (current active stops).</li>
+<li><strong>Bus timetable:</strong> DfT Bus Open Data Service (BODS) GTFS for Great Britain. The pipeline downloads
+  it when the local copy is missing or more than seven days old.</li>
+<li><strong>Rail timetable:</strong> the Rail Delivery Group timetable (CIF), release RJTTF045, from the Rail Data
+  Marketplace. This is a manual download. Put the <code>.MSN</code> and <code>.MCA</code> files in
+  <code>data/england_train_timetable/</code> and name them in <code>config.yaml</code>. The licence and attribution are in
+  <a href="https://github.com/james-westwood/SDG_11.2.1/blob/master/data_sources.md">data_sources.md</a>.</li>
+<li><strong>Station coordinates:</strong> <code>station_locations.csv</code>, keyed by CRS code (see <code>data_sources.md</code>).</li>
+</ul>
+<p>The <code>.MSN</code> file gives each station's TIPLOC and CRS code. The <code>.MCA</code> file gives the schedules and
+their calls.</p>
+<h2 id="running-it">Running it</h2>
+<p>Each script writes a feather and a CSV file of the highly serviced stops. <code>src/SDG_eng_wales.py</code>
+reads them. Run the scripts from the repository root:</p>
+<pre><code>PYTHONPATH=src .venv/bin/python src/time_table/SDG_bus_timetable.py
+PYTHONPATH=src .venv/bin/python src/time_table/SDG_train_timetable.py
+</code></pre>
+<p>The outputs are:</p>
+<ul>
+<li><code>data/england_bus_timetable/bus_highly_serviced_stops.feather</code> and <code>.csv</code></li>
+<li><code>data/england_train_timetable/train_highly_serviced_stops.feather</code> and <code>.csv</code></li>
+</ul>
+<p>Setting <code>run_timetables: true</code> in <code>config.yaml</code> runs both scripts from <code>src/main.py</code>, but only when
+these files do not exist yet. If you change <code>timetable_date</code> or the rail files, delete the two
+feather files first, or the old stops will be used. See the
+<a href="../limitations/#pipeline-and-inputs">limitations</a>.</p>
+<h2 id="northern-ireland-transxchange">Northern Ireland (TransXChange)</h2>
+<p>Translink publishes Northern Ireland's timetables as TransXChange 2.4 XML, not GTFS.
+<code>src/time_table/transxchange.py</code> applies the same hourly test to them. It streams the XML, so the
+largest file (about 150 MB) is never held in memory as one tree. Run it from the repository root,
+after <code>scripts/fetch_data.py</code> has downloaded the three zips:</p>
+<pre><code>.venv/bin/python src/time_table/transxchange.py
+</code></pre>
+<p>It takes three options, and the defaults work from the repository root:</p>
+<ul>
+<li><code>--config</code>: the config file, <code>config.yaml</code> in the current folder. The bus date is <code>timetable_date</code>
+  and the rail date is <code>ni_rail_timetable_date</code>.</li>
+<li><code>--ni-dir</code>: <code>data/ni_timetable</code>. The script reads the zips in <code>raw/</code> (and extracts them to <code>xml/</code>
+  if that folder is empty).</li>
+<li><code>--bus-stops</code>: <code>data/stops/NI/bus_stops_ni.csv</code>, the Translink stop list. Bus stops are placed
+  at the <code>StopPoint</code> location in the bus TransXChange files first (WGS84). This list is used only for
+  a bus stop that has no location in the XML. A stop with no location in either source is logged
+  and counted, not silently dropped.</li>
+</ul>
+<p>The outputs are written to <code>--ni-dir</code>, with Easting and Northing in EPSG:27700:</p>
+<ul>
+<li><code>data/ni_timetable/ni_bus_highly_serviced_stops.feather</code></li>
+<li><code>data/ni_timetable/ni_train_highly_serviced_stops.feather</code></li>
+</ul>
+<p>The bus file uses the bus date (16 December 2026). The rail file uses <code>ni_rail_timetable_date</code>
+(2 December 2026), because the NIR file ends on 13 December. See
+<a href="../limitations/#northern-ireland-rail-is-tested-on-2-december-2026">the limitations</a>.</p>
+<p>Result of the real run (bus 2026-12-16, rail 2026-12-02):</p>
+<ul>
+<li><strong>Running journeys per file:</strong> 543, 4,204 and 4,651 for the bus files, and 400 for the rail file.</li>
+<li><strong>Highly serviced stops:</strong> 1,487 bus stops and 86 rail stops. The bus count was 1,440 before bus
+  stops were placed from the TransXChange <code>StopPoint</code> records: about 10% of the timetable stop codes
+  were missing from the CSV and were dropped. The rail count was 84; the two Belfast Grand Central
+  platform refs (70009000GCP1 and GCP4) were dropped by the same CSV lookup. Grand Central opened
+  after 2011; the timetable is the current one, so the station is counted.</li>
+<li><strong>Join coverage:</strong> <code>ni_bus_stop_locations</code> matched 12,883 of 12,883 bus stop refs with departures
+  on the date (minimum 1.0), so none were left without a location. See <a href="../join_coverage/">join coverage</a>.</li>
+<li><strong>Resources:</strong> about 28 seconds, peak memory 437 MB.</li>
+</ul>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="../method_intro/">Method introduction</a></li>
+<li><a href="../limitations/">Limitations</a></li>
+<li><a href="../existing_code_errors/">Known errors in the original code</a></li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../main_method/" class="btn btn-neutral float-left" title="Main method"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../comparison_to_EU_method/" class="btn btn-neutral float-right" title="EU and UK Methodology Comparison">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../main_method/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../comparison_to_EU_method/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

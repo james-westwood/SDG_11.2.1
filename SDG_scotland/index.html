@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>SDG scotland - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "SDG scotland";
+        var mkdocs_page_input_path = "SDG_scotland.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" >Code Reference</a>
+    <ul class="current">
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2 current"><a class="reference internal current" href="#">SDG scotland</a>
+    <ul class="current">
+    </ul>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developers Guide</li>
+          <li class="breadcrumb-item">Code Reference</li>
+      <li class="breadcrumb-item active">SDG scotland</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/SDG_scotland.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <p>Technical documentation for the SDG_scotland module. Any docstrings in this file are automatically copied to this page.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="src.SDG_scotland"></a>
+    <div class="doc doc-contents first">
+
+        <p>Scotland SDG 11.2.1 calculation.</p>
+<p>Same method as England and Wales (SDG_eng_wales.py): an OA is served if its population-weighted
+centroid is within 500 m of a bus stop or 1000 m of a rail stop, straight line in EPSG:27700.
+The population, age and disability tables are the NRS 2011 census "standard" CSVs and are joined
+to the centroids by OA code. Every OA count (population, sex, age and disability) is then scaled by
+its council's factor, NRS mid-2011 estimate / census total, so council totals equal mid-2011 and
+the shares within a council are unchanged. Disability uses the (scaled) census counts as their own
+denominator.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_scotland.build_scotland_df" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_scotland_df</span><span class="p">(</span><span class="n">pop</span><span class="p">,</span> <span class="n">pwc</span><span class="p">,</span> <span class="n">oa_la</span><span class="p">,</span> <span class="n">age</span><span class="p">,</span> <span class="n">disability</span><span class="p">,</span> <span class="n">urb_rur</span><span class="p">,</span> <span class="n">age_cols</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Join the Scotland inputs by OA code into one row per OA.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>pop</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>usual population, indexed by OA (All people, Males, Females).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>pwc</code></b>
+                  (<code><span title="geopandas.GeoDataFrame">GeoDataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>centroids with column "code" (EPSG:27700).</p>
+              </div>
+            </li>
+            <li>
+              <b><code>oa_la</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>oa11cd, council_code and ladnm, may repeat an OA.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>age</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>QS103 as read by di.read_scottish_age.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>disability</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>OA11CD and the three disab_ columns.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>urb_rur</code></b>
+                  (<code><span title="pandas.DataFrame">DataFrame</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>OA2011 and urb_rur_class.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>age_cols</code></b>
+                  (<code><span title="list">list</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>single-year age column labels.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="geopandas.GeoDataFrame">GeoDataFrame</span></code>
+              –
+              <div class="doc-md-description">
+                <p>in the layout SDG_eng_wales.calculate expects (LAD11CD and LAD11NM
+both hold the local authority name).</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_scotland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_scotland_df</span><span class="p">(</span><span class="n">pop</span><span class="p">,</span> <span class="n">pwc</span><span class="p">,</span> <span class="n">oa_la</span><span class="p">,</span> <span class="n">age</span><span class="p">,</span> <span class="n">disability</span><span class="p">,</span> <span class="n">urb_rur</span><span class="p">,</span> <span class="n">age_cols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Join the Scotland inputs by OA code into one row per OA.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        pop (pd.DataFrame): usual population, indexed by OA (All people, Males, Females).</span>
+<span class="sd">        pwc (gpd.GeoDataFrame): centroids with column "code" (EPSG:27700).</span>
+<span class="sd">        oa_la (pd.DataFrame): oa11cd, council_code and ladnm, may repeat an OA.</span>
+<span class="sd">        age (pd.DataFrame): QS103 as read by di.read_scottish_age.</span>
+<span class="sd">        disability (pd.DataFrame): OA11CD and the three disab_ columns.</span>
+<span class="sd">        urb_rur (pd.DataFrame): OA2011 and urb_rur_class.</span>
+<span class="sd">        age_cols (list): single-year age column labels.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        gpd.GeoDataFrame: in the layout SDG_eng_wales.calculate expects (LAD11CD and LAD11NM</span>
+<span class="sd">            both hold the local authority name).</span>
+<span class="sd">    """</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">pop</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"All people"</span><span class="p">:</span> <span class="s2">"pop_count"</span><span class="p">,</span> <span class="s2">"Males"</span><span class="p">:</span> <span class="s2">"males_pop"</span><span class="p">,</span>
+                             <span class="s2">"Females"</span><span class="p">:</span> <span class="s2">"fem_pop"</span><span class="p">})</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"OA11CD"</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+    <span class="n">centroids</span> <span class="o">=</span> <span class="n">pwc</span><span class="p">[[</span><span class="s2">"code"</span><span class="p">,</span> <span class="s2">"geometry"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"code"</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">centroids</span><span class="p">,</span> <span class="n">left_on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="s2">"code"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"code"</span><span class="p">)</span>
+    <span class="n">no_centroid</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"geometry"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">no_centroid</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> OAs have no centroid and count as unserved"</span><span class="p">,</span> <span class="n">no_centroid</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+
+    <span class="n">lookup</span> <span class="o">=</span> <span class="n">oa_la</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"oa11cd"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"oa11cd"</span><span class="p">:</span> <span class="s2">"OA11CD"</span><span class="p">,</span> <span class="s2">"ladnm"</span><span class="p">:</span> <span class="s2">"LAD11NM"</span><span class="p">})</span>
+    <span class="n">lookup</span> <span class="o">=</span> <span class="n">lookup</span><span class="p">[[</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="s2">"council_code"</span><span class="p">,</span> <span class="s2">"LAD11NM"</span><span class="p">]]</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">lookup</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">no_la</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"LAD11NM"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">no_la</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"OAs with no council in the OA to council lookup: "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">no_la</span><span class="p">,</span><span class="w"> </span><span class="s1">'OA11CD'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"LAD11CD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"LAD11NM"</span><span class="p">]</span>
+
+    <span class="n">age_df</span> <span class="o">=</span> <span class="n">age</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># first data column holds the OA code</span>
+    <span class="n">binned</span> <span class="o">=</span> <span class="n">_bin_ages</span><span class="p">(</span><span class="n">age_df</span><span class="p">,</span> <span class="n">age_cols</span><span class="p">)</span>
+    <span class="n">binned</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"OA11CD"</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">binned</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(),</span> <span class="n">on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">disab_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"disab_ltd_lot"</span><span class="p">,</span> <span class="s2">"disab_ltd_little"</span><span class="p">,</span> <span class="s2">"disab_not_ltd"</span><span class="p">]</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">disability</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">),</span> <span class="n">on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">urb_rur</span><span class="p">[[</span><span class="s2">"OA2011"</span><span class="p">,</span> <span class="s2">"urb_rur_class"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"OA2011"</span><span class="p">),</span>
+                  <span class="n">left_on</span><span class="o">=</span><span class="s2">"OA11CD"</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="s2">"OA2011"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"OA2011"</span><span class="p">)</span>
+    <span class="c1"># An OA absent from a census table has no people in it for that table</span>
+    <span class="n">fill</span> <span class="o">=</span> <span class="n">ew</span><span class="o">.</span><span class="n">AGE_BINS</span> <span class="o">+</span> <span class="n">disab_cols</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">fill</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> OAs missing from the age or disability table"</span><span class="p">,</span> <span class="n">missing</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">df</span><span class="p">[</span><span class="n">fill</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">fill</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">df</span><span class="p">[</span><span class="s2">"urb_rur_class"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> OAs have no urban/rural class"</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"urb_rur_class"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">geometry</span><span class="o">=</span><span class="s2">"geometry"</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">pwc</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_scotland.main" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">main</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the inputs, run the shared calculation and write the results CSV.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_scotland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read the inputs, run the shared calculation and write the results CSV."""</span>
+    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">_parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+
+    <span class="n">bus_hss</span> <span class="o">=</span> <span class="n">train_hss</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">CONFIG</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"use_highly_serviced"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="n">bus_hss</span><span class="p">,</span> <span class="n">train_hss</span> <span class="o">=</span> <span class="n">ew</span><span class="o">.</span><span class="n">load_highly_serviced</span><span class="p">(</span><span class="n">BUS_HSS_PATH</span><span class="p">,</span> <span class="n">TRAIN_HSS_PATH</span><span class="p">)</span>
+
+    <span class="n">stops_df</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_file_if_exists</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">stops</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="n">di</span><span class="o">.</span><span class="n">feath_to_df</span><span class="p">(</span><span class="s2">"Stops"</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span>
+    <span class="n">pwc</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_file_if_exists</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">pwc</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">)</span>
+    <span class="n">pwc</span> <span class="o">=</span> <span class="n">pwc</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">[</span><span class="s2">"default_crs"</span><span class="p">])</span>
+    <span class="n">oa_la</span> <span class="o">=</span> <span class="n">read_oa_la</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">oa_la</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">council_names</span><span class="p">)</span>
+
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">,</span> <span class="s2">"sc_usual_pop"</span><span class="p">)</span>
+    <span class="n">pop</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_usual_pop_scotland</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">,</span> <span class="s2">"sc_age"</span><span class="p">)</span>
+    <span class="n">age</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_scottish_age</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">,</span> <span class="s2">"sc_disability"</span><span class="p">)</span>
+    <span class="n">disability</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_disability_scotland</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">,</span> <span class="s2">"sc_urban_rural"</span><span class="p">)</span>
+    <span class="n">urb_rur</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_urb_rur_class_scotland</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+
+    <span class="n">path</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">input_spec</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">,</span> <span class="s2">"sc_mid2011"</span><span class="p">)</span>
+    <span class="n">mid2011</span> <span class="o">=</span> <span class="n">di</span><span class="o">.</span><span class="n">read_nrs_mid2011</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">opts</span><span class="p">)</span>
+
+    <span class="n">sc_df</span> <span class="o">=</span> <span class="n">build_scotland_df</span><span class="p">(</span><span class="n">pop</span><span class="p">,</span> <span class="n">pwc</span><span class="p">,</span> <span class="n">oa_la</span><span class="p">,</span> <span class="n">age</span><span class="p">,</span> <span class="n">disability</span><span class="p">,</span> <span class="n">urb_rur</span><span class="p">,</span> <span class="n">CONFIG</span><span class="p">[</span><span class="s2">"scot_age_lst"</span><span class="p">])</span>
+    <span class="n">sc_df</span> <span class="o">=</span> <span class="n">scale_to_mid2011</span><span class="p">(</span><span class="n">sc_df</span><span class="p">,</span> <span class="n">mid2011</span><span class="p">)</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">ew</span><span class="o">.</span><span class="n">calculate</span><span class="p">(</span><span class="n">sc_df</span><span class="p">,</span> <span class="n">stops_df</span><span class="p">,</span> <span class="n">CONFIG</span><span class="p">,</span> <span class="n">bus_hss</span><span class="o">=</span><span class="n">bus_hss</span><span class="p">,</span> <span class="n">train_hss</span><span class="o">=</span><span class="n">train_hss</span><span class="p">)</span>
+
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="p">)),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time taken is </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_time</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> seconds"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_scotland.read_oa_la" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">read_oa_la</span><span class="p">(</span><span class="n">oa_la_path</span><span class="p">,</span> <span class="n">council_names_path</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the NRS 2011 OA to council index as oa11cd, council_code and ladnm.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>oa_la_path</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>OA_TO_HIGHER_AREAS (OutputArea2011Code, CouncilArea2011Code), which may
+repeat an OA.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>council_names_path</code></b>
+                  (<code><span title="str">str</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>CouncilArea2011Code to CouncilArea2011Name.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_scotland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_oa_la</span><span class="p">(</span><span class="n">oa_la_path</span><span class="p">,</span> <span class="n">council_names_path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read the NRS 2011 OA to council index as oa11cd, council_code and ladnm.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        oa_la_path (str): OA_TO_HIGHER_AREAS (OutputArea2011Code, CouncilArea2011Code), which may</span>
+<span class="sd">            repeat an OA.</span>
+<span class="sd">        council_names_path (str): CouncilArea2011Code to CouncilArea2011Name.</span>
+<span class="sd">    """</span>
+    <span class="n">oa_la</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">di</span><span class="o">.</span><span class="n">path_or_url</span><span class="p">(</span><span class="n">oa_la_path</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"ISO-8859-1"</span><span class="p">,</span>
+                        <span class="n">usecols</span><span class="o">=</span><span class="p">[</span><span class="s2">"OutputArea2011Code"</span><span class="p">,</span> <span class="s2">"CouncilArea2011Code"</span><span class="p">])</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">di</span><span class="o">.</span><span class="n">path_or_url</span><span class="p">(</span><span class="n">council_names_path</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"ISO-8859-1"</span><span class="p">,</span>
+                        <span class="n">usecols</span><span class="o">=</span><span class="p">[</span><span class="s2">"CouncilArea2011Code"</span><span class="p">,</span> <span class="s2">"CouncilArea2011Name"</span><span class="p">])</span>
+    <span class="n">oa_la</span> <span class="o">=</span> <span class="n">oa_la</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"CouncilArea2011Code"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">oa_la</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"OutputArea2011Code"</span><span class="p">:</span> <span class="s2">"oa11cd"</span><span class="p">,</span>
+                                 <span class="s2">"CouncilArea2011Code"</span><span class="p">:</span> <span class="s2">"council_code"</span><span class="p">,</span>
+                                 <span class="s2">"CouncilArea2011Name"</span><span class="p">:</span> <span class="s2">"ladnm"</span><span class="p">})</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="src.SDG_scotland.scale_to_mid2011" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">scale_to_mid2011</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">mid2011</span><span class="p">)</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Scale every OA count so each council's total equals its NRS mid-2011 estimate.</p>
+<p>factor = mid-2011 total (under the council's 2011 code) / sum of the OA census
+counts in the council. Counts stay floats.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Raises:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><span title="ValueError">ValueError</span></code>
+              –
+              <div class="doc-md-description">
+                <p>if a council is not in the workbook, or has mid-2011 people but no census
+people to scale up.</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/SDG_scotland.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">scale_to_mid2011</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">mid2011</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Scale every OA count so each council's total equals its NRS mid-2011 estimate.</span>
+
+<span class="sd">    factor = mid-2011 total (under the council's 2011 code) / sum of the OA census</span>
+<span class="sd">    counts in the council. Counts stay floats.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: if a council is not in the workbook, or has mid-2011 people but no census</span>
+<span class="sd">            people to scale up.</span>
+<span class="sd">    """</span>
+    <span class="n">mid</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">mid2011</span><span class="p">[</span><span class="s2">"code"</span><span class="p">],</span> <span class="n">mid2011</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]))</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">df</span><span class="p">[</span><span class="n">_SCALED_COLS</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">_SCALED_COLS</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">census</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"council_code"</span><span class="p">)[</span><span class="s2">"pop_count"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">factors</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">code</span><span class="p">,</span> <span class="n">census_total</span> <span class="ow">in</span> <span class="n">census</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">mid</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Council </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2"> is not in the NRS mid-2011 workbook"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">census_total</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">mid</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Council </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2"> has mid-2011 population </span><span class="si">{</span><span class="n">mid</span><span class="p">[</span><span class="n">code</span><span class="p">]</span><span class="si">}</span><span class="s2"> but a "</span>
+                                 <span class="s2">"census total of 0, so it cannot be scaled"</span><span class="p">)</span>
+            <span class="n">factors</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">factors</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="n">mid</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">/</span> <span class="n">census_total</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"council_code"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">factors</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="n">_SCALED_COLS</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">_SCALED_COLS</span><span class="p">]</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../SDG_NI/" class="btn btn-neutral float-left" title="SDG NI"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../SDG_bus_timetable/" class="btn btn-neutral float-right" title="SDG bus timetable">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../SDG_NI/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../SDG_bus_timetable/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
