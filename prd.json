@@ -160,7 +160,7 @@
       "owner": "ralph",
       "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06–20) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison. Also (post-M2 review finding 5): log the number and codes of stations dropped by drop_duplicates(crs_code) and by the missing-coordinates dropna; pick the TIPLOC with services rather than the first per CRS (errors log #34). DECISION (user, 2026-12-11): no 2011 timetable exists (rail public data from 2018, BODS from 2021) and NaPTAN stops are current too, so the filtered figure using the current timetable is the HEADLINE (UN method, as the original code did); use_highly_serviced defaults to true; the all-stops run is kept as a comparison; docs must state that stops and timetables are current (Dec 2026 release RJTTF045) against 2011 population.",
       "acceptance_criteria": "tests/time_table/test_highly_serviced.py: synthetic GTFS with one stop served every 30 min 06–20 (kept), one served every 2 h (dropped), one served only at weekends (dropped); same idea for a 3-station CIF fixture. tests/test_sdg_eng_wales.py: with use_highly_serviced true, a centroid near only a dropped stop is not served.",
-      "completed": false,
+      "completed": true,
       "priority": 6,
       "note": "Original issue #330",
       "blocked_by": [
@@ -230,7 +230,8 @@
       "priority": 8,
       "blocked_by": [
         "TASK-16"
-      ]
+      ],
+      "note": "DECISION (user, 2026-12-12): no 2011 population-weighted SA centroids are published (NISRA has them only for 2021 Data Zones). Use the geographically weighted X_COORD/Y_COORD from the SA2011 shapefile (Irish Grid TM65, EPSG:29900 -> 27700) and record it in docs/limitations.md."
     },
     {
       "id": "TASK-12",
@@ -262,8 +263,9 @@
       "owner": "ralph",
       "description": "M3 review finding 3. Bus departures must be boardable, as on rail (D/TF excluded): read pickup_type in read_stop_times_filtered and count only calls with pickup_type 0 or empty (GTFS default 0). Types 1 (none), 2 and 3 (phone/arrange with driver) do not count; record 2/3 choice in limitations.",
       "acceptance_criteria": "Unit tests for pickup_type 0, empty, 1, 2, 3 and a stop served only by set-down calls; real run about 89,1xx stops and E&W about 70.05 % (M3.md sensitivity); README headline, limitations and method_timetable updated.",
-      "completed": false,
-      "priority": 8
+      "completed": true,
+      "priority": 8,
+      "note": "DECISION (user, 2026-12-12): do not count calls where passengers cannot board; convenience is about getting on."
     },
     {
       "id": "FIX-09",
@@ -277,6 +279,17 @@
       "priority": 8
     },
     {
+      "id": "TASK-20",
+      "milestone": "M5",
+      "epic": "M3 review",
+      "title": "join_coverage_checks",
+      "owner": "ralph",
+      "description": "User request 2026-12-12 (from the M3 review plan). Every join that can silently drop rows must report coverage: count in, matched, dropped, with up to 10 example unmatched keys, logged on every real run and written to data/data_output/join_coverage.csv (one row per join, with timestamp, input files and timetable_date). Joins: bus stop_times stop_id -> NaPTAN ATCOCode; running trips -> stop_times trip_id; rail MCA TIPLOC -> MSN TIPLOC -> CRS -> station_locations -> NaPTAN; stops -> OA buffers; OA -> population, PWC centroids, RUC, disability, LA lookup (E&W now; Scotland/NI when TASK-10/11 land). Each join has a minimum match rate in config.yaml (join_coverage:), and the run raises a clear error naming the join if a rate falls below it. Also give a per-LA breakdown for the bus stop -> NaPTAN join so TASK-18 can use it.",
+      "acceptance_criteria": "Unit tests on synthetic fixtures: a join with all keys matched; with some unmatched (counts and examples correct); below threshold raises with the join name; leading zeros/whitespace/case are reported, not silently fixed. Real E&W run writes join_coverage.csv; its numbers are quoted in docs (bus stops not in NaPTAN; rail suffix-free TIPLOC matches; 100 % OA population match). Thresholds documented in docs/for_developers.md; limitations.md updated.",
+      "completed": false,
+      "priority": 7
+    },
+    {
       "id": "TASK-18",
       "milestone": "M5",
       "epic": "M3 review",
@@ -285,7 +298,10 @@
       "description": "M3 gate: several LAs are very low under the filter and not explained by the 06:00 hour (South Kesteven 13.2 %, contains Grantham; South Northamptonshire 5.4 %; Cotswold 11.5 %). For South Kesteven: list Grantham's NaPTAN stops, their departures per hour on 2026-12-16 from BODS, and which hours fail; check whether operators are missing from BODS for the area, whether stop_ids fail to match NaPTAN ATCOCodes, and whether rail (Grantham station, 1 km) is in the rail output. Report only; any code change becomes its own task; any method question goes to the user.",
       "acceptance_criteria": "docs/reviews/M3_low_areas.md with the per-hour table for Grantham and two other low LAs, the cause for each, and proposed tasks or user questions.",
       "completed": false,
-      "priority": 7
+      "priority": 7,
+      "blocked_by": [
+        "TASK-20"
+      ]
     },
     {
       "id": "TASK-17",
@@ -465,6 +481,17 @@
       "priority": 20,
       "nice_to_have": true,
       "note": "Nice to have: the pipeline produces v1.0 without this. Not before TASK-H4 (v1.0 tag). Good candidate for a cheaper model."
+    },
+    {
+      "id": "TASK-19",
+      "milestone": "post-v1.0",
+      "epic": "Accuracy",
+      "title": "postcode_sensitivity",
+      "owner": "ralph",
+      "description": "User request 2026-12-12 (after v1.0): output areas may be too coarse; each OA is all-or-nothing on its population-weighted centroid, and rural OAs span kilometres. Run the same served test (500 m bus, 1 km rail/tram/metro, same highly serviced stops, EPSG:27700, straight line) on 2011 census postcode headcounts (ONS for England and Wales; NRS for Scotland; check what NISRA published for NI) using postcode grid references from the ONS Postcode Directory of the matching vintage. Report the national figure and each LA's figure next to the OA result, and the largest gaps. Do not change the headline; this is a sensitivity run. Use DuckDB or vectorised spatial joins; memory cap as usual. Record sources and licences in data_sources.md.",
+      "acceptance_criteria": "Postcode headcounts sum to the census totals for each nation (or the gap is explained); docs/reviews/postcode_sensitivity.md with national and per-LA OA-vs-postcode tables and the 10 largest gaps; unit tests on synthetic fixtures for the postcode path; limitations.md updated with the measured size of the OA effect; any change to the headline method goes to the user.",
+      "completed": false,
+      "priority": 20
     }
   ]
 }

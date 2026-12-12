@@ -22,7 +22,7 @@ test. See [the method docs](docs/method_timetable.md).
 
 - The highly serviced filter is in the code and is the headline (`use_highly_serviced: true`). The
   all-stops run is kept for comparison.
-- England and Wales only. Headline (filtered): **70.55 %** of 56,170,927 people (39,631,000 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026 (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-11.
+- England and Wales only. Headline (filtered): **70.05 %** of 56,170,927 people (39,346,207 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-12.
 - Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
   (from [docs/reviews/M2.md](docs/reviews/M2.md)).
 - Scotland and Northern Ireland are not produced yet. Their inputs were downloaded on 2026-12-11; the runs are TASK-10 and TASK-11.
