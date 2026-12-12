@@ -299,7 +299,7 @@
       "owner": "ralph",
       "description": "User request 2026-12-12 (from the M3 review plan). Every join that can silently drop rows must report coverage: count in, matched, dropped, with up to 10 example unmatched keys, logged on every real run and written to data/data_output/join_coverage.csv (one row per join, with timestamp, input files and timetable_date). Joins: bus stop_times stop_id -> NaPTAN ATCOCode; running trips -> stop_times trip_id; rail MCA TIPLOC -> MSN TIPLOC -> CRS -> station_locations -> NaPTAN; stops -> OA buffers; OA -> population, PWC centroids, RUC, disability, LA lookup (E&W now; Scotland/NI when TASK-10/11 land). Each join has a minimum match rate in config.yaml (join_coverage:), and the run raises a clear error naming the join if a rate falls below it. Also give a per-LA breakdown for the bus stop -> NaPTAN join so TASK-18 can use it.",
       "acceptance_criteria": "Unit tests on synthetic fixtures: a join with all keys matched; with some unmatched (counts and examples correct); below threshold raises with the join name; leading zeros/whitespace/case are reported, not silently fixed. Real E&W run writes join_coverage.csv; its numbers are quoted in docs (bus stops not in NaPTAN; rail suffix-free TIPLOC matches; 100 % OA population match). Thresholds documented in docs/for_developers.md; limitations.md updated.",
-      "completed": false,
+      "completed": true,
       "priority": 7
     },
     {
@@ -405,7 +405,8 @@
         "TASK-20",
         "TASK-18",
         "TASK-17"
-      ]
+      ],
+      "note": " DECISION (user, 2026-12-12): v1.0 headline is the ONS-style method; README must report the unfiltered figure beside it and state plainly how both differ from the UN core method (network distance, urban areas, trams 500 m, no frequency filter); UN method follows in v1.1 (TASK-23)."
     },
     {
       "id": "TASK-H4",
@@ -528,6 +529,18 @@
       "acceptance_criteria": "Postcode headcounts sum to the census totals for each nation (or the gap is explained); docs/reviews/postcode_sensitivity.md with national and per-LA OA-vs-postcode tables and the 10 largest gaps; unit tests on synthetic fixtures for the postcode path; limitations.md updated with the measured size of the OA effect; any change to the headline method goes to the user.",
       "completed": false,
       "priority": 20
+    },
+    {
+      "id": "TASK-23",
+      "milestone": "v1.1",
+      "epic": "UN method",
+      "title": "un_core_method_network_distance",
+      "owner": "ralph",
+      "description": "User decision 2026-12-12 (option 3): v1.0 keeps the ONS-style headline (Euclidean buffers, whole population, hourly highly serviced filter) and reports the unfiltered figure beside it, documenting how both differ from the UN method; v1.1 adds the UN core method from the UN-Habitat SDG 11.2.1 metadata (last updated 2025-04-23, docs/reference/UN_metadata_11-02-01.pdf): walking distance along the street network (OpenStreetMap paths; all streets walkable), 500 m to low-capacity stops (bus, BRT, trams) and 1 km to high-capacity stops (rail, metro, ferries), analysis area = cities/urban areas by the Degree of Urbanisation (DEGURBA) with the denominator the urban population, no frequency filter in the core figure; optionally the UN secondary frequency indicator (20 minutes average waiting time at peak, 05:00-21:00). Plan the routing approach (e.g. OSMnx/pandana/r5py network service areas) with a performance spike first.",
+      "acceptance_criteria": "Spike report on routing tool and run time for one LA; then a full E&W run giving the UN core figure; trams moved to 500 m in the UN variant; DEGURBA urban delineation sourced and documented; results and differences from v1.0 documented.",
+      "completed": false,
+      "priority": 20,
+      "note": "Post-v1.0. UN metadata saved in docs/reference."
     }
   ]
 }

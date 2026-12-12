@@ -368,3 +368,19 @@ ni_age_lst:
 - '98'
 - '99'
 - '100'
+
+# Join coverage: minimum share of left rows that must find a partner in each join (0 to 1).
+# A join below its minimum stops the step with JoinCoverageError. 0.0 = report only, until the
+# real thresholds are set from a real run. Reports go to data_output/join_coverage.csv.
+join_coverage:
+  bus_stop_times_to_naptan: 0.995  # GTFS stop_id of the hourly stop_times found in NaPTAN ATCOCode (observed 0.9994, real run 2026-12-12)
+  bus_trips_to_stop_times: 0.65  # trips running on the date that have any row in the full stop_times (observed 0.6803, real run 2026-12-12)
+  rail_mca_to_msn_tiploc: 0.98  # TIPLOCs of in-window MCA departures found in the MSN station file (observed 0.9907, real run 2026-12-12)
+  rail_msn_to_station_locations: 0.97  # serviced MSN stations (CRS) with a station_locations row (observed 0.9767, real run 2026-12-12)
+  rail_station_to_naptan: 0.995  # serviced stations with coordinates found in NaPTAN (RLY, 9100+TIPLOC) (observed 0.9995, real run 2026-12-12)
+  stops_to_oa_buffers: 0.0  # buffered stops whose buffer contains at least one OA centroid (observed 0.8628, informational: stops outside every OA buffer are not a loss, real run 2026-12-12)
+  oa_to_population: 1.0  # OA centroids found in the population estimates (observed 1.0, real run 2026-12-12)
+  oa_to_centroids: 1.0  # OAs in the population estimates found in the population weighted centroids (observed 1.0, real run 2026-12-12)
+  oa_to_ruc: 1.0  # OA centroids found in the rural urban classification (observed 1.0, real run 2026-12-12)
+  oa_to_disability: 1.0  # OA centroids found in the QS303 disability data (observed 1.0, real run 2026-12-12)
+  oa_to_la_lookup: 1.0  # OA centroids found in the OA to local authority lookup (observed 1.0, real run 2026-12-12)

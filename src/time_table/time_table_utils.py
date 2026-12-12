@@ -6,6 +6,8 @@ import logging
 import pandas as pd
 from typing import Callable, List, Optional, Set, Tuple
 
+import join_coverage as jc
+
 # Create logger
 logger = logging.getLogger(__name__)
 
@@ -442,7 +444,8 @@ def get_timetable_date(config: dict) -> datetime.date:
 
 
 def read_stop_times_filtered(path: str, trip_ids, early_hour: int, late_hour: int,
-                             chunksize: int = 1_000_000) -> pd.DataFrame:
+                             chunksize: int = 1_000_000,
+                             seen_trip_ids: Optional[Set[str]] = None) -> pd.DataFrame:
     """Stream a GTFS stop_times.txt keeping only the rows needed.
 
     The full file can be several GB, so it is read in chunks and each chunk
@@ -458,6 +461,8 @@ def read_stop_times_filtered(path: str, trip_ids, early_hour: int, late_hour: in
         early_hour (int): first hour of the window.
         late_hour (int): end of the window (exclusive).
         chunksize (int): rows per chunk.
+        seen_trip_ids (set, optional): filled with the trip_ids (of ``trip_ids``) that have any
+            row in the file, before the hour filter. Used by the join coverage check.
 
     Returns:
         pd.DataFrame: trip_id, stop_id, departure_time (strings, file order)
@@ -475,7 +480,10 @@ def read_stop_times_filtered(path: str, trip_ids, early_hour: int, late_hour: in
         # Hours can exceed 23 (after midnight); the window excludes them
         hours = pd.to_numeric(chunk["departure_time"].fillna("").astype(str).str.split(":").str[0],
                               errors="coerce")
-        keep = chunk["trip_id"].isin(wanted) & hours.between(early_hour, late_hour - 1)
+        in_wanted = chunk["trip_id"].isin(wanted)
+        if seen_trip_ids is not None:
+            seen_trip_ids.update(chunk.loc[in_wanted, "trip_id"].unique())
+        keep = in_wanted & hours.between(early_hour, late_hour - 1)
         if has_pickup_type:
             keep &= chunk["pickup_type"].isna() | (chunk["pickup_type"] == "0")
         if keep.any():
@@ -512,8 +520,9 @@ def bus_services_running_on(calendar_df: pd.DataFrame,
 def bus_highly_serviced_stops(stop_times_df: pd.DataFrame, trips_df: pd.DataFrame,
                               calendar_df: pd.DataFrame, stops_df: pd.DataFrame,
                               config: dict,
-                              calendar_dates_df: Optional[pd.DataFrame] = None
-                              ) -> pd.DataFrame:
+                              calendar_dates_df: Optional[pd.DataFrame] = None,
+                              reports: Optional[list] = None,
+                              all_stop_times_trip_ids=None) -> pd.DataFrame:
     """Bus stops with a departure in every hour on the timetable date.
 
     Args:
@@ -526,6 +535,11 @@ def bus_highly_serviced_stops(stop_times_df: pd.DataFrame, trips_df: pd.DataFram
         config (dict): early/late_timetable_hour, timetable_date.
         calendar_dates_df (pd.DataFrame, optional): GTFS calendar_dates
             (service_id, date, exception_type).
+        reports (list, optional): when given, join coverage reports are appended and the
+            config["join_coverage"] minimum rates enforced (JoinCoverageError).
+        all_stop_times_trip_ids (collection, optional): trip_ids in the whole stop_times file,
+            when stop_times_df is pre-filtered to the hours. bus_trips_to_stop_times then
+            measures real loss; by default it uses the trip_ids of stop_times_df.
 
     Returns:
         pd.DataFrame: ATCOCode, NaptanCode, Easting, Northing per kept stop.
@@ -545,6 +559,16 @@ def bus_highly_serviced_stops(stop_times_df: pd.DataFrame, trips_df: pd.DataFram
     trips = trips[trips["service_id"].astype(str).isin(running)]
     trips = trips.assign(trip_id=trips["trip_id"].astype(str))
     stop_times = stop_times.assign(trip_id=stop_times["trip_id"].astype(str))
+    if reports is not None:
+        stop_ids = stop_times["stop_id"].drop_duplicates()
+        jc.record_join(
+            reports, config, stop_ids, stops_df["ATCOCode"], "bus_stop_times_to_naptan",
+            breakdown=jc.coverage_by_group(stop_ids, stops_df["ATCOCode"],
+                                           stop_ids.astype(str).str.slice(0, 3)))
+        stop_trip_ids = (stop_times["trip_id"] if all_stop_times_trip_ids is None
+                         else pd.Series(list(all_stop_times_trip_ids), dtype=object))
+        jc.record_join(reports, config, trips["trip_id"].drop_duplicates(),
+                       stop_trip_ids, "bus_trips_to_stop_times")
     timetable = stop_times.merge(trips, on="trip_id", how="inner")
 
     keep = highly_serviced_ids(timetable, "stop_id", early, late)
@@ -590,7 +614,8 @@ def drop_stations_without_coordinates(msn_df: pd.DataFrame,
 
 def train_highly_serviced_stops(msn_file: str, mca_file: str,
                                 station_locations_df: pd.DataFrame,
-                                naptan_df: pd.DataFrame, config: dict) -> pd.DataFrame:
+                                naptan_df: pd.DataFrame, config: dict,
+                                reports: Optional[list] = None) -> pd.DataFrame:
     """Train stations with a departure in every hour on the timetable date.
 
     A stop counts as a departure if its CIF activity includes T, TB or U.
@@ -602,6 +627,8 @@ def train_highly_serviced_stops(msn_file: str, mca_file: str,
         station_locations_df (pd.DataFrame): station_code, latitude, longitude.
         naptan_df (pd.DataFrame): raw NaPTAN (ATCOCode "9100"+TIPLOC, StopType).
         config (dict): early/late_timetable_hour, timetable_date.
+        reports (list, optional): when given, join coverage reports are appended and the
+            config["join_coverage"] minimum rates enforced (JoinCoverageError).
 
     Returns:
         pd.DataFrame: tiploc_code, crs_code, Easting, Northing per station.
@@ -627,14 +654,24 @@ def train_highly_serviced_stops(msn_file: str, mca_file: str,
     timetable = mca_stop_df.merge(mca_schedule_df[["schedule_id"]],
                                   on="schedule_id", how="inner")
     serviced = highly_serviced_ids(timetable, "tiploc_code", early, late)
+    if reports is not None:
+        jc.record_join(reports, config, timetable["tiploc_code"].drop_duplicates(),
+                       msn_df["tiploc_code"], "rail_mca_to_msn_tiploc")
 
     stations = dedupe_stations_by_crs(msn_df, serviced)
+    if reports is not None:
+        serviced_crs = stations.loc[stations["tiploc_code"].isin(serviced), "crs_code"]
+        jc.record_join(reports, config, serviced_crs.drop_duplicates(),
+                       station_locations_df["station_code"], "rail_msn_to_station_locations")
     stations = drop_stations_without_coordinates(stations, station_locations_df)
     stations = stations[stations["tiploc_code"].isin(serviced)]
 
     rail = naptan_df[naptan_df["StopType"] == "RLY"]
     rail = pd.DataFrame({"tiploc_code": rail["ATCOCode"].str.removeprefix("9100"),
                          "Easting": rail["Easting"], "Northing": rail["Northing"]})
+    if reports is not None:
+        jc.record_join(reports, config, stations["tiploc_code"].drop_duplicates(),
+                       rail["tiploc_code"], "rail_station_to_naptan")
     out = stations[["tiploc_code", "crs_code"]].merge(rail, how="inner", on="tiploc_code")
     out = out.dropna(subset=["Easting", "Northing"], how="any")
     return out.drop_duplicates(subset=["tiploc_code"]).reset_index(drop=True)

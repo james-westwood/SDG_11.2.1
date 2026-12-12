@@ -318,6 +318,10 @@ Notes to move into a limitations page when one exists. Remove this list once the
      
 
 
+## Join coverage
+
+Each join that could silently drop rows reports how many of its left keys found a match. The run writes `data/data_output/join_coverage.csv` (one row per join) and, for the bus stop join, a per-group CSV beside it. Each join has a minimum match rate under `join_coverage:` in `config.yaml`; a rate below it stops the run with `JoinCoverageError`, naming the join. The joins, the output columns and the current minimums are in [Join Coverage](join_coverage.md).
+
 ## UK table
 
 `src/uk_table.py` combines the England and Wales, Scotland and Northern Ireland results into

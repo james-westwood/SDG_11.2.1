@@ -194,6 +194,9 @@ def test_bus_main_reads_stop_times_through_the_streaming_reader(tmp_path, monkey
         config = yaml.safe_load(fh)
     config.update(early_timetable_hour=6, late_timetable_hour=20, timetable_day="wednesday",
                   timetable_date="2026-12-16", day_filter="general")
+    # This test is about streaming, not join coverage: the one-trip fixture would fail the real
+    # minimum rates in config.yaml, so every join minimum is overridden to 0.0 here.
+    config["join_coverage"] = {name: 0.0 for name in config["join_coverage"]}
     monkeypatch.chdir(tmp_path)
     _write_gtfs_small(tmp_path / "data" / "england_bus_timetable")
 

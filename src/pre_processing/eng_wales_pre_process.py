@@ -24,6 +24,7 @@ import data_ingest as di
 import data_transform as dt
 import data_valid_clean as dvc
 import geospatial_mods as gs
+import join_coverage as jc
 
 
 def load_config():
@@ -137,7 +138,9 @@ def load_stops(config):
     highly_serviced_bus_stops.rename(columns=column_renamer, inplace=True)
     highly_serviced_bus_stops = highly_serviced_bus_stops[column_filter]
 
-    highly_serviced_train_stops.rename(columns=column_renamer, inplace=True)
+    # Train stations have a CRS code, not a NaPTAN code
+    highly_serviced_train_stops.rename(
+        columns={**column_renamer, "crs_code": "station_code"}, inplace=True)
     highly_serviced_train_stops = highly_serviced_train_stops[column_filter]
 
     # Merge into one dataframe
@@ -348,9 +351,10 @@ def _check_no_nulls(ew_df, ew_pop_df, ew_disability_df, lad_code_col,
             raise ValueError(f"No {what} for OA11CD: {_fmt_codes(bad)}")
 
 
-def _build_parts(data_dir, config):
+def _build_parts(data_dir, config, reports=None):
     """Reads and processes every input; returns the final dataframe and the
-    local authority and disability dataframes that are also exported."""
+    local authority and disability dataframes that are also exported. When
+    ``reports`` is a list, join coverage reports are appended to it."""
     _check_age_lst(config['age_lst'])
 
     PreProcessLogger.info('Processing local authority data')
@@ -396,6 +400,16 @@ def _build_parts(data_dir, config):
         ['OA11CD', lad_code_col]].rename(
         columns={lad_code_col: '_lad_fallback'})
 
+    if reports is not None:
+        base = ew_pop_wtd_centr_df["OA11CD"]
+        for name, left, right in (
+                ("oa_to_population", base, ew_pop_df["OA11CD"]),
+                ("oa_to_centroids", ew_pop_df["OA11CD"], base),
+                ("oa_to_ruc", base, ew_urb_rur_df["OA11CD"]),
+                ("oa_to_disability", base, ew_disability_df["OA11CD"]),
+                ("oa_to_la_lookup", base, ew_oa_la_lookup_df["OA11CD"])):
+            jc.record_join(reports, config, left, right, name)
+
     # 1 output area centroids are the base: one row per OA
     ew_df = ew_pop_wtd_centr_df.merge(oa_lad, on="OA11CD", how='left',
                                       validate='1:1')
@@ -427,19 +441,41 @@ def _build_parts(data_dir, config):
     return ew_df, ew_la_df, ew_disability_df
 
 
-def build_ew_dataframe(data_dir="data", config=None):
+def _input_files(data_dir, config):
+    """Paths of the files behind each OA join, for the join coverage CSV."""
+    lookup_year = str(config["ew_oa_lookup_year"])
+    pop_year = str(config["population_year"])
+    centroids = os.path.join(data_dir, "pop_weighted_centroids",
+                             str(config["centroid_year"]))
+    lookup = sorted(glob.glob(os.path.join(data_dir, "oa_la_mapping",
+                                           lookup_year, "*.csv")))[:1]
+    return {
+        "oa_to_population": [os.path.join(
+            data_dir, "population_estimates", pop_year,
+            f"pop_estimate_{pop_year}.xlsx")],
+        "oa_to_centroids": [centroids],
+        "oa_to_ruc": [os.path.join(data_dir, "RUC11_OA11_EW.csv")],
+        "oa_to_disability": [os.path.join(data_dir, "disability_status",
+                                          "nomis_QS303.csv")],
+        "oa_to_la_lookup": lookup,
+    }
+
+
+def build_ew_dataframe(data_dir="data", config=None, reports=None):
     """Joins population, disability, urban/rural and local authority data
     onto the population weighted centroids: one row per output area.
 
     Args:
         data_dir (str): folder laid out like data/.
         config (dict): contents of config.yaml (None loads ./config.yaml).
+        reports (list, optional): when given, join coverage reports are
+            appended and config["join_coverage"] minimum rates enforced.
 
     Returns:
         gpd.GeoDataFrame: one row per OA, centroid geometry in EPSG:27700.
     """
     config = config or load_config()
-    return _build_parts(os.fspath(data_dir), config)[0]
+    return _build_parts(os.fspath(data_dir), config, reports)[0]
 
 
 def main(config=None, data_dir="data", output_dir=None, skip_stops=False):
@@ -460,7 +496,18 @@ def main(config=None, data_dir="data", output_dir=None, skip_stops=False):
                                               'stops_geo_df.geojson'),
                                  driver='GeoJSON', index=False)
 
-    ew_df, ew_la_df, ew_disability_df = _build_parts(data_dir, config)
+    reports = []
+    try:
+        ew_df, ew_la_df, ew_disability_df = _build_parts(data_dir, config,
+                                                         reports)
+    finally:
+        # Written even when a check fails, so the shortfall can be inspected
+        if reports:
+            jc.write_reports(
+                reports,
+                os.path.join(config["data_output"], "join_coverage.csv"),
+                {"timetable_date": config.get("timetable_date", ""),
+                 "input_files": _input_files(data_dir, config)})
 
     ew_la_df.to_file(os.path.join(output_dir, 'ew_la_df.geojson'),
                      driver='GeoJSON', index=False)
