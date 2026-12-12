@@ -111,7 +111,7 @@ To be able to contribute to the project via Git, you will need to add the email 
 
 It takes two optional arguments:
 
-- `--countries`: comma-separated list of countries, overriding `countries` in `config.yaml` (default `['eng_wales']`). Scotland and Northern Ireland inputs are not available yet.
+- `--countries`: comma-separated list of countries, overriding `countries` in `config.yaml` (default `['eng_wales']`). `main.py` does not run Scotland yet (see the README, Running Scotland), and Northern Ireland inputs are not available yet.
 - `--las`: comma-separated LAD11CD codes, to limit the England & Wales run to those local authorities for a quick run:
 
         PYTHONPATH=src .venv/bin/python src/main.py --countries eng_wales --las E06000001,E06000002
@@ -258,6 +258,7 @@ has a `path` (relative to the repo root) and, where they apply, a `sheet` (Excel
 | `sc_age` | `data/QS103_scotland_age.csv` | `SDG_scotland.py` |
 | `sc_disability` | `data/disability_status/QS303_scotland.csv` | `SDG_scotland.py` |
 | `sc_urban_rural` | `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | `SDG_scotland.py` |
+| `sc_mid2011` | `data/population_estimates/scotland/nrs-mye-time-series.xlsx` (sheet `Table 1`) | `SDG_scotland.py` |
 | `ni_usual_pop` | `data/ni_raw/census-2011-ks101ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
 | `ni_age` | `data/census-2011-qs103ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
 | `ni_disability` | `data/ni_raw/census-2011-qs303ni.xlsx` (sheet `SA`) | `SDG_northern_ireland.py` |
@@ -314,7 +315,7 @@ Notes to move into a limitations page when one exists. Remove this list once the
     - `time_table/SDG_train_timetable.py`
 3. **Population estimates** (skipped if `data/population_estimates/2011/pop_estimate_2011.xlsx` exists). See [Population estimates (2011)](#population-estimates-2011).
 4. **England & Wales pre-processing** (skipped if `data/eng_wales_preprocessed/ew_df.geojson` exists). See [England & Wales pre-processing](#england-wales-pre-processing).
-5. **Country pipelines**, one per country in `countries` (or `--countries`), writing `data/data_output/SDG_11.2.1_results.csv`. England & Wales runs `src/SDG_eng_wales.py`; see [England & Wales calculation](#england-wales-calculation). The Scotland (`SDG_scotland.py`) and Northern Ireland (`SDG_northern_ireland.py`) pipelines are not available yet.
+5. **Country pipelines**, one per country in `countries` (or `--countries`), writing `data/data_output/SDG_11.2.1_results.csv`. England & Wales runs `src/SDG_eng_wales.py`; see [England & Wales calculation](#england-wales-calculation). The Scotland pipeline (`SDG_scotland.py`) is not run by `main.py` yet, and the Northern Ireland pipeline (`SDG_northern_ireland.py`) is not available yet.
      
 
 

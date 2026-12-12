@@ -1207,6 +1207,26 @@ def read_scottish_age(path, **table_kwargs):
     return age_scotland_df
 
 
+def read_nrs_mid2011(path, **table_kwargs):
+    """Reads the NRS mid-year estimates workbook, Persons in 2011, per council area.
+
+    Args:
+        path (str): the path of the workbook.
+        **table_kwargs: read_table options overriding sheet="Table 1",
+            skiprows=4.
+
+    Returns:
+        pd.DataFrame: columns "code" (the workbook's council area code) and
+            "total" (all ages), one row per council; Scotland is dropped.
+    """
+    opts = {"sheet": "Table 1", "skiprows": 4, **table_kwargs}
+    df = read_table(path_or_url(path), **opts)
+    df = df[(df["Year"].astype(int) == 2011) & (df["Sex"] == "Persons")
+            & (df["Area code"] != "S92000003")]
+    df = df.rename(columns={"Area code": "code", "All Ages": "total"})
+    return df[["code", "total"]].reset_index(drop=True)
+
+
 def read_ni_age_df(path, **table_kwargs):
     """
     Reads in the nothern ireland age information

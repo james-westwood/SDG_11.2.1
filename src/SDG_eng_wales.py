@@ -140,6 +140,15 @@ def _stops_reaching_a_centroid(centroids, stop_points, stop_distance):
     return reaches
 
 
+def _count(value):
+    """A population sum as an int when whole (to 6 d.p.), else as a float.
+
+    Scaled populations (Scotland mid-2011) are fractional and must not be truncated.
+    """
+    value = round(float(value), 6)
+    return int(value) if value.is_integer() else value
+
+
 def _summarise(la_pop, served, columns, total_col=None):
     """Total, served, unserved and percentages for each population column.
 
@@ -148,23 +157,23 @@ def _summarise(la_pop, served, columns, total_col=None):
     """
     sums = {}
     for col in columns:
-        total = int(la_pop[col].sum())
-        servd = int(la_pop.loc[served, col].sum())
+        total = _count(la_pop[col].sum())
+        servd = _count(la_pop.loc[served, col].sum())
         if total == 0:
             sums[col] = {"Total": str(total), "Served": str(servd),
-                         "Unserved": str(total - servd),
+                         "Unserved": str(_count(total - servd)),
                          "Percentage served": "None",
                          "Percentage unserved": "None"}
         else:
-            sums[col] = dt._calc_proprtn_srvd_unsrvd(total, servd, total - servd)
+            sums[col] = dt._calc_proprtn_srvd_unsrvd(total, servd, _count(total - servd))
     return pd.DataFrame(sums)
 
 
 def _la_results(la_pop, served, la_name):
     """Long-format results (totals and all disaggregations) for one LA."""
-    full_pop = int(la_pop["pop_count"].sum())
-    n_served = int(la_pop.loc[served, "pop_count"].sum())
-    not_served = full_pop - n_served
+    full_pop = _count(la_pop["pop_count"].sum())
+    n_served = _count(la_pop.loc[served, "pop_count"].sum())
+    not_served = _count(full_pop - n_served)
     if full_pop:
         pct_served = "{:.2f}".format(n_served / full_pop * 100)
         pct_not_served = "{:.2f}".format(not_served / full_pop * 100)
@@ -263,6 +272,23 @@ def calculate(ew_df, stops_df, config, las=None, bus_hss=None, train_hss=None,
     return do.reorder_final_df(final)
 
 
+def load_highly_serviced(bus_path, train_path):
+    """Read the bus and train highly serviced stops files.
+
+    Raises:
+        FileNotFoundError: naming the first missing file, before anything is read.
+    """
+    # Built by time_table/SDG_bus_timetable.py and SDG_train_timetable.py
+    for path in (bus_path, train_path):
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                f"Highly serviced stops file not found: {path}. Run "
+                "time_table/SDG_bus_timetable.py and SDG_train_timetable.py, "
+                "or set use_highly_serviced: false in config.yaml.")
+    return (di.feath_to_df("bus_highly_serviced_stops", bus_path),
+            di.feath_to_df("train_highly_serviced_stops", train_path))
+
+
 def _parse_args(argv):
     out_default = os.path.join(CONFIG["data_output"], CONFIG["outfile"])
     parser = argparse.ArgumentParser(description="SDG 11.2.1 England and Wales")
@@ -291,15 +317,7 @@ def main(argv=None):
 
     bus_hss = train_hss = None
     if CONFIG.get("use_highly_serviced", False):
-        # Built by time_table/SDG_bus_timetable.py and SDG_train_timetable.py
-        for path in (BUS_HSS_PATH, TRAIN_HSS_PATH):
-            if not os.path.exists(path):
-                raise FileNotFoundError(
-                    f"Highly serviced stops file not found: {path}. Run "
-                    "time_table/SDG_bus_timetable.py and SDG_train_timetable.py, "
-                    "or set use_highly_serviced: false in config.yaml.")
-        bus_hss = di.feath_to_df("bus_highly_serviced_stops", BUS_HSS_PATH)
-        train_hss = di.feath_to_df("train_highly_serviced_stops", TRAIN_HSS_PATH)
+        bus_hss, train_hss = load_highly_serviced(BUS_HSS_PATH, TRAIN_HSS_PATH)
 
     reports = []
     try:

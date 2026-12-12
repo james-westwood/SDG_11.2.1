@@ -29,9 +29,9 @@ Checked 2026-12-09; rail timetable rows updated 2026-12-11.
 | `data/disability_status/nomis_QS303.csv` | Nomis, Census 2011 QS303EW (long-term health problem or disability), OA level | git history | `eng_wales_pre_process.py` |
 | `data/pop_weighted_centroids/2011/*.shp` | ONS, OA (Dec 2011) population weighted centroids | git history | `eng_wales_pre_process.py` |
 | `data/LA_shp/2011/LAD_Dec_2011_EW_BGC.shp` | ONS Open Geography Portal, LAD (Dec 2011) Boundaries EW BGC | ArcGIS query API | `eng_wales_pre_process.py` |
-| `data/LA_shp/2021/LAD_Dec_2021_UK_BGC.shp` | ONS Open Geography Portal, LAD (Dec 2021) Boundaries UK BGC | ArcGIS query API | `SDG_scotland.py`, `SDG_northern_ireland.py` |
+| `data/LA_shp/2021/LAD_Dec_2021_UK_BGC.shp` | ONS Open Geography Portal, LAD (Dec 2021) Boundaries UK BGC | ArcGIS query API | `SDG_northern_ireland.py` (no longer read by `SDG_scotland.py`) |
 | `data/oa_la_mapping/2011/OA11_LSOA11_MSOA11_LAD11_EW_LU.csv` | ONS, OA (2011) to LSOA to MSOA to LAD (Dec 2011) lookup EW | ArcGIS query API | `eng_wales_pre_process.py` |
-| `data/oa_la_mapping/scotland/2021/PCD_OA_LSOA_MSOA_LAD_NOV21_UK_LU.csv` | ONS, Postcode to OA (2011) … LAD (Nov 2021) lookup UK | ONS zip download | `SDG_scotland.py` |
+| `data/oa_la_mapping/scotland/2021/PCD_OA_LSOA_MSOA_LAD_NOV21_UK_LU.csv` | ONS, Postcode to OA (2011) … LAD (Nov 2021) lookup UK | ONS zip download | none (no longer read by `SDG_scotland.py`) |
 | `data/population_estimates/2002-2012/*.xls` | ONS, Census output area population estimates mid-2002 to mid-2012, one file per English region + Wales | found on each region's ONS dataset page | `pre_processing/pop_estimates_pre_process.py` |
 | `data/ni_timetable/raw/combined-ulsterbus-and-goldliner-txc-11th-nov-26.zip` | OpenDataNI, Translink Ulsterbus and Goldliner bus timetables (TransXChange 2.4 XML, windows-1252) | direct download | `time_table/transxchange.py` |
 | `data/ni_timetable/raw/metro-and-glider-txc-11th-nov-26.zip` | OpenDataNI, Translink Metro and Glider bus timetables (TransXChange 2.4 XML, windows-1252) | direct download | `time_table/transxchange.py` |
@@ -59,6 +59,8 @@ These need a login, or have no stable direct link. Paths are where the code expe
 | `data/disability_status/QS303_scotland.csv` | Scotland's Census 2011, QS303SC (long-term health problem or disability), OA level | Same zip as KS101SC. Read with `skiprows: 4`, `skipfooter: 4`. |
 | `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | Scottish Government Urban Rural Classification 2013–2014, OA 2011 lookup | NRS web archive: <https://webarchive.nrscotland.gov.uk/20241128123015/https://www.nrscotland.gov.uk/statistics-and-data/geography/our-products/census-datasets/2011-census/2011-indexes> (open in a browser; a Cloudflare check blocks scripts). Take `OA2011_to_UrbRur1314.xlsx` and save it as CSV, renaming `OutputArea2011Code` to `OA2011` and `UrbanRural6Fold2013_14Code` to `UR6_2013_2014`. These are the only two columns the code reads. |
 | `data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp` | National Records of Scotland, 2011 OA population weighted centroids | NRS web archive: <https://webarchive.nrscotland.gov.uk/20241128123015/https://www.nrscotland.gov.uk/statistics-and-data/geography/our-products/census-datasets/2011-census/2011-boundaries> (open in a browser; a Cloudflare check blocks scripts). |
+| `data/oa_la_mapping/scotland/2011/indexes/OA_TO_HIGHER_AREAS.csv` and `data/oa_la_mapping/scotland/2011/indexes/COUNCIL AREA 2011 LOOKUP.csv` | NRS 2011 Census Indexes: OA to council area (2011 codes), and council area names | NRS web archive: <https://webarchive.nrscotland.gov.uk/20241128123015/https://www.nrscotland.gov.uk/statistics-and-data/geography/our-products/census-datasets/2011-census/2011-indexes>, "2011 Census Indexes – CSV files" (open in a browser; a Cloudflare check blocks scripts). Save the zip to `data/oa_la_mapping/scotland/2011/` and unzip it into `indexes/`. Both files are latin-1 (`ISO-8859-1`). Used by `SDG_scotland.py` (`--oa-la`, `--council-names`). |
+| `data/population_estimates/scotland/nrs-mye-time-series.xlsx` (sheet `Table 1`) | NRS Mid-Year Population Estimates time series workbook, published 14 July 2026. Table 1, Year 2011, Persons | <https://www.nrscotland.gov.uk/media/kmepnkhq/mid-year-population-estimates-time-series-data.xlsx> (direct download). Mid-2011 to mid-2021 are the figures revised after Census 2022. Config `sc_mid2011` reads it with `skiprows: 4`. Used by `SDG_scotland.py`. |
 | `data/stops/NI/bus_stops_ni.csv` | OpenDataNI, Translink bus stop list | Config URL now returns a web page; update `NI_bus_stops_data` |
 | `data/stops/NI/train_stops_ni.csv` | OpenDataNI, NIR rail stations | as above, `NI_train_stops_data` |
 | `data/KS101NI.csv` | NISRA Census 2011 KS101NI (usual residents), small areas. Original file: `census-2011-ks101ni.xlsx`, sheet `SA` | <https://www.nisra.gov.uk/system/files/statistics/census-2011-ks101ni.xlsx>. Config reads `data/ni_raw/census-2011-ks101ni.xlsx` with `skiprows: 4`. |
@@ -106,6 +108,15 @@ The licence allows the data to be copied, adapted and used, including commercial
 
 The Translink files are not subject to the Rail Data Marketplace terms above. Those apply only to the
 Great Britain rail timetable.
+
+## Scotland: licence and attribution
+
+The NRS 2011 Census Indexes and the NRS Mid-Year Population Estimates time series are published
+under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+The licence allows the data to be copied, adapted and used, including commercially, with attribution.
+
+- **Attribution.** Credit the source with this line:
+  "Contains public sector information licensed under the Open Government Licence v3.0. Source: National Records of Scotland."
 
 ## Not inputs (regenerated by the pipeline)
 

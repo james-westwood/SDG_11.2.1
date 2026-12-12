@@ -108,6 +108,10 @@ def run_country(name: str, las: str | None) -> None:
         import SDG_eng_wales  # lazy: imports the E&W pipeline only when it runs
 
         SDG_eng_wales.main(["--las", las] if las else [])
+    elif name == "scotland":
+        import SDG_scotland  # lazy, as for E&W
+
+        SDG_scotland.main([])  # explicit argv: main() must not parse main.py's own sys.argv
     else:
         runpy.run_module(f"SDG_{name}", run_name="__main__")
 

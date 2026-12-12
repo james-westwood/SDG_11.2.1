@@ -58,6 +58,15 @@ Limitations are grouped by theme:
   not on this Wednesday is dropped. A stop that only runs on this date can pass. Not measured.
 - **Fix:** Test several dates, or define a typical day from many dates, and record the choice.
 
+### Scotland uses the England and Wales stop files
+
+- **What:** The Scotland hourly test uses the same GB bus and rail highly serviced stop files as
+  England and Wales. Scottish stops are a subset of those files. No Scotland-only timetable is used.
+- **Effect:** The test is the same for both nations. Scottish stops are only as complete as the
+  GB bus and rail data. Not measured separately.
+- **Fix:** None with current data. A Scotland-specific check would need the Scottish bus data
+  compared stop by stop.
+
 ### Bank holidays are not read
 
 - **What:** The CIF bank-holiday running flag is not read.
@@ -262,12 +271,39 @@ Limitations are grouped by theme:
 - **Fix:** Rescale the counts to the mid-2011 total, or report the bases separately. This is a
   method decision.
 
-### Scotland and Northern Ireland are not produced yet
+### Northern Ireland is not produced yet
 
-- **What:** Only England and Wales is calculated. Scotland and Northern Ireland inputs are not
-  downloaded or run (TASK-H2 for the inputs, TASK-10 to TASK-12 for the code).
-- **Effect:** The UK rows in the UK table are blank until all three nations exist.
-- **Fix:** Complete the Scotland and Northern Ireland tasks.
+- **What:** England and Wales and Scotland are calculated. Northern Ireland is not run yet (TASK-11).
+- **Effect:** The UK rows in the UK table are blank until Northern Ireland exists.
+- **Fix:** Complete the Northern Ireland task (TASK-11).
+
+### Scotland's mid-2011 base is per council
+
+- **What:** Scotland's population base is the NRS mid-2011 estimate for each council, not for each
+  output area. Each council's census counts are scaled by one factor so the council total matches
+  its estimate. Councils are matched by their 2011 council codes.
+- **Effect:** Within a council every OA is scaled by the same factor. Differences in population
+  change between OAs in the same council are not captured. Not measured.
+- **Fix:** Use a finer published mid-2011 estimate, if one exists, with an OA lookup to match it.
+  This is a method decision.
+
+### Scotland's mid-2011 figures were revised after Census 2022
+
+- **What:** The Scottish base is from the NRS Mid-Year Population Estimates time series (published
+  14 July 2026). NRS revised mid-2011 to mid-2021 after Census 2022, and this workbook holds the
+  revised figures.
+- **Effect:** The Scotland total is 5,299,900, the NRS mid-2011 estimate. The 2011 census count is
+  5,295,403. The total can differ slightly from figures published in 2012.
+- **Fix:** None needed for the figures. Compare with the 2012 publication only if a like-for-like
+  check is wanted.
+
+### Scotland's output counts are not rounded
+
+- **What:** Scottish counts are scaled, so they are not whole people. They are written as unrounded
+  floats.
+- **Effect:** Counts in `SC_results.csv` can have decimal places. The totals are the scaled values,
+  not whole numbers.
+- **Fix:** Round at the output step if the SDG data team needs whole people.
 
 ### Northern Ireland has no urban/rural breakdown
 
@@ -280,8 +316,8 @@ Limitations are grouped by theme:
 ### UK breakdown rows
 
 - **What:** Breakdowns are only available for the nations that have been calculated.
-- **Effect:** Until Scotland and Northern Ireland exist, UK breakdown rows are blank.
-- **Fix:** Complete the Scotland and Northern Ireland tasks, as above.
+- **Effect:** Until Northern Ireland exists, UK breakdown rows are blank.
+- **Fix:** Complete the Northern Ireland task, as above.
 
 ## Pipeline and inputs
 

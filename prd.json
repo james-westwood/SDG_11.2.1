@@ -211,9 +211,9 @@
       "owner": "ralph",
       "description": "Make src/SDG_scotland.py run end to end for 2011 on local data (finish original issue #285, 2011 council boundaries), with the same main()/test pattern as TASK-05. Inputs in data_sources.md. Disability: data_transform.disab_disagg rescales census shares onto population estimates and derives non-disabled as pop - disabled (docs/existing_code_errors.md 30-31). Use the same approach as E&W (census counts as their own denominator, FIX-02) unless James decides otherwise, and guard pop_count 0. INPUT NOTE (2026-12-11): the Scotland census CSVs are the NRS 'standard' format: 4 title lines, a blank line, then the header; first data row is the Scotland total; numbers have thousands commas. Check every reader (read_usual_pop_scotland, read_scottish_age, the QS303 read_csv) handles this. 46,351 OAs; PWC code column 'code', EPSG:27700.",
       "acceptance_criteria": "tests/test_sdg_scotland.py on synthetic fixtures (served/not-served cases and breakdowns, as TASK-05); @pytest.mark.data integration: total population within 0.5% of 5,295,403 (Scotland 2011 census).",
-      "completed": false,
+      "completed": true,
       "priority": 8,
-      "note": "Original issue #285",
+      "note": "Original issue #285 DECISION (user, 2026-12-12): population base is mid-2011 estimates in every nation, as E&W (census-day counts only for the census breakdown shares). NI: NISRA SAPE small-area mid-2011 (Flat sheet, Year 2011). Scotland: NRS mid-2011 estimates are by data zone; apportion each DZ total to its OAs by census share (OA->DZ from the NRS 2011 Census Index). UPDATE 2026-12-12: NRS mid-2011 estimates are applied per council (2011 codes, NRS time series workbook Table 1), not per data zone; OA->council from the NRS 2011 Census Index (all 46,351 OAs).",
       "blocked_by": [
         "TASK-16"
       ]

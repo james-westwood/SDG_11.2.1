@@ -25,12 +25,12 @@ test. See [the method docs](docs/method_timetable.md).
 - England and Wales only. Headline (filtered): **70.05 %** of 56,170,927 people (39,346,207 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-12.
 - Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
   (from [docs/reviews/M2.md](docs/reviews/M2.md)).
-- Scotland and Northern Ireland are not produced yet. Their inputs were downloaded on 2026-12-11; the runs are TASK-10 and TASK-11.
+- Scotland is calculated (run on its own; see [Running Scotland](#running-scotland)). Northern Ireland is not produced yet; its run is TASK-11.
 - The UK table therefore has blank UK rows until all three nations exist.
 
 ## Caveat: what the figures mean
 
-The population is from 2011 (census and ONS mid-2011 estimates). The stops and timetables are
+The population is from 2011 (census, and mid-2011 estimates from ONS for England and Wales and from NRS for Scotland). The stops and timetables are
 **current**: NaPTAN stops downloaded in December 2026, the rail timetable release RJTTF045
 (generated 8 December 2026), and the DfT bus GTFS downloaded in December 2026. No public timetable
 exists for 2011 (rail data is public from 2018 and bus data from 2021).
@@ -94,14 +94,39 @@ Run the steps in this order (outputs are under `data/data_output/`):
 
 1. `src/main.py`: writes the results CSV `SDG_11.2.1_results.csv` (England and Wales, long format).
 2. `python src/uk_table.py`: combines the nation results into `SDG_11.2.1_UK_2011.csv`. Totals are
-   summed from counts and percentages recomputed. Until Scotland and Northern Ireland results
-   exist, the UK rows are blank.
+   summed from counts and percentages recomputed. Until Northern Ireland results exist, the UK rows
+   are blank.
 3. `python src/sdg_format.py`: reads the UK table and writes `sdg_format/indicator_11-2-1.csv` and
    `.xlsx` in the SDG data team layout.
 4. `python scripts/qa_checks.py --results PATH --census PATH`: checks the results and writes
    `docs/qa_report.md`. See [the QA report page](docs/qa_report.md).
 
 More detail on each stage is in [docs/for_developers.md](docs/for_developers.md).
+
+## Running Scotland
+
+`src/main.py` does not run Scotland yet. Scotland is run on its own, from the repository root:
+
+    PYTHONPATH=src .venv/bin/python src/SDG_scotland.py
+
+It needs the two highly serviced stop files (see above) and the Scotland inputs in
+[data_sources.md](data_sources.md). It writes `data/data_output/SC_results.csv`. Cap its memory the
+same way as the main run. Every option is optional; the defaults are the paths in `data_sources.md`:
+
+- `--stops`: the NaPTAN stops file.
+- `--pwc`: the 2011 OA population weighted centroids shapefile.
+- `--oa-la`: the NRS 2011 OA to council index (`OA_TO_HIGHER_AREAS.csv`).
+- `--council-names`: the council code to name lookup (`COUNCIL AREA 2011 LOOKUP.csv`).
+- `--output`: the results CSV.
+
+Results from the run on 2026-12-12, with the highly serviced filter on:
+
+- Total population: 5,299,900, the NRS mid-2011 estimate (the 2011 census count is 5,295,403).
+- Served: **67.81 %** (3,593,723 people). Without the highly serviced filter: 95.19 %.
+- Highly serviced bus stops in Scotland: 9,419.
+
+Scotland's population base and its revised figures are explained in
+[Scotland's mid-2011 base is per council](docs/limitations.md#scotlands-mid-2011-base-is-per-council).
 
 ## Running the tests
 

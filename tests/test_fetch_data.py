@@ -212,12 +212,16 @@ def test_fetch_pop_writes_only_spreadsheets_and_leaves_existing_file_untouched(
 # (d) report() ok / MISS
 # ---------------------------------------------------------------------------
 def _status_lines(out: str) -> dict[str, str]:
-    """Map each path printed by report() to its status token ('ok' or 'MISS')."""
+    """Map each path printed by report() to its status token ('ok' or 'MISS').
+
+    A status line is "  <ok|MISS> <path>"; the path is everything after the status token,
+    so paths containing spaces (e.g. "COUNCIL AREA 2011 LOOKUP.csv") are kept whole.
+    """
     result: dict[str, str] = {}
     for line in out.splitlines():
-        tokens = line.split()
-        if len(tokens) == 2 and tokens[0] in ("ok", "MISS"):
-            result[tokens[1]] = tokens[0]
+        parts = line.strip().split(maxsplit=1)
+        if len(parts) == 2 and parts[0] in ("ok", "MISS"):
+            result[parts[1]] = parts[0]
     return result
 
 
@@ -319,6 +323,8 @@ def _doc_manual_paths() -> list[str]:
             continue
         prev = None
         for tick in re.findall(r"`([^`]+)`", first_cell):
+            if not tick.startswith(".") and "/" not in tick:
+                continue  # a sheet name such as `Table 1` is not a path
             if tick.startswith("."):
                 tick = prev.rsplit(".", 1)[0] + tick
             paths.append(tick)
@@ -333,12 +339,18 @@ def _create_for(root: Path, rel: str) -> None:
     (root / concrete).write_bytes(b"x")
 
 
-def test_doc_manual_table_parser_finds_all_17_concrete_paths() -> None:
-    """Guard on the test helper itself: data_sources.md Manual table has 17 concrete paths."""
+def test_doc_manual_table_parser_finds_all_20_concrete_paths() -> None:
+    """Guard on the test helper itself: data_sources.md Manual table has 20 concrete paths.
+
+    The sheet name in "(sheet `Table 1`)" is backticked but is not a path and must be skipped.
+    The space-containing Scotland path must be kept whole.
+    """
     paths = _doc_manual_paths()
-    assert len(paths) == 17, paths
+    assert len(paths) == 20, paths
     assert "data/england_train_timetable/RJTTF*MSN.txt" in paths
     assert "data/england_train_timetable/RJTTF*MCA.txt" in paths
+    assert "data/oa_la_mapping/scotland/2011/indexes/COUNCIL AREA 2011 LOOKUP.csv" in paths
+    assert "Table 1" not in paths, paths
     assert not any("ttisf" in p for p in paths), paths
 
 
@@ -464,7 +476,7 @@ def test_missing_inputs_excludes_manual_paths_when_they_are_absent(
     # station_locations.csv is in the Manual table of data_sources.md but is built by the
     # automatic "stations" step, so it is legitimately an automatic input.
     manual_only = [p for p in _doc_manual_paths() if p != fetch_data.STATION_LOCATIONS]
-    assert len(manual_only) == 16
+    assert len(manual_only) == 19
     for p in manual_only:
         assert p not in missing, p
 
