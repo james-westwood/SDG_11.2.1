@@ -224,7 +224,8 @@ def extract_mca(mca_file: str,
 
     A schedule is kept only if its start date <= target_date <= end date and
     the day bit for the weekday of target_date is set. The STP indicator
-    (BS record column 79: P permanent, O overlay, N new, C cancellation) is
+    (BS record column 80, 0-based index 79: P permanent, O overlay, N new,
+    C cancellation) is
     recorded so that resolve_stp_schedules can apply the precedence per UID.
     Calls are only read for kept schedules (cancellations have none).
 
@@ -308,17 +309,17 @@ def extract_mca(mca_file: str,
             if journey:
                 if line[0:2] == 'LO':
                     departure_time = line[10:14].strip()
-                    tiploc_code = line[2:10].strip()
+                    tiploc_code = line[2:9].strip()
                     activity_type = line[29:41].strip()
 
                 elif line[0:2] == 'LI':
                     departure_time = line[15:19].strip()
-                    tiploc_code = line[2:10].strip()
+                    tiploc_code = line[2:9].strip()
                     activity_type = line[42:54].strip()
 
                 elif line[0:2] == 'LT':
                     departure_time = line[15:19].strip()
-                    tiploc_code = line[2:10].strip()
+                    tiploc_code = line[2:9].strip()
                     activity_type = line[25:37].strip()
 
                 # As we know that LT signifies the last stop in a journey
@@ -344,8 +345,9 @@ def extract_mca(mca_file: str,
 def resolve_stp_schedules(schedules_df: pd.DataFrame) -> pd.DataFrame:
     """Apply STP precedence per UID to schedules all valid on one date.
 
-    C removes every schedule with that UID, O replaces the P (only the O's
-    calls count), N counts on its own; otherwise P stands.
+    If any schedule for a UID is C (cancellation), every schedule with that
+    UID is removed. Otherwise the lowest-ranked of O, N and P wins (O over
+    N over P), and only the schedules with that STP indicator count.
 
     Args:
         schedules_df (pd.DataFrame): schedule_id, uid, stp.
