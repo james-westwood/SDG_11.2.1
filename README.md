@@ -25,7 +25,7 @@ test. See [the method docs](docs/method_timetable.md).
 - England and Wales only. Headline (filtered): **70.05 %** of 56,170,927 people (39,346,207 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-12.
 - Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
   (from [docs/reviews/M2.md](docs/reviews/M2.md)).
-- Scotland is calculated (run on its own; see [Running Scotland](#running-scotland)). Northern Ireland is not produced yet; its run is TASK-11.
+- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)). The Northern Ireland bus figure is provisional.
 - The UK table therefore has blank UK rows until all three nations exist.
 
 ## Caveat: what the figures mean
@@ -63,7 +63,7 @@ deleted, so everything is rebuilt locally:
 
 Run it from the repository root in a full clone (some files are restored from git history).
 Each step skips files that already exist, so it is safe to re-run. Some inputs need a login or
-have no stable link (the rail timetable, Scotland and Northern Ireland census files and
+have no stable link (the rail timetable, and the Scotland census files and
 boundaries). These are listed with where to get them in [data_sources.md](data_sources.md).
 
 ## Running the pipeline
@@ -127,6 +127,39 @@ Results from the run on 2026-12-12, with the highly serviced filter on:
 
 Scotland's population base and its revised figures are explained in
 [Scotland's mid-2011 base is per council](docs/limitations.md#scotlands-mid-2011-base-is-per-council).
+
+## Running Northern Ireland
+
+Northern Ireland has its own script. `main.py` does not run it:
+
+    PYTHONPATH=src .venv/bin/python src/SDG_northern_ireland.py
+
+It needs the NI inputs (downloaded automatically by `scripts/fetch_data.py`) and the two highly
+serviced stop files. Build those first from the three Translink TransXChange zips:
+
+    .venv/bin/python src/time_table/transxchange.py
+
+Options:
+
+- `--las`: comma-separated LGD2014 codes, to limit the run to those local government districts
+  (default: all of Northern Ireland).
+- `--output`: the results CSV (default `data/data_output/NI_results.csv`).
+
+Northern Ireland rail is tested on Wednesday 2 December 2026 (`ni_rail_timetable_date` in
+`config.yaml`), because the published NIR timetable ends on 13 December. The NI bus test uses
+`timetable_date`, 16 December 2026. See [docs/limitations.md](docs/limitations.md).
+
+Current results (2011 population, hourly test, bus and rail):
+
+- Population: 1,814,297 (NISRA small area mid-2011 estimates).
+- Served: 636,901, **35.10 %**. The test uses 1,440 highly serviced bus stops and 84 rail stops.
+- Belfast 94.8 %; Fermanagh and Omagh 3.5 %.
+- 78.9 % of small area centroids are within 500 m of any bus stop, but only 34.1 % are within 500 m
+  of a highly serviced one. The low Northern Ireland figure comes from the hourly rule in rural areas.
+
+**The NI bus figure is provisional.** About 10 % of timetable bus stop codes were missing from the
+Translink stop list and were dropped (FIX-10, pending). See
+[docs/limitations.md](docs/limitations.md#northern-ireland-bus-figure-is-provisional-fix-10).
 
 ## Running the tests
 

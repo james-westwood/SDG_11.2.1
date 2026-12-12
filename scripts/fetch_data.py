@@ -11,6 +11,10 @@ script recreates its contents from three places, in order of preference:
 3. **Manual downloads.** Anything that needs a login or has no stable link is
    listed at the end with where to get it. See data_sources.md.
 
+The ``ni`` step downloads the Northern Ireland inputs (census tables, SAPE, lookups, SA2011
+shapefile, Translink stop lists); ``ni_timetable`` downloads the Translink timetables and is
+not in the default steps because the zips are large.
+
 NaPTAN stops and the bus timetables (BODS GTFS) are not downloaded here: the
 pipeline does that itself. The ``stations`` step only adds the NaPTAN rail (ATCO
 area 910) XML and builds station_locations.csv from it and the newest stops CSV.
@@ -18,7 +22,7 @@ area 910) XML and builds station_locations.csv from it and the newest stops CSV.
 Usage (from the repo root, in a full clone with history):
     python scripts/fetch_data.py            # fetch everything automatic
     python scripts/fetch_data.py --check    # only report what is present/missing
-    python scripts/fetch_data.py --only git,geo,pop,stations
+    python scripts/fetch_data.py --only git,geo,pop,stations,ni,ni_timetable
 
 Each step skips files that already exist, so it is safe to re-run.
 """
@@ -129,6 +133,43 @@ NI_TIMETABLE_URLS = [
     "ff8c5dd8-dcfd-4141-a270-df242f114215/download/nir-and-enterprise-10-sept-26.zip",
 ]
 
+# 2f. Northern Ireland inputs, all public direct URLs (NISRA, OpenDataNI; Open Government Licence).
+#     "out" is what config.yaml / the code reads. The SA2011 shapefile is a zip: every member is
+#     extracted beside "out". The stop lists are the current Translink lists, not 2011.
+_NISRA = "https://www.nisra.gov.uk"
+_ODNI = "https://admin.opendatani.gov.uk/dataset"
+NI_DOWNLOADS = [
+    {"name": "Census 2011 KS101NI usual residents",
+     "url": f"{_NISRA}/system/files/statistics/census-2011-ks101ni.xlsx",
+     "out": "data/ni_raw/census-2011-ks101ni.xlsx"},
+    {"name": "Census 2011 QS103NI age",
+     "url": f"{_NISRA}/system/files/statistics/census-2011-qs103ni.xlsx",
+     "out": "data/census-2011-qs103ni.xlsx"},
+    {"name": "Census 2011 QS303NI disability",
+     "url": f"{_NISRA}/system/files/statistics/census-2011-qs303ni.xlsx",
+     "out": "data/ni_raw/census-2011-qs303ni.xlsx"},
+    {"name": "Small area population estimates (SAPE20, sheet Flat)",
+     "url": f"{_NISRA}/system/files/statistics/SAPE20-SA-Totals.xlsx",
+     "out": "data/ni_raw/SAPE20-SA-Totals.xlsx"},
+    {"name": "11DC lookup (SA2011 to LGD2014)",
+     "url": f"{_NISRA}/files/nisra/publications/11DC_Lookup_1_0.xls",
+     "out": "data/ni_raw/11DC_Lookup_1_0.xls"},
+    {"name": "2001 OA to 2011 SA lookup",
+     "url": f"{_NISRA}/files/nisra/publications/Look-up%20Tables_0.xlsx",
+     "out": "data/ni_raw/Look-up_Tables_0.xlsx"},  # no space: report() lines are split on spaces
+    {"name": "SA2011 shapefile (X_COORD/Y_COORD, TM65 Irish Grid)",
+     "url": f"{_NISRA}/files/nisra/publications/SA2011_Esri_Shapefile_0.zip",
+     "out": "data/ni_raw/SA2011_shapefile/SA2011.shp"},
+    {"name": "Translink bus stop list",
+     "url": f"{_ODNI}/495c6964-e8d2-4bf1-9942-8d950b3a0ceb/resource/"
+            "fe217aa6-b015-4a2e-99e3-a8e7230b707a/download/translink-bus-stop-list.csv",
+     "out": "data/stops/NI/bus_stops_ni.csv"},
+    {"name": "Translink stations (Type R = rail)",
+     "url": f"{_ODNI}/76fb7478-cc19-4254-af3c-b269596bc711/resource/"
+            "30592a73-9641-4ce0-b5b7-db2b0f14bac2/download/translink-stationsni.csv",
+     "out": "data/stops/NI/train_stops_ni.csv"},
+]
+
 # ---------------------------------------------------------------------------
 # 3. Manual downloads (no stable direct link, or a login is needed)
 # ---------------------------------------------------------------------------
@@ -156,22 +197,6 @@ MANUAL = [
     ("NRS mid-year population estimates time series",
      ["data/population_estimates/scotland/nrs-mye-time-series.xlsx"],
      "https://www.nrscotland.gov.uk/media/kmepnkhq/mid-year-population-estimates-time-series-data.xlsx"),
-    ("OpenDataNI stop lists",
-     ["data/stops/NI/bus_stops_ni.csv", "data/stops/NI/train_stops_ni.csv"],
-     "OpenDataNI (Translink bus stop list; NIR rail stations). The old direct CSV links in config.yaml now return web pages."),
-    ("NISRA 2011 census tables",
-     ["data/KS101NI.csv", "data/census-2011-qs103ni.xlsx", "data/disability_status/qs303_ni.csv"],
-     "NISRA 2011 census tables KS101NI, QS103NI, QS303NI (small areas): https://www.nisra.gov.uk/statistics/census"),
-    ("NISRA small area population estimates",
-     ["data/population_estimates/SAPE20-SA-Totals.csv"],
-     "NISRA small area population estimates: https://www.nisra.gov.uk/statistics/population/population-estimates-small-areas"),
-    ("NISRA geography lookups",
-     ["data/oa_la_mapping/NI/OA_to_SA.csv", "data/oa_la_mapping/11DC_Lookup_1_0.csv"],
-     "NISRA geography lookups (2001 OA to 2011 SA; SA2011 to 11 LGDs): https://www.nisra.gov.uk/support/geography"),
-    ("NISRA small area 2011 population weighted centroids",
-     ["data/pop_weighted_centroids/NI/NI_PWC_BNG.shp"],
-     "NISRA small area 2011 population weighted centroids: "
-     "https://www.nisra.gov.uk/support/output-geography-census-2011/small-areas"),
     ("NaPTAN rail station locations (built by the stations step)",
      ["data/england_train_timetable/station_locations.csv"],
      "Not a download: built by `python scripts/fetch_data.py --only stations` from the NaPTAN rail XML "
@@ -301,7 +326,7 @@ def fetch_pop() -> None:
 
 
 def fetch_ni_timetable() -> None:
-    print("\n[ni] Translink TransXChange timetables (OpenDataNI, Open Government Licence)")
+    print("\n[ni_timetable] Translink TransXChange timetables (OpenDataNI, Open Government Licence)")
     out_dir = REPO / NI_TIMETABLE_RAW
     out_dir.mkdir(parents=True, exist_ok=True)
     for url in NI_TIMETABLE_URLS:
@@ -313,6 +338,28 @@ def fetch_ni_timetable() -> None:
         part.write_bytes(_get(url).content)
         part.replace(dest)
         print(f"  got  {dest.relative_to(REPO)}")
+
+
+def fetch_ni() -> None:
+    print("\n[ni] NISRA and OpenDataNI inputs")
+    for item in NI_DOWNLOADS:
+        dest = REPO / item["out"]
+        if dest.exists():
+            print(f"  ok   {item['out']}")
+            continue
+        print(f"  get  {item['name']}")
+        body = _get(item["url"]).content
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if item["url"].endswith(".zip"):
+            z = zipfile.ZipFile(io.BytesIO(body))
+            for name in z.namelist():
+                if not name.endswith("/"):
+                    (dest.parent / Path(name).name).write_bytes(z.read(name))
+        else:
+            part = dest.with_name(dest.name + ".part")
+            part.write_bytes(body)
+            part.replace(dest)
+        print(f"  got  {item['out']}")
 
 
 def fetch_stations(stops_csv, rail_xml, out) -> Path:
@@ -354,7 +401,8 @@ def fetch_stations_step() -> None:
 
 def _expected_paths() -> list[str]:
     return ([o for _, o in GIT_FILES] + [l["out"] for l in GEO_LAYERS]
-            + [i["out"] for i in ONS_ZIPS] + [STATION_LOCATIONS]
+            + [i["out"] for i in ONS_ZIPS] + [d["out"] for d in NI_DOWNLOADS]
+            + [STATION_LOCATIONS]
             + [f"{NI_TIMETABLE_RAW}/{u.rsplit('/', 1)[-1]}" for u in NI_TIMETABLE_URLS])
 
 
@@ -393,11 +441,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="only report what is present")
     ap.add_argument("--only", default="git,geo,pop,stations,ni",
-                    help="comma list of: git, geo, pop, stations, ni")
+                    help="comma list of: git, geo, pop, stations, ni, ni_timetable")
     args = ap.parse_args()
     if not args.check:
         steps = {"git": fetch_git, "geo": fetch_geo, "pop": fetch_pop,
-                 "stations": fetch_stations_step, "ni": fetch_ni_timetable}
+                 "stations": fetch_stations_step, "ni": fetch_ni,
+                 "ni_timetable": fetch_ni_timetable}
         for s in args.only.split(","):
             steps[s.strip()]()
     report()

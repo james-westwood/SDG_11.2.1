@@ -27,6 +27,9 @@ inputs:
   ni_population_estimates: {path: data/ni_raw/SAPE20-SA-Totals.xlsx, sheet: Flat}
   ni_oa_to_sa: {path: data/ni_raw/Look-up Tables_0.xlsx, sheet: SA2011}
   ni_sa_to_lgd: {path: data/ni_raw/11DC_Lookup_1_0.xls, sheet: SA2011_2_LGD2014}
+  ni_sa_shapefile: {path: data/ni_raw/SA2011_shapefile/SA2011.shp}  # X_COORD/Y_COORD, TM65 Irish Grid
+  ni_bus_highly_serviced: {path: data/ni_timetable/ni_bus_highly_serviced_stops.feather}
+  ni_train_highly_serviced: {path: data/ni_timetable/ni_train_highly_serviced_stops.feather}
 
 # Switch
 cloud_local: "local"  # the GCP bucket was deleted; use scripts/fetch_data.py
