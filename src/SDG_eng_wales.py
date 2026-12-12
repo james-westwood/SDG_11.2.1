@@ -21,6 +21,7 @@ import yaml
 import data_output as do
 import data_transform as dt
 import data_ingest as di
+import join_coverage as jc
 from time_table import time_table_utils as ttu
 
 logger = logging.getLogger(__name__)
@@ -72,6 +73,15 @@ def _filter_highly_serviced(stops_df, bus_hss, train_hss):
 def _stop_points(stops_df, config):
     """Return the stops as shapely points with their buffer distance in metres.
 
+    See _buffered_stops, which also returns the stops themselves.
+    """
+    _, points, distance = _buffered_stops(stops_df, config)
+    return points, distance
+
+
+def _buffered_stops(stops_df, config):
+    """Return the stops that can be buffered, as shapely points with their buffer distance.
+
     Stops with no capacity type (StopType not in the capacity map) or no
     coordinates cannot be buffered and are dropped, with a logged count.
     The caller's dataframe is not modified.
@@ -98,7 +108,7 @@ def _stop_points(stops_df, config):
                             stops["Northing"].to_numpy(dtype=float))
     distance = stops["capacity_type"].map({"low": config["low_cap_buffer"],
                                            "high": config["high_cap_buffer"]})
-    return points, distance.to_numpy(dtype=float)
+    return stops, points, distance.to_numpy(dtype=float)
 
 
 def _served_mask(centroids, stop_points, stop_distance):
@@ -115,6 +125,19 @@ def _served_mask(centroids, stop_points, stop_distance):
             hits = tree.query(chunk, predicate="dwithin", distance=distance)
             served[start + np.unique(hits[0])] = True
     return served
+
+
+def _stops_reaching_a_centroid(centroids, stop_points, stop_distance):
+    """Boolean array: does each stop's buffer contain at least one centroid."""
+    reaches = np.zeros(len(stop_points), dtype=bool)
+    if not len(centroids):
+        return reaches
+    tree = shapely.STRtree(centroids)
+    for distance in np.unique(stop_distance):
+        idx = np.flatnonzero(stop_distance == distance)
+        hits = tree.query(stop_points[idx], predicate="dwithin", distance=distance)
+        reaches[idx[np.unique(hits[0])]] = True
+    return reaches
 
 
 def _summarise(la_pop, served, columns, total_col=None):
@@ -185,7 +208,8 @@ def _la_results(la_pop, served, la_name):
             for f in frames]
 
 
-def calculate(ew_df, stops_df, config, las=None, bus_hss=None, train_hss=None):
+def calculate(ew_df, stops_df, config, las=None, bus_hss=None, train_hss=None,
+              reports=None):
     """Calculate the England and Wales results table. No file IO.
 
     Args:
@@ -199,6 +223,8 @@ def calculate(ew_df, stops_df, config, las=None, bus_hss=None, train_hss=None):
         train_hss (pd.DataFrame, optional): train highly serviced stations
             (tiploc_code). Both are required when config["use_highly_serviced"]
             is true; they are ignored otherwise.
+        reports (list, optional): when given, the stops_to_oa_buffers join coverage report is
+            appended and its config["join_coverage"] minimum rate enforced.
 
     Returns:
         pd.DataFrame: long-format results in data_output.reorder_final_df order.
@@ -215,8 +241,13 @@ def calculate(ew_df, stops_df, config, las=None, bus_hss=None, train_hss=None):
         ew_df = ew_df[ew_df["LAD11CD"].isin(las)]
     ew_df = ew_df.reset_index(drop=True)
 
-    stop_points, stop_distance = _stop_points(stops_df, config)
-    served = _served_mask(ew_df.geometry.to_numpy(), stop_points, stop_distance)
+    stops, stop_points, stop_distance = _buffered_stops(stops_df, config)
+    centroids = ew_df.geometry.to_numpy()
+    served = _served_mask(centroids, stop_points, stop_distance)
+    if reports is not None:
+        has_oa = _stops_reaching_a_centroid(centroids, stop_points, stop_distance)
+        atco = stops["ATCOCode"].reset_index(drop=True)
+        jc.record_join(reports, config, atco, atco[has_oa], "stops_to_oa_buffers")
 
     frames = []
     for _, la_idx in ew_df.groupby("LAD11CD", sort=True).groups.items():
@@ -270,7 +301,17 @@ def main(argv=None):
         bus_hss = di.feath_to_df("bus_highly_serviced_stops", BUS_HSS_PATH)
         train_hss = di.feath_to_df("train_highly_serviced_stops", TRAIN_HSS_PATH)
 
-    results = calculate(ew_df, stops_df, CONFIG, las=las, bus_hss=bus_hss, train_hss=train_hss)
+    reports = []
+    try:
+        results = calculate(ew_df, stops_df, CONFIG, las=las, bus_hss=bus_hss,
+                            train_hss=train_hss, reports=reports)
+    finally:
+        # Written even when a check fails, so the shortfall can be inspected
+        if reports:
+            jc.write_reports(reports,
+                             os.path.join(CONFIG["data_output"], "join_coverage.csv"),
+                             {"timetable_date": CONFIG.get("timetable_date", ""),
+                              "input_files": [args.ew_df, args.stops]})
 
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     results.to_csv(args.output, index=False)

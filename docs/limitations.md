@@ -320,6 +320,36 @@ Limitations are grouped by theme:
   `Content-Length`, so the bus download is checked. Not measured for other sources.
 - **Fix:** Open the archive to check it before use, for sources that do not send `Content-Length`.
 
+### Bus feed has no stop times for about a third of trips
+
+- **What:** About 146,000 bus trips that run on the timetable date (32 %) have no rows at all in the
+  BODS GTFS `stop_times.txt`. This was checked by searching the file for those trip IDs.
+- **Effect:** These trips contribute no stop calls, so bus stops served only by them cannot be
+  counted from this feed. The gap is in the source feed, not data dropped by the pipeline. The
+  effect on the headline figure is not measured.
+- **Fix:** Check whether a later BODS download fills the gap. Nothing in the code can recover the
+  missing rows.
+
+### Some stations have no coordinates
+
+- **What:** 52 CRS codes in the serviced MSN stations have no row in `station_locations.csv`. Most
+  are not railway stations in this sense: buses, Ireland, Metrolink, Underground and
+  pseudo-locations. About 15 real stations that opened after 2011 are also missing: the Elizabeth
+  line codes, Barking Riverside, Wixams, Elland, White Rose, Charfield, Portishead, Pill, Henbury,
+  Winslow and Wellington (Somerset).
+- **Effect:** These stations are not counted. The stations that opened after 2011 did not exist in
+  2011, which fits a 2011 population base, but they are left out because they have no coordinates,
+  not because of a 2011 rule. The effect is not measured.
+- **Fix:** Add coordinates for these codes to `station_locations.csv`, then rerun.
+
+### Bus breakdown is by ATCO area, not local authority
+
+- **What:** The per-group bus stop coverage file (`join_coverage_bus_stop_times_to_naptan_by_group.csv`)
+  groups stops by the first three characters of their ATCO code.
+- **Effect:** These groups do not follow local authority boundaries, so the file cannot be read
+  directly against a list of local authorities. It is a coverage report, not part of the result.
+- **Fix:** Map ATCO areas to local authorities, as TASK-18 needs.
+
 ## Licence and attribution
 
 These terms come from the Rail Delivery Group (RDG) data sharing agreement for the rail timetable.

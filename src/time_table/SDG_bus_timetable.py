@@ -17,6 +17,7 @@ sys.path.append(parent)
 # Our modules
 import data_ingest as di # noqa E402
 import time_table.time_table_utils as ttu # noqa E402
+import join_coverage as jc # noqa E402
 
 # Get current working directory
 CWD = os.getcwd()
@@ -124,15 +125,32 @@ def main():
     running = ttu.bus_services_running_on(calendar_df, calendar_dates_df, date)
     trip_ids = set(trips_df.loc[trips_df["service_id"].astype(str).isin(running),
                                 "trip_id"].astype(str))
+    seen_trip_ids = set()
     stop_times_df = ttu.read_stop_times_filtered(
         os.path.join(bus_data_output_dir, "stop_times.txt"), trip_ids,
-        config["early_timetable_hour"], config["late_timetable_hour"])
+        config["early_timetable_hour"], config["late_timetable_hour"],
+        seen_trip_ids=seen_trip_ids)
     stops_df = di.get_stops_file(url=config["naptan_api"],
                                  dir=os.path.join("data", "stops"))
 
-    bus_highly_serviced_stops = ttu.bus_highly_serviced_stops(
-        stop_times_df, trips_df, calendar_df, stops_df, config,
-        calendar_dates_df=calendar_dates_df)
+    reports = []
+    try:
+        bus_highly_serviced_stops = ttu.bus_highly_serviced_stops(
+            stop_times_df, trips_df, calendar_df, stops_df, config,
+            calendar_dates_df=calendar_dates_df, reports=reports,
+            all_stop_times_trip_ids=seen_trip_ids or None)
+    finally:
+        # Written even when a check fails, so the shortfall can be inspected
+        if reports:
+            gtfs_files = [os.path.join(bus_data_output_dir, f"{n}.txt")
+                          for n in ("stop_times", "trips", "calendar", "calendar_dates")]
+            jc.write_reports(
+                reports, os.path.join(config["data_output"], "join_coverage.csv"),
+                {"timetable_date": config.get("timetable_date", ""),
+                 "input_files": {
+                     "bus_stop_times_to_naptan": gtfs_files[:1] + [
+                         os.path.join("data", "stops", "Stops.feather")],
+                     "bus_trips_to_stop_times": gtfs_files[:2]}})
 
     # Save a copy to be ingested by SDG_eng_wales
     bus_highly_serviced_stops.to_feather(os.path.join(

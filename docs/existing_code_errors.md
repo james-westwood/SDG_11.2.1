@@ -62,6 +62,7 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 43 | `SDG_scotland.py`, `SDG_northern_ireland.py` QS303 reads | Disability reads were inline, with `drop_lst` and rename dictionaries keyed on the long nomis-style header text (e.g. "Disability: Day-to-day activities limited a lot; measures: Value"). | Any change to the publisher's header wording left the columns unrenamed, so the disability breakdown could not be found. NRS and NISRA headers differ from the old text. | TASK-16 (`read_disability_scotland`, `read_disability_ni`) |
 | 45 | `time_table_utils.extract_mca` | Read the location as columns 3-10, which includes the CIF location suffix (8th character). | Repeat-visit calls (suffix `2` or `3`, a circular route calling at the same station twice) never matched a station, so those departures were lost. Stripping it adds 1 station (Mottisfont & Dunbridge). | FIX-07 (+1 station) |
 | 46 | `data_ingest.grab_zip` | No `raise_for_status` and no retry; the zip was streamed straight to its final path. | An HTTP error page could be saved as the zip. A dropped connection lost the whole 1.6 GB BODS download (happened 2026-12-11). | FIX-09 (`raise_for_status`, 3 attempts with backoff, rename only after a complete download) |
+| 47 | `eng_wales_pre_process.load_stops` | The train frame's `crs_code` was not renamed to `station_code`, although the bus frame's columns were. | A fresh clone crashed with `KeyError: 'station_code'` once both highly serviced feathers existed. | TASK-20 |
 
 ## Found, not yet fixed
 

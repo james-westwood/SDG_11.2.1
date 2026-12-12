@@ -17,6 +17,7 @@ sys.path.append(parent)
 # Our modules
 import time_table.time_table_utils as ttu # noqa E402
 import data_ingest as di # noqa E402
+import join_coverage as jc # noqa E402
 
 # Create logger
 TrainLogger = logging.getLogger(__name__)
@@ -63,8 +64,22 @@ def main():
     naptan_df = di.get_stops_file(url=config["naptan_api"],
                                   dir=os.path.join("data", "stops"))
 
-    highly_serviced_train_stops_df = ttu.train_highly_serviced_stops(
-        msn_file, mca_file, station_locations_df, naptan_df, config)
+    reports = []
+    try:
+        highly_serviced_train_stops_df = ttu.train_highly_serviced_stops(
+            msn_file, mca_file, station_locations_df, naptan_df, config,
+            reports=reports)
+    finally:
+        # Written even when a check fails, so the shortfall can be inspected
+        if reports:
+            naptan_file = os.path.join("data", "stops", "Stops.feather")
+            jc.write_reports(
+                reports, os.path.join(config["data_output"], "join_coverage.csv"),
+                {"timetable_date": config.get("timetable_date", ""),
+                 "input_files": {
+                     "rail_mca_to_msn_tiploc": [mca_file, msn_file],
+                     "rail_msn_to_station_locations": [msn_file, station_locations],
+                     "rail_station_to_naptan": [msn_file, naptan_file]}})
 
     # Save a copy to be ingested by SDG_eng_wales
     highly_serviced_train_stops_df.to_feather(
