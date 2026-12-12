@@ -132,6 +132,10 @@ The stages, and when each is skipped, are listed in [What main.py runs, in order
 - `data/population_estimates/2011/pop_estimate_2011.xlsx` rebuilds the population estimates.
 - `data/eng_wales_preprocessed/ew_df.geojson` rebuilds the England & Wales pre-processing.
 
+### Bus timetable download and retries
+
+When `auto_download_bus` is on and the bus data is more than 7 days old, `grab_zip` in `src/data_ingest.py` downloads the BODS zip (about 1.6 GB). Each attempt streams to `<zip>.part`, which is renamed to the zip name only once the download is complete. Up to 3 attempts are made, with a 10 s then 20 s backoff. Connection errors, timeouts, 5xx responses and downloads shorter than their `Content-Length` are retried; 4xx responses and malformed URLs are not, and fail at once.
+
 ## England & Wales calculation
 
 `src/SDG_eng_wales.py` calculates the England & Wales table. `main.py` calls it with the `--las` value. You can also run it directly from the repository root:

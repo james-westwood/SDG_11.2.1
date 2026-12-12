@@ -246,14 +246,6 @@ Limitations are grouped by theme:
 - **Fix:** Delete `bus_highly_serviced_stops.feather` and `train_highly_serviced_stops.feather`
   after a change. Better: store the date and file names with the output and check them on each run.
 
-### The bus timetable download has no retry
-
-- **What:** `data_ingest.grab_zip` streams the 1.6 GB BODS zip with no retry and no
-  `raise_for_status`.
-- **Effect:** A dropped connection loses the whole download (10 minutes on 2026-12-11), and an HTTP
-  error page could be saved as if it were the zip.
-- **Fix:** FIX-09.
-
 ### Rail timetable is a manual download
 
 - **What:** The rail timetable (CIF) must be downloaded by hand from the Rail Data Marketplace. The
@@ -270,6 +262,15 @@ Limitations are grouped by theme:
 - **Effect:** Unknown until checked.
 - **Fix:** Read the licence terms for NaPTAN and BODS, and add them to
   [data_sources.md](https://github.com/james-westwood/SDG_11.2.1/blob/master/data_sources.md).
+
+### Downloads without a Content-Length are not length-checked
+
+- **What:** `grab_zip` checks a download against its `Content-Length` header. A response without that
+  header cannot be checked for length.
+- **Effect:** A server that closes the connection cleanly part way through the body, without sending
+  `Content-Length`, would produce a truncated file that is accepted as complete. BODS sends
+  `Content-Length`, so the bus download is checked. Not measured for other sources.
+- **Fix:** Open the archive to check it before use, for sources that do not send `Content-Length`.
 
 ## Licence and attribution
 

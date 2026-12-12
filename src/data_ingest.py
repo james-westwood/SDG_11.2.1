@@ -2,6 +2,7 @@
 import os
 import pathlib as pl
 import re
+import time
 import json
 from functools import lru_cache, reduce
 from time import perf_counter
@@ -273,10 +274,91 @@ def import_extract_delete_zip(file_nm: str, zip_path: PathLike,
     return pd_df
 
 
+ZIP_DOWNLOAD_ATTEMPTS = 3
+ZIP_RETRY_BACKOFF_SECONDS = 10
+# (connect, read) timeouts in seconds, so a stalled connection fails and can be retried
+ZIP_DOWNLOAD_TIMEOUT = (30, 120)
+
+
+class IncompleteDownload(Exception):
+    """Raised when the body received is shorter than the Content-Length promised."""
+
+
+def _is_retryable(err: BaseException) -> bool:
+    """Connection faults, timeouts, short bodies and 5xx statuses are retried.
+    Other HTTP errors (4xx) and malformed requests (bad URL or header) are not:
+    the request itself is wrong, so a retry would fail the same way.
+    """
+    if isinstance(err, IncompleteDownload):
+        return True
+    if isinstance(err, requests.HTTPError):
+        return err.response is not None and err.response.status_code >= 500
+    permanent = (
+        requests.exceptions.InvalidURL,
+        requests.exceptions.MissingSchema,
+        requests.exceptions.InvalidSchema,
+        requests.exceptions.InvalidHeader,
+    )
+    if isinstance(err, permanent):
+        return False
+    return isinstance(err, requests.RequestException)
+
+
+def _remove_part(part_path: str):
+    """Delete a .part file. A failure is reported but must not hide the error being handled."""
+    try:
+        os.remove(part_path)
+    except FileNotFoundError:
+        pass
+    except OSError as err:
+        print(f"Could not remove {part_path}: {err}")
+
+
+def _stream_to_part(zip_link, part_path: PathLike):
+    """Make one download attempt, streaming the body into part_path.
+
+    Raises requests.HTTPError for an error status, and IncompleteDownload
+    if the bytes on the wire differ from the Content-Length header.
+    """
+    # Stream to disk in chunks: the zip can be larger than available memory
+    with requests.get(zip_link, stream=True, timeout=ZIP_DOWNLOAD_TIMEOUT) as r:
+        r.raise_for_status()
+        expected = r.headers.get("Content-Length")
+        encoding = r.headers.get("Content-Encoding", "identity").strip().lower()
+        received = 0
+        with open(part_path, 'wb') as output_file:
+            for chunk in r.iter_content(chunk_size=1024 * 1024):
+                output_file.write(chunk)
+                received += len(chunk)
+        # Content-Length counts the encoded (wire) bytes, while iter_content yields decoded
+        # bytes. Compare wire bytes when urllib3 reports them. Otherwise only compare decoded
+        # bytes for unencoded bodies, and skip the check for encoded ones.
+        try:
+            wire = r.raw.tell()
+        except (AttributeError, OSError):
+            wire = None
+    if expected is None:
+        return
+    if wire is not None:
+        counted = wire
+    elif encoding in ("", "identity"):
+        counted = received
+    else:
+        return
+    if counted != int(expected):
+        raise IncompleteDownload(
+            f"received {counted} bytes, Content-Length promised {expected}")
+
+
 def grab_zip(file_nm: str, zip_link, zip_path: PathLike):
     """Used by _import_extract_delete_zip function to download
     a zip file from the URI specified in the the zip_link
     parameter.
+
+    Each attempt streams to `<zip_path>.part`, which is renamed to
+    zip_path only once the download is complete. A failed attempt is
+    retried after a backoff, up to ZIP_DOWNLOAD_ATTEMPTS in total. The
+    last failure is raised, and an existing zip_path is left alone.
 
     Args:
         file_nm (str): the name of the file without extension.
@@ -285,12 +367,19 @@ def grab_zip(file_nm: str, zip_link, zip_path: PathLike):
     """
     # Grab the zipfile from URI
     print(f"Downloading {file_nm} from {zip_link}")
-    # Stream to disk in chunks: the zip can be larger than available memory
-    with requests.get(zip_link, stream=True) as r:
-        with open(zip_path, 'wb') as output_file:
+    part_path = f"{zip_path}.part"
+    for attempt in range(1, ZIP_DOWNLOAD_ATTEMPTS + 1):
+        try:
+            _stream_to_part(zip_link, part_path)
             print(f"Saving {file_nm} to {zip_path}")
-            for chunk in r.iter_content(chunk_size=1024 * 1024):
-                output_file.write(chunk)
+            os.replace(part_path, zip_path)
+            return
+        except BaseException as err:
+            _remove_part(part_path)
+            if not _is_retryable(err) or attempt == ZIP_DOWNLOAD_ATTEMPTS:
+                raise
+            print(f"Attempt {attempt} to download {file_nm} failed: {err}. Retrying")
+            time.sleep(ZIP_RETRY_BACKOFF_SECONDS * attempt)
 
 
 def extract_zip(
