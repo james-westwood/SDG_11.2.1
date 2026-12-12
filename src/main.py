@@ -112,6 +112,10 @@ def run_country(name: str, las: str | None) -> None:
         import SDG_scotland  # lazy, as for E&W
 
         SDG_scotland.main([])  # explicit argv: main() must not parse main.py's own sys.argv
+    elif name == "northern_ireland":
+        import SDG_northern_ireland  # lazy, as for E&W
+
+        SDG_northern_ireland.main([])  # explicit argv, as for Scotland
     else:
         runpy.run_module(f"SDG_{name}", run_name="__main__")
 
