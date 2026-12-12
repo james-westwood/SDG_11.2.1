@@ -275,7 +275,7 @@
       "owner": "ralph",
       "description": "grab_zip streams with no retry and no raise_for_status; a dropped connection lost a 10 min BODS download on 2026-12-11. Add raise_for_status, download to a .part file, retry up to 3 times with backoff (resume with Range if the server supports it, else restart), and only rename on a complete download (check Content-Length when given).",
       "acceptance_criteria": "Tests with a mocked session: HTTP error raises; a truncated stream then a good one succeeds and leaves no .part; Content-Length mismatch retries; limitations entry removed.",
-      "completed": false,
+      "completed": true,
       "priority": 8
     },
     {
