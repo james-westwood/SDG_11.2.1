@@ -226,6 +226,11 @@ Limitations are grouped by theme:
   Ferries carry people between islands and airports carry them between regions or countries. Neither
   helps people get around locally. This is a method decision, not a data gap, so the Isles of Scilly
   figure of 0 % stands and is explained here.
+- **Isles of Scilly:** the stops file (2026-12-10) has 19 stops there: airport, airport entrance and ferry
+  types only, and no bus stops. The island bus service on St Mary's is not in NaPTAN, so Scilly shows 0 %
+  because of this decision and the missing bus stops. The islands do have a bus and boats in reality.
+- **Jersey and Guernsey:** Crown Dependencies, not part of the UK or the 2011 UK census, so they are outside
+  the figures.
 - **Fix:** None needed. Do not add FER, FBT, FTD or AIR stops.
 
 ### Tram, metro and light rail are not checked against a timetable
