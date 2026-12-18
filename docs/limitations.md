@@ -222,8 +222,11 @@ Limitations are grouped by theme:
 - **Effect:** Ferry terminals, airports and other stops do not add any access. Isles of Scilly comes
   out at 0 % because its only NaPTAN stops are an airport and ferry landings. Not measured for
   other areas.
-- **Fix:** Decide whether ferries and airports should count, and with what rule (TASK-R1 covers the
-  related question for trams).
+- **Decision (James, 2026-12-18):** Ferries and airports are not public transport for this indicator.
+  Ferries carry people between islands and airports carry them between regions or countries. Neither
+  helps people get around locally. This is a method decision, not a data gap, so the Isles of Scilly
+  figure of 0 % stands and is explained here.
+- **Fix:** None needed. Do not add FER, FBT, FTD or AIR stops.
 
 ### Tram, metro and light rail are not checked against a timetable
 
@@ -271,7 +274,9 @@ Limitations are grouped by theme:
 ### Buffer sizes are fixed by the method
 
 - **What:** Bus and coach stops have a 500 m buffer. Rail, tram, metro and light rail stops have a
-  1,000 m buffer. Trams are treated as high capacity pending TASK-R1.
+  1,000 m buffer. Trams are treated as high capacity pending TASK-R1. Direction (James, 2026-12-18):
+  tram capacity differs between networks (for example Tyne and Wear Metro versus Manchester Metrolink),
+  so the buffer should be set per network, each with a cited source, once TASK-R1 and TASK-25 are done.
 - **Effect:** Results depend on these sizes. A different size would change the figures.
 - **Fix:** Change only by a method decision.
 
