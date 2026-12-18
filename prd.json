@@ -348,7 +348,7 @@
       "epic": "QA",
       "title": "tram_capacity_research",
       "owner": "human",
-      "description": "Research point (James, 2026-12-09). The code treats NaPTAN stop types PLT, TMU and MET (tram and metro platforms/entrances) as high capacity (1000 m buffer); UN SDG 11.2.1 metadata lists trams under low capacity (500 m) alongside buses. Whether a stop is high or low capacity depends on the vehicles' capacity. Look into the actual UN/EU methodology and the capacity of UK trams (e.g. Manchester Metrolink, Sheffield Supertram, Nottingham, Croydon Tramlink, Edinburgh, West Midlands Metro) versus metro/light rail (DLR, Tyne and Wear Metro, London Underground). Decide per stop type (and, if needed, per network) and record the decision and sources in docs/. Also decide whether ferry stops (NaPTAN FER, FBT, FTD; 1,141 active) and airports (AIR) count as public transport, and at which capacity. Without them the Isles of Scilly is 0 % served (its NaPTAN entries are only airports and ferry landings). See docs/reviews/M2.md.",
+      "description": "Research point (James, 2026-12-09). The code treats NaPTAN stop types PLT, TMU and MET (tram and metro platforms/entrances) as high capacity (1000 m buffer); UN SDG 11.2.1 metadata lists trams under low capacity (500 m) alongside buses. Whether a stop is high or low capacity depends on the vehicles' capacity. Look into the actual UN/EU methodology and the capacity of UK trams (e.g. Manchester Metrolink, Sheffield Supertram, Nottingham, Croydon Tramlink, Edinburgh, West Midlands Metro) versus metro/light rail (DLR, Tyne and Wear Metro, London Underground). Decide per stop type (and, if needed, per network) and record the decision and sources in docs/. Also decide whether ferry stops (NaPTAN FER, FBT, FTD; 1,141 active) and airports (AIR) count as public transport, and at which capacity. Without them the Isles of Scilly is 0 % served (its NaPTAN entries are only airports and ferry landings). See docs/reviews/M2.md. UPDATE (James, 2026-12-18): ferries and airports are decided: not public transport, never counted (recorded in docs/limitations.md). Remaining: research tram capacity per network (e.g. Tyne and Wear Metro vs Metrolink), cite sources in docs/, and state which networks are high or low capacity. Different capacities per network are acceptable if backed up.",
       "acceptance_criteria": "A short note in docs/ citing the UN/EU method text and vehicle capacities, with a decision for PLT, TMU and MET (and any per-network exceptions). If the decision changes the buffers, a follow-up ralph task is added to implement it with tests.",
       "completed": false,
       "priority": 10
@@ -422,7 +422,8 @@
         "FIX-12",
         "FIX-13",
         "FIX-14",
-        "FIX-15"
+        "FIX-15",
+        "TASK-25"
       ],
       "note": " DECISION (user, 2026-12-12): v1.0 headline is the ONS-style method; README must report the unfiltered figure beside it and state plainly how both differ from the UN core method (network distance, urban areas, trams 500 m, no frequency filter); UN method follows in v1.1 (TASK-23)."
     },
@@ -636,6 +637,20 @@
       "acceptance_criteria": "Test with stubbed stages: main.py with default config runs the three nations then uk_table then sdg_format in order and skips up-to-date stages; README run order matches. A real-data run of python src/main.py leaves data/data_output/SDG_11.2.1_UK_2011.csv and sdg_format/ up to date.",
       "completed": true,
       "priority": 6
+    },
+    {
+      "id": "TASK-25",
+      "milestone": "M5",
+      "epic": "Method",
+      "title": "per_network_tram_buffers",
+      "owner": "ralph",
+      "description": "Blocked by TASK-R1. Implement the per-network tram capacity decision from TASK-R1: assign PLT/TMU/MET stops to networks (NaPTAN has no network field, so use ATCO area code or a stop list per system, documented), then use the 500 m or 1000 m buffer per network. If TASK-R1 keeps all trams high capacity, close this task with no code change. Record the assignment rule in docs/limitations.md and rerun the real data.",
+      "acceptance_criteria": "Synthetic tests: stops of two networks get different buffers; unassigned tram stops fall back to the documented default; bus/rail buffers unchanged. docs/limitations.md and the README headline figures updated if results move.",
+      "completed": false,
+      "priority": 10,
+      "blocked_by": [
+        "TASK-R1"
+      ]
     }
   ]
 }

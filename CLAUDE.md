@@ -22,6 +22,9 @@ Task list: `prd.json`. Data inputs: `data_sources.md`.
   NaPTAN stop types PLT, TMU and MET (tram/metro platforms and entrances) are treated as high
   capacity, as `time_table_utils.add_stop_capacity_type` does. Kept deliberately (James,
   2026-12-09); whether trams should be low capacity is open research, TASK-R1.
+  Direction (James, 2026-12-18): decide capacity per tram network, backed by cited research, and apply the
+  matching buffer per network (TASK-25). Ferries and airports (FER, FBT, FTD, AIR) are not public transport
+  for this indicator and are never counted.
 - Straight-line distance, EPSG:27700. A person is served if their OA population-weighted centroid is in a buffer.
 - Highly serviced stop: at least one departure per hour 06:00–20:00 on the configured weekday.
 
