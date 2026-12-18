@@ -18,6 +18,7 @@ nav:
   - Reviews:
     - reviews/M2.md
     - reviews/M3.md
+    - reviews/M4.md
   - Known Errors in the Original Code: existing_code_errors.md
   - Developers Guide: 
     - for_developers.md
@@ -38,6 +39,8 @@ exclude_docs: |
   developers_guide.md
   reviews/M2_deepseek_raw.md
   reviews/M3_deepseek_raw.md
+  reviews/M4_qwen_raw.md
+  reviews/M4_gate_notes.md
 plugins:
   - search
   - mkdocstrings:

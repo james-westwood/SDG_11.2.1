@@ -25,8 +25,8 @@ test. See [the method docs](docs/method_timetable.md).
 - England and Wales only. Headline (filtered): **70.05 %** of 56,170,927 people (39,346,207 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-12.
 - Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
   (from [docs/reviews/M2.md](docs/reviews/M2.md)).
-- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)).
-- The UK table therefore has blank UK rows until all three nations exist.
+- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)). Headline served: Scotland 67.81 % (mid-2011 base 5,299,900), Northern Ireland 35.05 % (base 1,814,297).
+- The UK table combines all three nations. Remaining before v1.0: QA of the low-served areas, a manual spot check, the README rewrite and the release tag (see [ROADMAP.md](ROADMAP.md)).
 
 ## Caveat: what the figures mean
 
@@ -94,8 +94,8 @@ Run the steps in this order (outputs are under `data/data_output/`):
 
 1. `src/main.py`: writes the results CSV `SDG_11.2.1_results.csv` (England and Wales, long format).
 2. `python src/uk_table.py`: combines the nation results into `SDG_11.2.1_UK_2011.csv`. Totals are
-   summed from counts and percentages recomputed. Until Northern Ireland results exist, the UK rows
-   are blank.
+   summed from counts and percentages recomputed. The UK rows are blank until all three nations
+   have results.
 3. `python src/sdg_format.py`: reads the UK table and writes `sdg_format/indicator_11-2-1.csv` and
    `.xlsx` in the SDG data team layout.
 4. `python scripts/qa_checks.py --results PATH --census PATH`: checks the results and writes
