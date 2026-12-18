@@ -321,7 +321,7 @@
       "owner": "ralph",
       "description": "M3 gate: several LAs are very low under the filter and not explained by the 06:00 hour (South Kesteven 13.2 %, contains Grantham; South Northamptonshire 5.4 %; Cotswold 11.5 %). For South Kesteven: list Grantham's NaPTAN stops, their departures per hour on 2026-12-16 from BODS, and which hours fail; check whether operators are missing from BODS for the area, whether stop_ids fail to match NaPTAN ATCOCodes, and whether rail (Grantham station, 1 km) is in the rail output. Report only; any code change becomes its own task; any method question goes to the user. M4 gate additions (2026-12-18): (a) break down the 32 % of bus trips with no stop_times rows (146,000 trips) by operator and ATCO area, and state whether the loss is concentrated where served % is lowest; (b) compare NI with the rural parts of England and Wales and Scotland: served % on the 2026-12-18 run is E&W rural 21.79 %, Scotland rural 28.76 %, E&W urban 80.57 %, Scotland urban 84.65 %, NI overall 35.05 %, so NI is not out of line, but NI has no urban/rural split; (c) sensitivity of NI to its geographic (not population-weighted) small area centroids; NI has about 4,500 small areas of about 400 people.",
       "acceptance_criteria": "docs/reviews/M3_low_areas.md with the per-hour table for Grantham and two other low LAs, the cause for each, and proposed tasks or user questions.",
-      "completed": false,
+      "completed": true,
       "priority": 7,
       "blocked_by": [
         "TASK-20"

@@ -522,3 +522,10 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - **Scale factors.** Every Scotland council scale factor (mid-2011 estimate / census total) must be between 0.9 and 1.1; the range is logged each run. A council outside it stops the run. The real range is 0.9967 to 1.0087.
 - **UK table.** All nations must have the same single Year and a Series of blank, `Served` or `Unserved`. Every nation must carry the full Sex, Age (19 bins) and Urban/Rural category sets, except the breakdowns listed in `uk_table.NATION_LACKS_BREAKDOWN` (Northern Ireland has no Urban/Rural). A partial set now stops the run. The UK counts must equal the sum of the nations after rounding.
 - **Not checked:** Disability Status is still not sum-checked (its census base differs, FIX-02).
+
+## The BODS bus feed appears cut off (TASK-18)
+
+- **What:** In the 2026-12-12 download, `stop_times.txt` is 6,438,256,715 bytes inside the zip and `shapes.txt` is 6,438,256,657 bytes. On 2026-12-16, 149,722 of 457,362 running trips (32.7 %) have no stop times. Every trip after one trip id has none, and every trip before it has them. The loss is spread evenly across operators (29 to 36 %) and ATCO areas (29 to 35 %).
+- **Effect:** A third of bus trips are missing, so bus stops are understated. Stops with one departure an hour are hit hardest, because a missing trip leaves a gap in an hour. The headline figures for England and Wales and Scotland are lower than a complete feed would give. The size of the effect has not been measured.
+- **Inferred, not confirmed:** BODS caps the generated file at about 6.44 GB. See `docs/reviews/M3_low_areas.md`.
+- **Fix:** Check whether BODS offers regional feeds that stay under the cap (open question for the user).
