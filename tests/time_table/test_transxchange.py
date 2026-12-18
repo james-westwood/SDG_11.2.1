@@ -553,7 +553,7 @@ def test_hour_19_is_in_window_and_hour_20_is_not(txc, tmp_path):
 
 def test_unjoined_bus_stop_is_dropped(txc, tmp_path):
     df = _stops_df()[lambda d: d["PTI_REF_GIS"] != A]
-    res = txc.ni_highly_serviced_stops([_bus_file(tmp_path)], WED, df, CONFIG)
+    res = txc.ni_highly_serviced_stops([_bus_file(tmp_path)], WED, df, dict(CONFIG, max_unlocated=1.0))
     assert res.empty
 
 

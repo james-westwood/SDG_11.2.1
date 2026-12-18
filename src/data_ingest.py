@@ -1333,7 +1333,12 @@ def read_ni_usual_pop(path, **table_kwargs):
     cols = ["SA Code", "All usual residents", "Males", "Females"]
     df = df[cols].copy()
     for col in cols[1:]:
-        df[col] = pd.to_numeric(df[col], errors="coerce")
+        numeric = pd.to_numeric(df[col], errors="coerce")
+        bad = df[col][numeric.isna()]
+        if len(bad):
+            raise ValueError(f"{len(bad)} cells in {col!r} of {path} are not numeric (or are "
+                             f"empty), e.g. {bad.head(5).tolist()}")
+        df[col] = numeric
     return df
 
 

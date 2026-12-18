@@ -71,7 +71,7 @@ def _csv():
     })
 
 
-def _run(txc, tmp_path, reports=None, config=CONFIG):
+def _run(txc, tmp_path, reports=None, config=dict(CONFIG, max_unlocated=0.5)):  # FIX-11: 2 of 5 unlocated here
     kw = {} if reports is None else {"reports": reports}
     return txc.ni_highly_serviced_stops([_file(tmp_path)], WED, _csv(), config, **kw)
 
@@ -152,7 +152,7 @@ def test_reports_none_keeps_old_behaviour(txc, tmp_path):
 
 def test_below_minimum_raises_and_still_records(txc, tmp_path):
     import join_coverage as jc
-    cfg = dict(CONFIG, join_coverage={"ni_bus_stop_locations": 0.9})
+    cfg = dict(CONFIG, max_unlocated=0.5, join_coverage={"ni_bus_stop_locations": 0.9})
     reports = []
     with pytest.raises(jc.JoinCoverageError, match="ni_bus_stop_locations"):
         _run(txc, tmp_path, reports=reports, config=cfg)
@@ -165,12 +165,13 @@ def test_build_ni_outputs_accepts_reports_and_records_one_bus_join(txc, tmp_path
                      [service(prof=profile("<MondayToSunday />"))],
                      [vj(f"R{h}", f"{h:02d}:10:00") for h in range(6, 20)],
                      stop_points=[stop_point(RAIL, -5.7, 54.6)])
-    cfg = dict(CONFIG, timetable_date="2026-12-09", ni_rail_timetable_date="2026-12-09")
+    cfg = dict(CONFIG, timetable_date="2026-12-09", ni_rail_timetable_date="2026-12-09",
+               max_unlocated=0.5)
     reports = []
     bus, rail_df = txc.build_ni_outputs(cfg, [_file(tmp_path)], [rail], _csv(), reports=reports)
     assert sorted(bus["ATCOCode"]) == sorted([IN_BOTH, TXC_ONLY, CSV_ONLY])
     assert list(rail_df["ATCOCode"]) == [RAIL]
-    rs = [r for r in reports if r.name == "ni_bus_stop_locations"]
+    rs = [r for r in reports if r.name == "ni_bus_stop_locations"]  # FIX-11 adds a rail row too
     assert len(rs) == 1 and (rs[0].n_left, rs[0].n_matched) == (5, 3)
 
 

@@ -155,6 +155,10 @@ def build_ni_df(usual_pop, age_df, disability_df, sa_to_lgd, centroids, sape):
     df["disab_ltd_little"] = disab["disab_ltd_little"].to_numpy(dtype=float) * factor
     # The table's own not-limited column is ignored: the remainder keeps the sum at pop_count
     df["disab_not_ltd"] = df["pop_count"] - df["disab_ltd_lot"] - df["disab_ltd_little"]
+    negative = df["disab_not_ltd"] < 0
+    assert not negative.any(), (
+        f"{int(negative.sum())} OAs have more disabled residents than residents, e.g. "
+        f"{df.loc[negative, 'OA11CD'].head(5).tolist()}")
 
     cols = (["OA11CD", "LGD2014", "LGD2014NAME", "pop_count", "males_pop", "fem_pop"]
             + AGE_BINS + ["disab_ltd_lot", "disab_ltd_little", "disab_not_ltd", "geometry"])
@@ -195,7 +199,10 @@ def load_stops(bus_path, train_path):
         pd.DataFrame: Easting, Northing and capacity_type ("low" bus, "high" rail).
     """
     bus = _read_stop_csv(bus_path, ["Latitude", "Longitude"])
+    n_bus = len(bus)
     bus = bus.apply(pd.to_numeric, errors="coerce").dropna()
+    logger.info("%d of %d bus rows lose their coordinates (missing or not numeric) and are "
+                "dropped", n_bus - len(bus), n_bus)
     east, north = Transformer.from_crs(_WGS84, _BNG, always_xy=True).transform(
         bus["Longitude"].to_numpy(), bus["Latitude"].to_numpy())
     bus_stops = pd.DataFrame({"Easting": east, "Northing": north, "capacity_type": "low"})
