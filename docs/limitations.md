@@ -426,3 +426,12 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - **Not misleading.** Outputs must not be presented in a misleading way. The 2011 population and
   current network are described in the caveat in `README.md`.
 - **Report defects.** Report any data defects to the publisher.
+
+## Northern Ireland timetable guards (FIX-11)
+
+- The NI build stops with an error if an input file has no running journeys on its date, if the rail
+  result is empty, if more than `max_unlocated` (0.5 %) of highly serviced stops have no location, or
+  if a stop falls outside Easting 20,000 to 200,000 and Northing 380,000 to 620,000.
+- Each run extracts the NI zips again (up to about 150 MB each) into `xml/<zip name>/`.
+- The rail join minimum (`join_coverage.ni_rail_stop_locations`, 0.95) is set without a real-run
+  observation. Reset it from the next real run.

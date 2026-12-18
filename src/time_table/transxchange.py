@@ -22,6 +22,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -48,6 +49,9 @@ _DAY_GROUPS = {
 _ALL_DAYS = frozenset(range(7))
 _BUS_STOP_COL = "PTI_REF_GIS"
 _RAIL_PREFIX = "9000"
+# NI on the British grid (extrapolated west: Derry is about E 60,000)
+_E_RANGE = (20_000, 200_000)
+_N_RANGE = (380_000, 620_000)
 
 Departure = Tuple[str, str]
 
@@ -185,13 +189,17 @@ def _parse_section(sec: ET.Element) -> list:
 
 def _offsets(links: list) -> List[Tuple[str, float]]:
     """(stop, seconds after the journey's first departure) of every counting call."""
-    out, cur = [], 0
+    out, cur, prev_wait = [], 0, 0
     for i, (f_ref, f_counts, f_wait, run, t_ref, t_counts, t_wait) in enumerate(links):
         if i:
-            cur += f_wait
+            # The dwell at a shared stop may be given as To/WaitTime of the link before and as
+            # From/WaitTime of this one: it is one dwell, so count the larger once
+            cur += max(prev_wait, f_wait)
         if f_counts:
             out.append((f_ref, cur))
-        cur += run + t_wait
+        cur += run
+        prev_wait = t_wait
+    cur += prev_wait
     if links and links[-1][5]:
         out.append((links[-1][4], cur))
     return out
@@ -212,7 +220,9 @@ def _parse(xml_path, date: dt.date, stop_locations: Optional[dict] = None,
     """Stream (stop_ref, 'HH:MM:SS') for every counting call of journeys running on date.
 
     If given, stop_locations is filled with {AtcoCode: (lon, lat)} from the file's StopPoints and
-    stats with 'journeys' (running) and 'departures'.
+    stats with 'journeys' (running), 'departures', 'skipped_service' (VehicleJourneys with an
+    unknown ServiceRef), 'skipped_pattern' (unknown JourneyPatternRef) and 'missing_sections'
+    (JourneyPatternSectionRefs used by a running journey but not defined in the file).
     """
     sections: Dict[str, list] = {}
     patterns: Dict[str, List[str]] = {}        # JourneyPattern id -> section ids
@@ -223,7 +233,8 @@ def _parse(xml_path, date: dt.date, stop_locations: Optional[dict] = None,
     in_any_period = False
     checked = False
     stack: List[ET.Element] = []
-    n_journeys = n_departures = 0
+    n_journeys = n_departures = n_skip_svc = n_skip_pat = 0
+    missing_sections: Set[str] = set()
 
     def check_period() -> None:
         nonlocal checked
@@ -281,6 +292,10 @@ def _parse(xml_path, date: dt.date, stop_locations: Optional[dict] = None,
                 check_period()
             svc = services.get(_text(elem, "ServiceRef"))
             pat, dep = _text(elem, "JourneyPatternRef"), _text(elem, "DepartureTime")
+            if svc is None:
+                n_skip_svc += 1
+            elif pat not in patterns:
+                n_skip_pat += 1
             if svc is not None and svc[0] and pat in patterns and dep:
                 own = _child(elem, "OperatingProfile")
                 profile = _parse_profile(own) if own is not None else svc[1]
@@ -288,6 +303,8 @@ def _parse(xml_path, date: dt.date, stop_locations: Optional[dict] = None,
                     if pat not in pattern_offsets:
                         links = []
                         for sid in patterns[pat]:
+                            if sid not in sections:
+                                missing_sections.add(sid)
                             links.extend(sections.get(sid, []))
                         pattern_offsets[pat] = _offsets(links)
                     shift = _text(elem, "DepartureDayShift")
@@ -309,6 +326,9 @@ def _parse(xml_path, date: dt.date, stop_locations: Optional[dict] = None,
     if stats is not None:
         stats["journeys"] = n_journeys
         stats["departures"] = n_departures
+        stats["skipped_service"] = n_skip_svc
+        stats["skipped_pattern"] = n_skip_pat
+        stats["missing_sections"] = missing_sections
 
 
 def iter_departures(xml_path, date: dt.date) -> Iterator[Departure]:
@@ -321,21 +341,29 @@ def iter_departures(xml_path, date: dt.date) -> Iterator[Departure]:
 
 
 def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFrame,
-                             config: dict, reports: Optional[list] = None) -> pd.DataFrame:
+                             config: dict, reports: Optional[list] = None,
+                             join_name: str = "ni_bus_stop_locations",
+                             rail: bool = False) -> pd.DataFrame:
     """Stops with a departure in every hour of the window, pooled over all the files.
 
     Every stop ref uses the Location (WGS84) of the files' own StopPoint; a bus ref with no such
     Location falls back to bus_stops_df PTI_REF_GIS (Latitude/Longitude WGS84). Refs with no
     location anywhere are logged (WARNING, count and examples) and left out. Locations are
-    converted to EPSG:27700. If reports is a list, the join 'ni_bus_stop_locations' (non-rail refs
-    with departures on the date that have a location) is recorded in it, with the minimum from
-    config['join_coverage'].
+    converted to EPSG:27700. If reports is a list, the join join_name (refs with departures on the
+    date that have a location: the rail refs, starting '9000', if rail, else the others) is
+    recorded in it, with the minimum from config['join_coverage'].
+
+    Guards: VehicleJourneys skipped for an unknown ServiceRef or JourneyPatternRef, and missing
+    JourneyPatternSections, are counted and logged (WARNING).
 
     Returns:
         pd.DataFrame: columns ATCOCode, Easting, Northing.
 
     Raises:
         OperatingPeriodError: if date is outside every Service OperatingPeriod in a file.
+        ValueError: if a file has no running journeys on the date, if the share of highly serviced
+            refs with no location exceeds config['max_unlocated'] (a fraction, default 0.005), or
+            if a converted coordinate is outside the NI bounds.
     """
     from pyproj import Transformer
 
@@ -343,6 +371,8 @@ def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFram
     seen: Set[Tuple[str, int]] = set()      # only (stop, hour) matters for the hourly rule
     all_refs: Set[str] = set()              # every stop with a departure on the date
     locations: Dict[str, Tuple[float, float]] = {}
+    skipped_svc = skipped_pat = 0
+    missing_sections: Set[str] = set()
     for path in xml_paths:
         stats: dict = {}
         for stop, t in _parse(path, date, locations, stats):
@@ -352,6 +382,19 @@ def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFram
                 seen.add((stop, h))
         logger.info("%s on %s: %d running journeys, %d departures",
                     path, date, stats["journeys"], stats["departures"])
+        if stats["journeys"] == 0:
+            raise ValueError(f"{path} has 0 running journeys on {date}: wrong date or a broken "
+                             f"file")
+        skipped_svc += stats["skipped_service"]
+        skipped_pat += stats["skipped_pattern"]
+        missing_sections |= stats["missing_sections"]
+    if skipped_svc:
+        logger.warning("%d VehicleJourneys skipped: unknown ServiceRef", skipped_svc)
+    if skipped_pat:
+        logger.warning("%d VehicleJourneys skipped: unknown JourneyPatternRef", skipped_pat)
+    if missing_sections:
+        logger.warning("%d JourneyPatternSectionRef ids are used by running journeys but not "
+                       "defined, e.g. %s", len(missing_sections), sorted(missing_sections)[:10])
     deps = pd.DataFrame({"stop_id": [s for s, _ in seen],
                          "departure_time": [f"{h:02d}:00:00" for _, h in seen]},
                         columns=["stop_id", "departure_time"])
@@ -385,12 +428,25 @@ def ni_highly_serviced_stops(xml_paths, date: dt.date, bus_stops_df: pd.DataFram
         logger.warning("%d highly serviced stop refs have no location in the TXC or the CSV and "
                        "are dropped, e.g. %s", len(missing), missing[:10])
     if reports is not None:
-        bus_refs = sorted(r for r in all_refs if not r.startswith(_RAIL_PREFIX))
-        jc.record_join(reports, config, bus_refs,
-                       [r for r in bus_refs if locate(r) is not None], "ni_bus_stop_locations")
+        refs = sorted(r for r in all_refs if r.startswith(_RAIL_PREFIX) == rail)
+        jc.record_join(reports, config, refs, [r for r in refs if locate(r) is not None],
+                       join_name)
+    max_unlocated = float(config.get("max_unlocated", 0.005))
+    if ids and len(missing) / len(ids) > max_unlocated:
+        raise ValueError(f"{len(missing)} of {len(ids)} highly serviced stop refs have no "
+                         f"location (unlocated share above max_unlocated={max_unlocated}), "
+                         f"e.g. {missing[:10]}")
     out = pd.DataFrame(rows, columns=["ATCOCode", "lon", "lat"])
     tr = Transformer.from_crs(4326, 27700, always_xy=True)
     east, north = tr.transform(out["lon"].to_numpy(), out["lat"].to_numpy())
+    east, north = np.asarray(east, dtype=float), np.asarray(north, dtype=float)
+    ok = (np.isfinite(east) & np.isfinite(north)
+          & (east >= _E_RANGE[0]) & (east <= _E_RANGE[1])
+          & (north >= _N_RANGE[0]) & (north <= _N_RANGE[1]))
+    if not ok.all():
+        bad = out.loc[~ok, "ATCOCode"].tolist()
+        raise ValueError(f"{len(bad)} stops are outside the NI bounds (Easting {_E_RANGE}, "
+                         f"Northing {_N_RANGE}), e.g. {bad[:10]}")
     return pd.DataFrame({"ATCOCode": out["ATCOCode"], "Easting": east, "Northing": north})
 
 
@@ -400,20 +456,30 @@ def build_ni_outputs(config: dict, bus_paths, rail_paths,
     """(bus, rail) highly serviced stops: bus on timetable_date, rail on ni_rail_timetable_date.
 
     The NIR file's OperatingPeriod ends before the shared timetable_date, hence the override.
-    reports records the bus join 'ni_bus_stop_locations' (rail refs are not part of it).
+    reports records the bus join 'ni_bus_stop_locations' (rail refs are not part of it) and the
+    rail join 'ni_rail_stop_locations'.
+
+    Raises:
+        ValueError: if the rail frame is empty (and see ni_highly_serviced_stops).
     """
     bus_date = _date(str(config["timetable_date"]))
     rail_date = _date(str(config["ni_rail_timetable_date"]))
     extra = {} if reports is None else {"reports": reports}
     bus = ni_highly_serviced_stops(bus_paths, bus_date, bus_stops_df, config, **extra)
-    rail = ni_highly_serviced_stops(rail_paths, rail_date, bus_stops_df, config)
+    rail_extra = {} if reports is None else dict(extra, join_name="ni_rail_stop_locations",
+                                                 rail=True)
+    rail = ni_highly_serviced_stops(rail_paths, rail_date, bus_stops_df, config, **rail_extra)
+    if rail.empty:
+        raise ValueError(f"no highly serviced rail stops on {rail_date}: wrong date or a broken "
+                         f"rail file")
     return bus, rail
 
 
 def _find_xml(ni_dir: str) -> Tuple[List[str], List[str]]:
-    """(bus, rail) XML paths under ni_dir/xml, extracting the ni_dir/raw zips if none are there.
+    """(bus, rail) XML paths under ni_dir/xml/<zip stem>/, extracted from the ni_dir/raw zips.
 
-    A zip whose name starts 'nir-' is the rail file; every other zip is bus.
+    A zip whose name starts 'nir-' is the rail file; every other zip is bus. Every zip is
+    extracted afresh, overwriting, so a new download never reuses a stale or same-named file.
     """
     xml_dir = os.path.join(ni_dir, "xml")
     raw_dir = os.path.join(ni_dir, "raw")
@@ -421,16 +487,16 @@ def _find_xml(ni_dir: str) -> Tuple[List[str], List[str]]:
     for zname in sorted(os.listdir(raw_dir)) if os.path.isdir(raw_dir) else []:
         if not zname.endswith(".zip"):
             continue
+        dest_dir = os.path.join(xml_dir, zname[:-len(".zip")])
         with zipfile.ZipFile(os.path.join(raw_dir, zname)) as z:
             for member in z.namelist():
                 if not member.lower().endswith(".xml"):
                     continue
-                dest = os.path.join(xml_dir, os.path.basename(member))
-                if not os.path.exists(dest):
-                    os.makedirs(xml_dir, exist_ok=True)
-                    logger.info("extracting %s from %s", member, zname)
-                    with z.open(member) as src, open(dest, "wb") as out:
-                        out.write(src.read())
+                dest = os.path.join(dest_dir, os.path.basename(member))
+                os.makedirs(dest_dir, exist_ok=True)
+                logger.info("extracting %s from %s", member, zname)
+                with z.open(member) as src, open(dest, "wb") as out:
+                    out.write(src.read())
                 (rail if zname.lower().startswith("nir-") else bus).append(dest)
     return sorted(bus), sorted(rail)
 
@@ -449,7 +515,8 @@ def main(argv=None) -> int:
     bus_paths, rail_paths = _find_xml(args.ni_dir)
     if not bus_paths or not rail_paths:
         raise FileNotFoundError(f"need bus and rail TransXChange zips or XML under {args.ni_dir}")
-    bus_stops = pd.read_csv(args.bus_stops, encoding="cp1252")
+    bus_stops = pd.read_csv(args.bus_stops, encoding="cp1252",
+                            dtype={_BUS_STOP_COL: str})
     reports: list = []
     try:
         bus, rail = build_ni_outputs(config, bus_paths, rail_paths, bus_stops, reports)
@@ -459,7 +526,8 @@ def main(argv=None) -> int:
             jc.write_reports(
                 reports, os.path.join(config["data_output"], "join_coverage.csv"),
                 {"timetable_date": config.get("timetable_date", ""),
-                 "input_files": {"ni_bus_stop_locations": list(bus_paths) + [args.bus_stops]}})
+                 "input_files": {"ni_bus_stop_locations": list(bus_paths) + [args.bus_stops],
+                                 "ni_rail_stop_locations": list(rail_paths) + [args.bus_stops]}})
     for name, df in (("ni_bus_highly_serviced_stops", bus), ("ni_train_highly_serviced_stops", rail)):
         out = os.path.join(args.ni_dir, f"{name}.feather")
         df.reset_index(drop=True).to_feather(out)

@@ -62,6 +62,7 @@ auto_download_bus: true
 auto_download_train: true
 early_timetable_hour: 06
 late_timetable_hour: 20
+max_unlocated: 0.005  # NI TransXChange: largest share (fraction, 0.5 %) of highly serviced stop refs with no location before the run fails (observed 0.0)
 high_cap_buffer: 1000
 low_cap_buffer: 500
 timetable_date: '2026-12-16'  # the one date the hourly test runs on
@@ -389,3 +390,4 @@ join_coverage:
   oa_to_disability: 1.0  # OA centroids found in the QS303 disability data (observed 1.0, real run 2026-12-12)
   oa_to_la_lookup: 1.0  # OA centroids found in the OA to local authority lookup (observed 1.0, real run 2026-12-12)
   ni_bus_stop_locations: 1.0  # NI bus stop refs with departures on the date that have a location in the TXC StopPoints or the bus stops CSV (observed 1.0, real run 2026-12-12)
+  ni_rail_stop_locations: 0.95  # NI rail stop refs (9000...) with departures on the rail date that have a location in the NIR StopPoints (no real-run rate recorded yet; the 2026-12-12 probes found every rail stop located)
