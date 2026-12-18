@@ -29,6 +29,14 @@ import rounding
 import sdg_format
 import uk_table
 
+
+@pytest.fixture(autouse=True)
+def _breakdowns_may_be_absent(monkeypatch):
+    """FIX-12: these fixtures carry partial breakdowns on purpose, so list every nation as lacking
+    every breakdown. The guard itself is tested in test_uk_table_guards.py."""
+    monkeypatch.setattr(uk_table, "NATION_LACKS_BREAKDOWN",
+                        {n: ["Sex", "Age", "Urban/Rural"] for n in uk_table.NATIONS})
+
 COLS = ["Year", "Sex", "Age", "Disability Status", "Local Authority",
         "Urban/Rural", "Series", "Observation Status", "Unit Multiplier",
         "Unit Measure", "Value"]

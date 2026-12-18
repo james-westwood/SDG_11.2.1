@@ -64,6 +64,32 @@ def _table(spec):
     return pd.DataFrame(rows, columns=COLS)
 
 
+SUM_ALL = ["Sex", "Age", "Urban/Rural"]
+# tests that need one nation's sum check for one breakdown: test name -> (nation, breakdown)
+CHECKED = {
+    "test_sex_categories_not_summing_to_total_raises_naming_sex": (EW, "Sex"),
+    "test_sex_check_is_per_nation": (SC, "Sex"),
+    "test_sex_tolerance_is_half_a_person": (EW, "Sex"),
+    "test_urban_rural_full_set_not_summing_raises_naming_urban_rural": (EW, "Urban/Rural"),
+    "test_age_full_set_not_summing_raises_naming_age": (EW, "Age"),
+}
+
+
+@pytest.fixture(autouse=True)
+def _breakdowns_may_be_absent(request, monkeypatch):
+    """FIX-12 requires every nation to carry full Sex, Age and Urban/Rural sets unless listed in
+    NATION_LACKS_BREAKDOWN. These older fixtures are deliberately partial (they test NaN UK rows
+    for missing breakdowns), so list every nation as lacking every breakdown, except the one
+    nation and breakdown a test in CHECKED exercises. test_uk_table_guards.py covers the guard
+    itself."""
+    lacks = {n: list(SUM_ALL) for n in (EW, SC, NI)}
+    name = request.node.name.split("[")[0]
+    if name in CHECKED:
+        nation, col = CHECKED[name]
+        lacks[nation].remove(col)
+    monkeypatch.setattr(uk_table, "NATION_LACKS_BREAKDOWN", lacks)
+
+
 @pytest.fixture
 def tables():
     ew = _table([
@@ -497,20 +523,25 @@ def test_age_full_set_not_summing_raises_naming_age(tables):
         uk_table.combine_nations(tables)
 
 
-def test_partial_age_set_is_not_checked(tables):
-    """Rule: Age is checked only when all 19 bins are present. Two bins that sum
-    to 20 against a total of 100 are accepted (the existing fixtures rely on this)."""
+def test_partial_age_set_now_raises_naming_age(tables, monkeypatch):
+    """FIX-12: a partial Age set (two bins) used to be skipped; it now raises."""
+    monkeypatch.setattr(uk_table, "NATION_LACKS_BREAKDOWN",
+                        {EW: ["Sex", "Urban/Rural"], SC: SUM_ALL, NI: SUM_ALL})
     tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
                              ("X", "", "0-4", "", "", 10, 9),
                              ("X", "", "5-9", "", "", 10, 9)])
-    uk_table.combine_nations(tables)
+    with pytest.raises(ValueError, match=_names(EW, "Age")):
+        uk_table.combine_nations(tables)
 
 
-def test_partial_sex_set_is_not_checked(tables):
-    """Rule: Sex is checked only when male AND female are present."""
+def test_partial_sex_set_now_raises_naming_sex(tables, monkeypatch):
+    """FIX-12: a partial Sex set (male only) used to be skipped; it now raises."""
+    monkeypatch.setattr(uk_table, "NATION_LACKS_BREAKDOWN",
+                        {EW: ["Age", "Urban/Rural"], SC: SUM_ALL, NI: SUM_ALL})
     tables[EW] = _cat_table([("X", "", "", "", "", 100, 90),
                              ("X", "male", "", "", "", 50, 45)])
-    uk_table.combine_nations(tables)
+    with pytest.raises(ValueError, match=_names(EW, "Sex")):
+        uk_table.combine_nations(tables)
 
 
 def test_disability_mismatch_is_not_checked(tables):

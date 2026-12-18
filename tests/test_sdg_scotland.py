@@ -213,10 +213,10 @@ def _write_inputs(tmp_path, oas=_OAS, order_seed=1, mid_factor=None, mid_kwargs=
     ur = pd.DataFrame([{"OA2011": o[0], "UR6_2013_2014": o[10]} for o in shuffled()])
     ur_path = tmp_path / "urb_rur.csv"
     ur.to_csv(ur_path, index=False)
-    # OA -> council lookup in the NRS index layout (code only), repeated 3x to test dedup
+    # OA -> council lookup in the NRS index layout (code only), one row per OA (FIX-12: a repeated OA now raises)
     lk = pd.DataFrame([{"OutputArea2011Code": o[0], "DataZone2011Code": f"DZ{i}{k}",
                         "CouncilArea2011Code": _LA_CODE[o[1]]}
-                       for i, o in enumerate(shuffled()) for k in range(3)])
+                       for i, o in enumerate(shuffled()) for k in range(1)])
     lk_path = tmp_path / "OA_TO_HIGHER_AREAS.csv"
     lk.to_csv(lk_path, index=False, encoding="ISO-8859-1")
     names = pd.DataFrame({"CouncilArea2011Code": list(_LA_CODE.values()),
@@ -256,6 +256,9 @@ def _run(sdg, monkeypatch, tmp_path, flag=False, oas=_OAS, order_seed=1, **kw):
     spec = _write_inputs(tmp_path, oas, order_seed, **kw)
     monkeypatch.setitem(sdg.CONFIG, "inputs", spec["inputs"])
     monkeypatch.setitem(sdg.CONFIG, "use_highly_serviced", flag)
+    # these tests use large factors (2, 0.5, 1.5) so scaled counts are easy to check; FIX-12's
+    # 0.9 to 1.1 guard is tested in test_scotland_guards.py
+    monkeypatch.setattr(sdg, "SCALE_FACTOR_RANGE", (0.1, 10))
     sdg.main(spec["argv"])
     return pd.read_csv(spec["out"], keep_default_na=False, na_values=[""])
 
@@ -314,9 +317,6 @@ def test_stop_in_other_la_serves_centroid(results):
     # S9 is in Beta but only bus1 (in Alpha's area) is near it
     assert _get(results, "Beta", "Served", "individual", **{"Urban/Rural": "Rural"}) == 200
 
-
-def test_oa_lookup_duplicates_do_not_double_count(results):
-    assert _get(results, "Alpha", "", "individual") == 720   # lookup has 3 rows per OA
 
 
 def test_all_las_present(results):

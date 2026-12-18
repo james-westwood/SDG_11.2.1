@@ -456,3 +456,10 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - **What:** England and Wales population comes from the mid-2011 estimates. The census count is for census day (27 March 2011). Scotland is scaled to mid-2011 estimates per council, and Northern Ireland per small area. The census reference is built by `scripts/build_census_reference.py` (391 authorities).
 - **Effect:** National totals are within 0.2 % of the census, but 37 of 391 authorities differ by more than 0.5 % (36 in England and Wales, 1 in Scotland, none in Northern Ireland). The largest is Richmondshire at +2.5 %. Oxford and Cambridge are below the census (−1.1 % and −0.9 %). The cause has not been confirmed per authority. The likely reasons are the estimate date and the way estimates treat students and armed forces, which has not been checked here.
 - **Fix:** Decide whether a 0.5 % tolerance per authority is right, or whether the difference is explained in the README. The full list is in `docs/qa_report.md`.
+
+## Scotland and UK table guard rails (FIX-12)
+
+- **Stops with an error, not a repair.** The Scotland build raises if an OA code repeats in the OA to council lookup, age, disability, urban/rural or centroid table (it no longer drops duplicates silently), if the stops or centroid file is missing or empty, if fewer than 99.9 % of OAs have a centroid, if the centroids are not in EPSG:27700, or if the mid-2011 table repeats a council.
+- **Scale factors.** Every Scotland council scale factor (mid-2011 estimate / census total) must be between 0.9 and 1.1; the range is logged each run. A council outside it stops the run. The real range is 0.9967 to 1.0087.
+- **UK table.** All nations must have the same single Year and a Series of blank, `Served` or `Unserved`. Every nation must carry the full Sex, Age (19 bins) and Urban/Rural category sets, except the breakdowns listed in `uk_table.NATION_LACKS_BREAKDOWN` (Northern Ireland has no Urban/Rural). A partial set now stops the run. The UK counts must equal the sum of the nations after rounding.
+- **Not checked:** Disability Status is still not sum-checked (its census base differs, FIX-02).

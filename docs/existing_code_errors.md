@@ -70,6 +70,11 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 52 | `time_table/transxchange._find_xml` | Every XML went to `xml/<member name>` and was skipped if it existed. | Two zips with the same member name collided, and a new download reused the stale file. | FIX-11 (extract to `xml/<zip stem>/`, always overwrite) |
 | 53 | `time_table/transxchange._offsets` | A dwell given as To/WaitTime of one link and From/WaitTime of the next was added twice. | Later stops came out late. The real files never set From/WaitTime, so results did not change. | FIX-11 (the larger is counted once) |
 | 54 | `time_table/transxchange` (iterparse) | Journeys with an unknown `ServiceRef` or `JourneyPatternRef`, and patterns with a missing section, were skipped silently. No zero-journey, empty-rail, unlocated-share or coordinate-bounds check existed. | A broken input could publish a wrong NI figure with no warning. | FIX-11 (counts logged; the checks raise) |
+| 55 | `SDG_scotland.build_scotland_df` | `drop_duplicates` on the centroid, OA lookup, disability and urban/rural tables hid duplicate or conflicting OA rows. | A conflicting council or class silently kept the first row. The real data has no duplicates, so results are unchanged. | FIX-12 (uniqueness is asserted and merges are validated) |
+| 56 | `SDG_scotland.build_scotland_df` | An OA with no centroid was counted as unserved with only a warning, and there was no coverage floor. | A wrong or truncated centroid file would have understated service. | FIX-12 (99.9 % floor, CRS 27700 check) |
+| 57 | `SDG_scotland.scale_to_mid2011` | No range check on scale factors, and a repeated council in the mid-2011 table was collapsed by `dict(zip(...))`. | A bad mid-2011 row would rescale a council wrongly with no message. | FIX-12 (one row per council, factor within 0.9 to 1.1) |
+| 58 | `uk_table._check_breakdown_sums` | It skipped any breakdown whose category set was missing or partial. | A nation that dropped its Age or Sex rows passed the sum check silently. | FIX-12 (raises unless the nation is listed as lacking that breakdown) |
+| 59 | `uk_table.combine_nations` | No check that Year matched across nations, or that Series held only known values. | A mixed-year or mislabelled table could be published. | FIX-12 |
 
 ## Found, not yet fixed
 
