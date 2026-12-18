@@ -151,6 +151,13 @@ def _install(
     monkeypatch.setattr(mod, "run_pop_estimates", spy("run_pop_estimates"))
     monkeypatch.setattr(mod, "run_ew_pre_process", spy("run_ew_pre_process"))
     monkeypatch.setattr(mod, "run_country", spy("run_country"))
+    # FIX-15: the UK table and SDG format stages run after the nations. Stubbed here, with
+    # outputs in tmp_path, and filtered out of _order() so the older tests keep their meaning.
+    monkeypatch.setattr(mod, "UK_TABLE_PATH", tmp_path / "uk.csv", raising=False)
+    monkeypatch.setattr(mod, "SDG_FORMAT_PATH", tmp_path / "sdg" / "indicator.csv", raising=False)
+    monkeypatch.setattr(mod, "NATION_RESULT_PATHS", [], raising=False)
+    monkeypatch.setattr(mod, "run_uk_table", spy("run_uk_table"), raising=False)
+    monkeypatch.setattr(mod, "run_sdg_format", spy("run_sdg_format"), raising=False)
     caplog.set_level(logging.INFO)
     return calls
 
@@ -159,6 +166,8 @@ def _order(calls) -> list[str]:
     """Stage names in call order; run_country entries include the country name."""
     labels = []
     for name, args, _ in calls:
+        if name in ("run_uk_table", "run_sdg_format"):
+            continue
         labels.append(f"run_country({args[0]})" if name == "run_country" else name)
     return labels
 
@@ -391,7 +400,7 @@ def test_each_stage_logs_before_it_runs(main_mod, monkeypatch, tmp_path, caplog)
 
     main_mod.main([])
 
-    counts = [count for _, _, count in calls]
+    counts = [count for name, _, count in calls if name not in ("run_uk_table", "run_sdg_format")]
     assert counts[0] > 0, "first stage ran without any log line before it"
     assert all(later > earlier for earlier, later in zip(counts, counts[1:])), (
         f"some stage ran without a log line since the previous stage: {counts}"
@@ -410,7 +419,7 @@ def test_config_yaml_declares_countries_and_run_timetables_defaults() -> None:
     with open(REPO_ROOT / "config.yaml", encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh)
 
-    assert cfg.get("countries") == ["eng_wales"]
+    assert cfg.get("countries") == ["eng_wales", "scotland", "northern_ireland"]  # FIX-15
     assert cfg.get("run_timetables") is True  # headline figure needs the highly-serviced stop files
 
 

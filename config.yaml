@@ -3,7 +3,7 @@ calculation_year: 2011
 ew_oa_lookup_year: 2011
 
 # Pipeline run (src/main.py)
-countries: ['eng_wales']  # Scotland inputs are available; NI is not yet
+countries: ['eng_wales', 'scotland', 'northern_ireland']
 run_timetables: true  # builds the bus and rail highly serviced stop files (TASK-08)
 
 # Data
