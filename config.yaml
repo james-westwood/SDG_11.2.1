@@ -73,6 +73,11 @@ use_highly_serviced: true  # false = all stops, for comparison with the headline
 train_msn_filename: 'RJTTF045MSN.txt'
 train_mca_filename: 'RJTTF045MCA.txt'
 station_locations: 'station_locations.csv'
+vintage_files:  # raw zips hashed into the output notes (TASK-24)
+  bods: data/england_bus_timetable/raw/itm_all_gtfs.zip
+  translink_ulsterbus: data/ni_timetable/raw/combined-ulsterbus-and-goldliner-txc-11th-nov-26.zip
+  translink_metro: data/ni_timetable/raw/metro-and-glider-txc-11th-nov-26.zip
+  nir: data/ni_timetable/raw/nir-and-enterprise-10-sept-26.zip
 bus_in_dir : 'data/england_bus_timetable/'
 train_in_dir : 'data/england_train_timetable/'
 

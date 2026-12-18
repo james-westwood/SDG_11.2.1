@@ -114,18 +114,20 @@ def run_ew_pre_process() -> None:
 
 
 def run_uk_table() -> None:
+    import data_vintage
     import uk_table  # lazy, as for the countries
 
     args = uk_table._parse_args([])  # explicit argv: must not parse main.py's own sys.argv
     uk_table.main({uk_table.EW: args.ew, uk_table.SCOTLAND: args.scotland, uk_table.NI: args.ni},
-                  args.output)
+                  args.output, notes=data_vintage.gather_notes())
 
 
 def run_sdg_format() -> None:
+    import data_vintage
     import sdg_format  # lazy, as for the countries
 
     args = sdg_format._parse_args([])  # explicit argv, as for uk_table
-    sdg_format.main(args.input, args.outdir)
+    sdg_format.main(args.input, args.outdir, notes=data_vintage.gather_notes())
 
 
 def run_country(name: str, las: str | None) -> None:

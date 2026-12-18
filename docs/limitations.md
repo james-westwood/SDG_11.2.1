@@ -4,7 +4,7 @@ This page lists every known limitation of the SDG 11.2.1 figures. It is the sing
 limitation found in a task is added here. Each entry says what the limitation is, what it does to
 the figures, and what would fix it. "Not measured" means no one has yet tested how large the effect is.
 
-Limitations are grouped by theme:
+Limitations are grouped by theme (see also the [data vintage](#data-vintage) table):
 
 - [Time mismatch](#time-mismatch)
 - [The highly serviced test](#the-highly-serviced-test)
@@ -13,6 +13,45 @@ Limitations are grouped by theme:
 - [Population and breakdowns](#population-and-breakdowns)
 - [Pipeline and inputs](#pipeline-and-inputs)
 - [Licence and attribution](#licence-and-attribution)
+
+## Data vintage
+
+Every input that feeds the calculation, with its vintage. The population, boundaries and centroids are 2011. The stops and timetables (NaPTAN, RJTTF045, BODS and Translink) are December 2026 or close to it, and no 2011 version of them exists. The results are therefore 2011 people on today's network, not 2011 access.
+
+| Path | Source | Year or date | Is there a 2011 version? |
+|---|---|---|---|
+| `data/stops/` | DfT NaPTAN API | December 2026 snapshot (refreshed if older than 7 days) | No. NaPTAN keeps no public 2011 snapshot; not checked whether archived 2011 extracts exist |
+| `data/england_bus_timetable/` | DfT Bus Open Data Service (BODS) GTFS, whole of Great Britain | Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
+| `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS OA boundaries EW | December 2011 boundaries | Yes, this is the 2011 version |
+| `data/RUC11_OA11_EW.csv` | ONS Rural Urban Classification of OAs, EW | 2011 classification | Yes, this is the 2011 version |
+| `data/disability_status/nomis_QS303.csv` | Nomis, Census 2011 QS303EW | Census 2011 | Yes, this is the 2011 version |
+| `data/pop_weighted_centroids/2011/*.shp` | ONS OA population weighted centroids | December 2011 | Yes, this is the 2011 version |
+| `data/LA_shp/2011/LAD_Dec_2011_EW_BGC.shp` | ONS LAD boundaries EW | December 2011 | Yes, this is the 2011 version |
+| `data/LA_shp/2021/LAD_Dec_2021_UK_BGC.shp` | ONS LAD boundaries UK | December 2021 (used for Northern Ireland local authorities) | A 2011 version exists for England and Wales only; not checked for Northern Ireland |
+| `data/oa_la_mapping/2011/OA11_LSOA11_MSOA11_LAD11_EW_LU.csv` | ONS OA to LAD lookup, EW | December 2011 | Yes, this is the 2011 version |
+| `data/population_estimates/2002-2012/*.xls` | ONS OA population estimates mid-2002 to mid-2012 | Mid-2011 column used | Yes, this is the 2011 version |
+| `data/ni_raw/census-2011-ks101ni.xlsx` | NISRA Census 2011 KS101NI | Census 2011 | Yes, this is the 2011 version |
+| `data/census-2011-qs103ni.xlsx` | NISRA Census 2011 QS103NI | Census 2011 | Yes, this is the 2011 version |
+| `data/ni_raw/census-2011-qs303ni.xlsx` | NISRA Census 2011 QS303NI | Census 2011 | Yes, this is the 2011 version |
+| `data/ni_raw/SAPE20-SA-Totals.xlsx` | NISRA small area population estimates | Year 2011 is the population base; the file was published later | Yes, the 2011 figures are used |
+| `data/ni_raw/11DC_Lookup_1_0.xls` | NISRA SA2011 to LGD lookup | 2011 small areas, 2014 LGDs | Small areas are 2011; LGD names are 2014 |
+| `data/ni_raw/SA2011_shapefile/SA2011.shp` | NISRA SA2011 shapefile | 2011 small areas (geographically weighted centroids) | Yes, this is the 2011 version |
+| `data/stops/NI/bus_stops_ni.csv` | OpenDataNI, Translink bus stop list | Current, not 2011 (date of the list unknown) | No 2011 version known |
+| `data/stops/NI/train_stops_ni.csv` | OpenDataNI, Translink stations | Current, not 2011 (date of the list unknown) | No 2011 version known |
+| `data/ni_timetable/raw/combined-ulsterbus-and-goldliner-txc-11th-nov-26.zip` | OpenDataNI, Translink Ulsterbus and Goldliner TransXChange | 12 November 2026 file, runs to 30 June 2027 | No 2011 version known |
+| `data/ni_timetable/raw/metro-and-glider-txc-11th-nov-26.zip` | OpenDataNI, Translink Metro and Glider TransXChange | 12 November 2026 file, runs to 30 June 2027 | No 2011 version known |
+| `data/ni_timetable/raw/nir-and-enterprise-10-sept-26.zip` | OpenDataNI, Translink NI Railways and Enterprise TransXChange | 10 September 2026 file, runs to 13 December 2026 | No 2011 version known |
+| `data/england_train_timetable/RJTTF*MSN.txt` | Rail Delivery Group timetable (Rail Data Marketplace) | Release RJTTF045, generated 8 December 2026 | No. Rail data is public from 2018 |
+| `data/england_train_timetable/RJTTF*MCA.txt` | Rail Delivery Group timetable (Rail Data Marketplace) | Release RJTTF045, generated 8 December 2026 | No. Rail data is public from 2018 |
+| `data/england_train_timetable/station_locations.csv` | NaPTAN rail stations (CRS codes and coordinates) | December 2026 NaPTAN snapshot | No 2011 version used |
+| `data/KS101SC.csv` | Scotland's Census 2011, KS101SC | Census 2011 | Yes, this is the 2011 version |
+| `data/QS103_scotland_age.csv` | Scotland's Census 2011, QS103SC | Census 2011 | Yes, this is the 2011 version |
+| `data/disability_status/QS303_scotland.csv` | Scotland's Census 2011, QS303SC | Census 2011 | Yes, this is the 2011 version |
+| `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | Scottish Government Urban Rural Classification | 2013-2014 classification on 2011 OAs | Not a 2011 classification; 2013-2014 is the version used |
+| `data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp` | NRS 2011 OA population weighted centroids | 2011 | Yes, this is the 2011 version |
+| `data/oa_la_mapping/scotland/2011/indexes/OA_TO_HIGHER_AREAS.csv` | NRS 2011 Census Indexes, OA to council area | 2011 codes | Yes, this is the 2011 version |
+| `data/oa_la_mapping/scotland/2011/indexes/COUNCIL AREA 2011 LOOKUP.csv` | NRS 2011 Census Indexes, council names | 2011 codes | Yes, this is the 2011 version |
+| `data/population_estimates/scotland/nrs-mye-time-series.xlsx` | NRS mid-year estimates time series (Table 1, 2011) | Published 14 July 2026; the 2011 figures were revised after Census 2022 | Yes, the 2011 figures are used (revised) |
 
 ## Time mismatch
 
@@ -347,11 +386,22 @@ Limitations are grouped by theme:
 - **Fix:** Add an urban/rural classification for Northern Ireland, or record that the breakdown is
   not available.
 
-### UK breakdown rows
+### UK urban/rural rows are blank because Northern Ireland has no classification
 
-- **What:** Breakdowns are only available for the nations that have been calculated.
-- **Effect:** All three nations are calculated. The UK breakdown rows still need the three results combined.
-- **Fix:** Combine the three nations' results into the UK table.
+- **What:** The UK table combines the three nations. Northern Ireland has no urban/rural
+  classification, so the Urban/Rural breakdown cannot be summed across the UK. The UK urban/rural
+  rows are left blank (NaN), because a figure for two nations would look like a UK result.
+- **Effect:** No UK urban/rural figures. England and Wales and Scotland have their own rows.
+- **Fix:** Add an urban/rural classification for Northern Ireland.
+
+### Scotland and England and Wales define urban/rural differently
+
+- **What:** Scotland uses the Scottish Government two-fold classification, where settlements of
+  3,000 people or more are urban. England and Wales use the ONS 2011 rural-urban classification,
+  where the urban threshold is settlements of 10,000 people or more.
+- **Effect:** The two urban/rural splits cannot be compared directly, and are not comparable
+  with each other. Do not read a gap between them as a real difference.
+- **Fix:** Apply one definition to all nations, which needs a common classification.
 
 ## Pipeline and inputs
 
@@ -389,6 +439,15 @@ Limitations are grouped by theme:
   `Content-Length`, would produce a truncated file that is accepted as complete. BODS sends
   `Content-Length`, so the bus download is checked. Not measured for other sources.
 - **Fix:** Open the archive to check it before use, for sources that do not send `Content-Length`.
+
+### The BODS bus feed is not pinned
+
+- **What:** The England and Wales and Scotland bus timetable is downloaded from the Bus Open Data
+  Service, which publishes a rolling current feed. The download is not pinned to a version.
+- **Effect:** Two downloads on 2026-12-11 and 2026-12-12 moved England and Wales from 70.05 % to
+  69.72 % with no code change. The output notes record the SHA-256, file date and size of the zip
+  used (and of the Translink and NIR zips), so a result can be tied to the exact feed.
+- **Fix:** Archive the zip used for a release and quote its SHA-256.
 
 ### Bus feed has no stop times for about a third of trips
 

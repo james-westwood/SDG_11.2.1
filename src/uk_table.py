@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import data_vintage
 from rounding import largest_remainder
 
 logger = logging.getLogger(__name__)
@@ -342,8 +343,11 @@ def check_uk_equals_nations(df):
                              f"{nation_sum:g} for {dict(zip(keys, key))}")
 
 
-def main(inputs, output):
-    """Read each nation CSV, combine, and write the UK table CSV."""
+def main(inputs, output, notes=None):
+    """Read each nation CSV, combine, and write the UK table CSV.
+
+    A sidecar .txt beside the CSV carries the data vintage caveat and ``notes``.
+    """
     tables = {}
     for nation, path in inputs.items():
         if not Path(path).exists():
@@ -360,6 +364,9 @@ def main(inputs, output):
     check_uk_equals_nations(result)
     os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
     result.to_csv(output, index=False)
+    lines = [data_vintage.CAVEAT] + [n for n in (notes or []) if n != data_vintage.CAVEAT]
+    with open(os.path.splitext(output)[0] + "_notes.txt", "w") as f:
+        f.write("\n".join(lines) + "\n")
     logger.info("Wrote %d rows to %s", len(result), output)
 
 
@@ -375,4 +382,5 @@ def _parse_args(argv=None):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     args = _parse_args()
-    main({EW: args.ew, SCOTLAND: args.scotland, NI: args.ni}, args.output)
+    main({EW: args.ew, SCOTLAND: args.scotland, NI: args.ni}, args.output,
+         notes=data_vintage.gather_notes())
