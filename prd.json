@@ -624,7 +624,7 @@
       "owner": "ralph",
       "description": "M4 gate (Qwen3.8 Max review). The per-local-authority census check (scripts/qa_checks.py --census) needs a census reference CSV (la, nation, census_pop) that is not in the repo, so it has not been run for Scotland or Northern Ireland, and nation totals match the census by construction after the mid-2011 scaling. Add scripts/build_census_reference.py that builds the reference for England and Wales (data/nomis_QS303.csv), Scotland's 32 councils (data/QS303_scotland.csv) and Northern Ireland's 11 districts (data/ni_raw census-2011-ks101ni.xlsx), usual-resident census counts under the same LA names the results use. Run qa_checks per LA for all nations, record the real-data result in docs/qa_report.md, and report every LA outside 0.5 % with the cause (mid-2011 estimate vs census day, boundary or name mismatch).",
       "acceptance_criteria": "Script tested on fixtures; every LA in the UK table has a reference row (a test lists any without); docs/qa_report.md shows the per-LA result for all three nations; the 36 England and Wales authorities already known to exceed 0.5 % are explained or the tolerance decision is passed to the user.",
-      "completed": false,
+      "completed": true,
       "priority": 6
     },
     {
