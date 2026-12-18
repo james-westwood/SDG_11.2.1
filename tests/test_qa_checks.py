@@ -337,6 +337,13 @@ _uk_spec = importlib.util.spec_from_file_location("uk_table_under_test", REPO_RO
 uk = importlib.util.module_from_spec(_uk_spec)
 _uk_spec.loader.exec_module(uk)
 
+
+@pytest.fixture(autouse=True)
+def _breakdowns_may_be_absent(monkeypatch):
+    """FIX-12: the tiny UK fixtures here have partial breakdowns, so list every nation as lacking
+    every breakdown. The guard itself is tested in test_uk_table_guards.py."""
+    monkeypatch.setattr(uk, "NATION_LACKS_BREAKDOWN", {n: ["Sex", "Age", "Urban/Rural"] for n in uk.NATIONS})
+
 EW_LAS = [(f"EW{i:02d}", 1000 + 100 * i, 480 + 50 * i, 0.40 + 0.02 * i) for i in range(8)]
 SCOT_LAS = [(f"SC{i:02d}", 1500 + 100 * i, 730 + 40 * i, 0.40 + 0.02 * i) for i in range(4)]
 NI_LAS = [(f"NI{i:02d}", 900 + 100 * i, 440 + 40 * i, 0.45 + 0.02 * i) for i in range(3)]
@@ -634,11 +641,15 @@ def _two_year_uk(delta_2012=0.0):
             parts.append(c)
         return pd.concat(parts, ignore_index=True)
 
-    t = uk.combine_nations({
-        uk.EW: years(_nation_table(EW_LAS)),
-        uk.SCOTLAND: years(_nation_table(SCOT_LAS)),
-        uk.NI: years(_nation_table(NI_LAS)),
-    })
+    from unittest import mock
+    # FIX-12 makes combine_nations reject two years; qa_checks must still group by Year, so
+    # bypass only that guard to build the multi-year input.
+    with mock.patch.object(uk, "_check_years", lambda cleaned: None):
+        t = uk.combine_nations({
+            uk.EW: years(_nation_table(EW_LAS)),
+            uk.SCOTLAND: years(_nation_table(SCOT_LAS)),
+            uk.NI: years(_nation_table(NI_LAS)),
+        })
     if delta_2012:
         t = _uk_bump(t, uk.EW, delta_2012, year="2012")
     return t

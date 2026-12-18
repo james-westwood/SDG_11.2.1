@@ -46,6 +46,8 @@ TRAIN_HSS_PATH = ew.TRAIN_HSS_PATH
 _filter_highly_serviced = ew._filter_highly_serviced
 
 _OLDEST_BIN = 90
+MIN_CENTROID_COVERAGE = 0.999
+SCALE_FACTOR_RANGE = (0.9, 1.1)
 
 _SCALED_COLS = (["pop_count", "males_pop", "fem_pop", "disab_ltd_lot", "disab_ltd_little",
                  "disab_not_ltd"] + ew.AGE_BINS)
@@ -74,13 +76,20 @@ def _bin_ages(age_df, age_cols):
     return binned.reindex(columns=ew.AGE_BINS, fill_value=0)
 
 
+def _assert_unique_oas(name, codes):
+    """Raise ValueError naming the OA codes that appear more than once in ``codes``."""
+    repeated = sorted(set(codes[codes.duplicated(keep=False)].astype(str)))
+    if repeated:
+        raise ValueError(f"{name} repeats {len(repeated)} OA code(s), e.g. {repeated[:10]}")
+
+
 def build_scotland_df(pop, pwc, oa_la, age, disability, urb_rur, age_cols):
     """Join the Scotland inputs by OA code into one row per OA.
 
     Args:
         pop (pd.DataFrame): usual population, indexed by OA (All people, Males, Females).
         pwc (gpd.GeoDataFrame): centroids with column "code" (EPSG:27700).
-        oa_la (pd.DataFrame): oa11cd, council_code and ladnm, may repeat an OA.
+        oa_la (pd.DataFrame): oa11cd, council_code and ladnm, one row per OA.
         age (pd.DataFrame): QS103 as read by di.read_scottish_age.
         disability (pd.DataFrame): OA11CD and the three disab_ columns.
         urb_rur (pd.DataFrame): OA2011 and urb_rur_class.
@@ -89,22 +98,41 @@ def build_scotland_df(pop, pwc, oa_la, age, disability, urb_rur, age_cols):
     Returns:
         gpd.GeoDataFrame: in the layout SDG_eng_wales.calculate expects (LAD11CD and LAD11NM
             both hold the local authority name).
+
+    Raises:
+        ValueError: if any table repeats an OA code, there are no centroids, fewer than 99.9 % of
+            the OAs have a centroid, or the centroids are not in EPSG:27700.
     """
+    if len(pwc) == 0:
+        raise ValueError("The centroid table is empty")
+    if pwc.crs is None or pwc.crs.to_epsg() != 27700:
+        raise ValueError(f"Centroids must be in EPSG:27700, got {pwc.crs}")
+    _assert_unique_oas("Centroid table", pwc["code"])
+    _assert_unique_oas("OA to council lookup", oa_la["oa11cd"])
+    _assert_unique_oas("Age table", age[age.columns[1]])
+    _assert_unique_oas("Disability table", disability["OA11CD"])
+    _assert_unique_oas("Urban/rural table", urb_rur["OA2011"])
+
     df = pop.rename(columns={"All people": "pop_count", "Males": "males_pop",
                              "Females": "fem_pop"})
     df.index.name = "OA11CD"
     df = df.reset_index()
 
-    centroids = pwc[["code", "geometry"]].drop_duplicates(subset="code")
-    df = df.merge(centroids, left_on="OA11CD", right_on="code", how="left").drop(columns="code")
+    centroids = pwc[["code", "geometry"]]
+    df = df.merge(centroids, left_on="OA11CD", right_on="code", how="left",
+                  validate="one_to_one").drop(columns="code")
     no_centroid = df["geometry"].isna()
+    coverage = 1 - no_centroid.mean() if len(df) else 0.0
+    if coverage < MIN_CENTROID_COVERAGE:
+        raise ValueError(f"Only {coverage:.2%} of OAs have a centroid "
+                         f"(need {MIN_CENTROID_COVERAGE:.1%}): {int(no_centroid.sum())} missing")
     if no_centroid.any():
         logger.warning("%d OAs have no centroid and count as unserved", no_centroid.sum())
 
-    lookup = oa_la.drop_duplicates(subset="oa11cd").rename(
+    lookup = oa_la.rename(
         columns={"oa11cd": "OA11CD", "ladnm": "LAD11NM"})
     lookup = lookup[["OA11CD", "council_code", "LAD11NM"]]
-    df = df.merge(lookup, on="OA11CD", how="left")
+    df = df.merge(lookup, on="OA11CD", how="left", validate="one_to_one")
     no_la = df["LAD11NM"].isna()
     if no_la.any():
         raise ValueError("OAs with no council in the OA to council lookup: "
@@ -114,11 +142,11 @@ def build_scotland_df(pop, pwc, oa_la, age, disability, urb_rur, age_cols):
     age_df = age.set_index(age.columns[1])  # first data column holds the OA code
     binned = _bin_ages(age_df, age_cols)
     binned.index.name = "OA11CD"
-    df = df.merge(binned.reset_index(), on="OA11CD", how="left")
+    df = df.merge(binned.reset_index(), on="OA11CD", how="left", validate="one_to_one")
     disab_cols = ["disab_ltd_lot", "disab_ltd_little", "disab_not_ltd"]
-    df = df.merge(disability.drop_duplicates(subset="OA11CD"), on="OA11CD", how="left")
-    df = df.merge(urb_rur[["OA2011", "urb_rur_class"]].drop_duplicates(subset="OA2011"),
-                  left_on="OA11CD", right_on="OA2011", how="left").drop(columns="OA2011")
+    df = df.merge(disability, on="OA11CD", how="left", validate="one_to_one")
+    df = df.merge(urb_rur[["OA2011", "urb_rur_class"]], left_on="OA11CD", right_on="OA2011",
+                  how="left", validate="one_to_one").drop(columns="OA2011")
     # An OA absent from a census table has no people in it for that table
     fill = ew.AGE_BINS + disab_cols
     missing = df[fill].isna().any(axis=1)
@@ -134,8 +162,7 @@ def read_oa_la(oa_la_path, council_names_path):
     """Read the NRS 2011 OA to council index as oa11cd, council_code and ladnm.
 
     Args:
-        oa_la_path (str): OA_TO_HIGHER_AREAS (OutputArea2011Code, CouncilArea2011Code), which may
-            repeat an OA.
+        oa_la_path (str): OA_TO_HIGHER_AREAS (OutputArea2011Code, CouncilArea2011Code).
         council_names_path (str): CouncilArea2011Code to CouncilArea2011Name.
     """
     oa_la = pd.read_csv(di.path_or_url(oa_la_path), encoding="ISO-8859-1",
@@ -155,9 +182,10 @@ def scale_to_mid2011(df, mid2011):
     counts in the council. Counts stay floats.
 
     Raises:
-        ValueError: if a council is not in the workbook, or has mid-2011 people but no census
-            people to scale up.
+        ValueError: if a council is not in the workbook or repeats in it, has mid-2011 people but
+            no census people to scale up, or has a factor outside SCALE_FACTOR_RANGE.
     """
+    _assert_unique_oas("The mid-2011 table", mid2011["code"])
     mid = dict(zip(mid2011["code"], mid2011["total"]))
     df = df.copy()
     df[_SCALED_COLS] = df[_SCALED_COLS].astype(float)
@@ -173,6 +201,15 @@ def scale_to_mid2011(df, mid2011):
             factors[code] = 0.0
         else:
             factors[code] = mid[code] / census_total
+    low, high = SCALE_FACTOR_RANGE
+    scaled = {c: f for c, f in factors.items() if census[c] != 0}
+    out_of_range = {c: round(f, 4) for c, f in scaled.items() if not low <= f <= high}
+    if out_of_range:
+        raise ValueError(f"Council scale factors {out_of_range} are outside the allowed range "
+                         f"{low} to {high}")
+    if scaled:
+        logger.info("Council scale factors range from %.4f to %.4f",
+                    min(scaled.values()), max(scaled.values()))
     factor = df["council_code"].map(factors)
     df[_SCALED_COLS] = df[_SCALED_COLS].mul(factor, axis=0)
     return df
@@ -201,6 +238,10 @@ def main(argv=None):
 
     stops_df = di.read_file_if_exists(args.stops, lambda path: di.feath_to_df("Stops", path))
     pwc = di.read_file_if_exists(args.pwc, gpd.read_file)
+    if len(stops_df) == 0:
+        raise ValueError(f"The stops file {args.stops} has no rows")
+    if len(pwc) == 0:
+        raise ValueError(f"The centroid file {args.pwc} has no rows")
     pwc = pwc.to_crs(CONFIG["default_crs"])
     oa_la = read_oa_la(args.oa_la, args.council_names)
 

@@ -37,6 +37,10 @@ KNOWN_LABELS = {"Sex": ["male", "female"], "Age": AGE_BINS,
 SUM_CHECKED = ["Sex", "Urban/Rural", "Age"]
 CATEGORY_COLS = ["Sex", "Age", "Urban/Rural"]
 SUM_TOLERANCE = 0.5  # persons
+# nation -> breakdowns it never has (the source has none): NI has no Urban/Rural. Any other
+# nation must carry the full category set of every SUM_CHECKED breakdown.
+NATION_LACKS_BREAKDOWN = {NI: ["Urban/Rural"]}
+SERIES_VALUES = {"", "Served", "Unserved"}
 DEFAULT_OUTPUT = os.path.join("data", "data_output", "SDG_11.2.1_UK_2011.csv")
 DEFAULT_INPUTS = {
     EW: os.path.join("data", "data_output", "SDG_11.2.1_results.csv"),
@@ -66,6 +70,11 @@ def _clean(nation, df):
         raise ValueError(
             f"{nation}: Unit Measure {bad_measures} cannot be summed; only "
             f"'{COUNT}' counts and '{PERCENT}' percentages are known")
+    bad_series = sorted(set(df["Series"]) - SERIES_VALUES)
+    if bad_series:
+        raise ValueError(
+            f"{nation}: Series has unknown value(s) {bad_series}; expected one of "
+            f"{sorted(SERIES_VALUES)}")
     for col, known in KNOWN_LABELS.items():
         bad_labels = sorted(set(df[col]) - set(known) - {""})
         if bad_labels:
@@ -77,22 +86,43 @@ def _clean(nation, df):
 def _check_breakdown_sums(nation, df):
     """Per year, category counts of Sex, Urban/Rural and Age must sum to the nation total.
 
-    Only single-breakdown rows (Series blank, Unit Measure individual) are used, and a
-    breakdown is checked only when its full category set is present.
+    Only single-breakdown rows (Series blank, Unit Measure individual) are used. Every
+    breakdown must have its full category set, except those listed for the nation in
+    NATION_LACKS_BREAKDOWN.
+
+    Raises:
+        ValueError: if a nation lacks a breakdown it should have, or the sums disagree.
     """
     counts = df[(df["Series"] == "") & (df["Unit Measure"] == COUNT)]
     for col in SUM_CHECKED:
+        if col in NATION_LACKS_BREAKDOWN.get(nation, []):
+            continue
         others = [c for c in KNOWN_LABELS if c != col]
         single = counts[(counts[others] == "").all(axis=1)]
-        for year, grp in single.groupby("Year"):
-            if not set(KNOWN_LABELS[col]) <= set(grp[col]) - {""}:
-                continue
+        for year in sorted(set(df["Year"])):
+            grp = single[single["Year"] == year]
+            lacking = sorted(set(KNOWN_LABELS[col]) - set(grp[col]))
+            if lacking:
+                raise ValueError(
+                    f"{nation}: {col} breakdown is missing categories {lacking} in {year}")
             total = grp.loc[grp[col] == "", "Value"].sum()
             parts = grp.loc[grp[col] != "", "Value"].sum()
             if abs(parts - total) > SUM_TOLERANCE:
                 raise ValueError(
                     f"{nation}: {col} categories sum to {parts:g} but the nation total "
                     f"is {total:g} in {year} (difference over {SUM_TOLERANCE} persons)")
+
+
+def _check_years(cleaned):
+    """Every nation must have one Year, the same in all nations."""
+    years = {}
+    for nation, df in cleaned.items():
+        found = sorted(set(df["Year"]))
+        if len(found) != 1:
+            raise ValueError(f"{nation}: Year must be a single value, found {found}")
+        years[nation] = found[0]
+    if len(set(years.values())) > 1:
+        raise ValueError(f"Year differs between nations: {years}")
 
 
 def _count_totals(df):
@@ -159,6 +189,7 @@ def combine_nations(tables):
     breakdown or is absent from ``tables``).
     """
     cleaned = {n: _clean(n, df) for n, df in tables.items()}
+    _check_years(cleaned)
     for nation, df in cleaned.items():
         _check_breakdown_sums(nation, df)
     frames, wides = [], {}
@@ -291,6 +322,26 @@ def round_published_counts(uk_df):
     return df
 
 
+def check_uk_equals_nations(df):
+    """Raise ValueError unless every UK count equals the sum of the nation counts.
+
+    Compares the national (blank Local Authority) count rows per breakdown and Series.
+    UK rows with a NaN Value (a nation lacks the breakdown) are skipped.
+    """
+    counts = df[(df["Unit Measure"] == COUNT) & (df["Local Authority"].fillna("") == "")]
+    keys = BREAKDOWN + ["Series"]
+    uk = counts[counts["Nation"] == UK].groupby(keys, dropna=False)["Value"].sum(min_count=1)
+    nations = (counts[counts["Nation"].isin(NATIONS)].groupby(keys, dropna=False)["Value"]
+               .sum(min_count=1))
+    for key, uk_value in uk.items():
+        if np.isnan(uk_value):
+            continue
+        nation_sum = nations.get(key, np.nan)
+        if np.isnan(nation_sum) or abs(uk_value - nation_sum) > 1e-6:
+            raise ValueError(f"UK value {uk_value:g} differs from the sum of the nations "
+                             f"{nation_sum:g} for {dict(zip(keys, key))}")
+
+
 def main(inputs, output):
     """Read each nation CSV, combine, and write the UK table CSV."""
     tables = {}
@@ -306,6 +357,7 @@ def main(inputs, output):
         logger.warning("Not all nations present (missing %s): UK rows are NaN "
                        "because a partial UK figure would be misleading", missing)
     result = round_published_counts(combine_nations(tables))
+    check_uk_equals_nations(result)
     os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
     result.to_csv(output, index=False)
     logger.info("Wrote %d rows to %s", len(result), output)

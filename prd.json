@@ -602,7 +602,7 @@
       "owner": "ralph",
       "description": "M4 gate (Qwen3.8 Max review). Scotland and the UK table pass the real data (46,351 OAs in every input, no duplicate lookups, council scale factors 0.9967 to 1.0087) but silently tolerate bad input. Real results must not change. (1) src/SDG_scotland.py: replace the silent drop_duplicates on the OA lookup, age, disability, urban/rural and centroid tables with an assertion that OA codes are unique (raise naming offenders), add validate to every merge, raise if the stops or centroid file is missing or empty and if fewer than 99.9 % of OAs have a centroid, assert the centroid CRS is EPSG:27700, assert the mid-2011 table has one row per council, and assert every council scale factor is within 0.9 to 1.1 (log the range). (2) src/uk_table.py: assert all nation tables have the same single Year, assert Series is within {'', 'Served', 'Unserved'}, and make the breakdown sum check raise when a nation lacks a breakdown it is meant to have (a nation that never has one, such as NI urban/rural, is listed explicitly) instead of skipping it; assert the UK total equals the sum of the nations after rounding (see FIX-13).",
       "acceptance_criteria": "Synthetic-fixture tests for each assertion (duplicate OA, empty centroids, scale factor out of range, mismatched Year, lower-case Series, a missing breakdown). Real-data run: SC_results.csv and the UK table unchanged in every Value. limitations.md updated.",
-      "completed": false,
+      "completed": true,
       "priority": 6
     },
     {
