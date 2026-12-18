@@ -253,6 +253,28 @@ def extreme_las(results, n=10) -> tuple[pd.DataFrame, pd.DataFrame]:
     return highest.reset_index(drop=True), lowest.reset_index(drop=True)
 
 
+def las_outside_tolerance(results, census, tolerance=0.005) -> pd.DataFrame:
+    """Census LAs whose results population differs from the census by more than tolerance.
+
+    Columns la, nation, results_pop, census_pop, diff_pct (signed, percent). An LA with no
+    results total has NaN results_pop and diff_pct and is listed first; the rest are sorted by
+    abs(diff_pct), largest first.
+    """
+    cols = ["la", "nation", "results_pop", "census_pop", "diff_pct"]
+    totals = _la_rows(results, "", "individual")
+    out = census[["la", "nation", "census_pop"]].copy()
+    out["results_pop"] = out["la"].map(totals)
+    census_pop = out["census_pop"].astype(float)
+    out["diff_pct"] = (out["results_pop"] - census_pop) / census_pop.where(census_pop != 0) * 100
+    # a zero census count with a non-zero result has no relative difference: always flagged
+    zero_bad = (census_pop == 0) & (out["results_pop"].fillna(0) != 0)
+    flagged = out["results_pop"].isna() | zero_bad | (out["diff_pct"].abs() > tolerance * 100)
+    out = out[flagged].copy()
+    out["_key"] = out["diff_pct"].abs().fillna(float("inf"))
+    out = out.sort_values("_key", ascending=False, kind="stable")
+    return out[cols].reset_index(drop=True)
+
+
 def run_checks(results, census, tolerance=0.005) -> dict[str, list[str]]:
     checks = {
         "Population totals vs census": check_population_totals(results, census, tolerance),
@@ -300,6 +322,13 @@ def build_report(results, census, tolerance=0.005) -> str:
     nat["diff_pct"] = (nat["results_pop"] / nat["census_pop"].where(nat["census_pop"] != 0) - 1) * 100
     lines += ["", "## Population by nation", ""]
     lines += _md_table(nat, {"results_pop": ",.0f", "census_pop": ",.0f", "diff_pct": "+.3f"})
+
+    outside = las_outside_tolerance(results, census, tolerance)
+    lines += ["", f"## LAs outside tolerance ({len(outside)} of {len(census)})", ""]
+    if len(outside):
+        lines += _md_table(outside, {"results_pop": ",.0f", "census_pop": ",.0f", "diff_pct": "+.3f"})
+    else:
+        lines.append("None.")
 
     highest, lowest = extreme_las(results)
     lines += ["", "## Highest proportion served (top 10 LAs)", ""]

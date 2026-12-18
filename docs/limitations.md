@@ -450,3 +450,9 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 
 - Published counts are whole people. Only the UK table is rounded, after all calculation: Local authority counts are rounded by the largest-remainder method so that Served + Unserved = Total and the sex, age and urban/rural categories add up to their total. Nation counts are the sum of their local authorities and the UK counts the sum of the nations. Percentages are recomputed from the rounded counts. The nation result files and all internal results stay unrounded.
 - Effect: a published count can differ from the unrounded figure by under one person per local authority, and a nation or UK count by under one person per local authority summed. The UK headline percentage moves by less than 0.001 points.
+
+## Population by local authority against the 2011 census (FIX-14)
+
+- **What:** England and Wales population comes from the mid-2011 estimates. The census count is for census day (27 March 2011). Scotland is scaled to mid-2011 estimates per council, and Northern Ireland per small area. The census reference is built by `scripts/build_census_reference.py` (391 authorities).
+- **Effect:** National totals are within 0.2 % of the census, but 37 of 391 authorities differ by more than 0.5 % (36 in England and Wales, 1 in Scotland, none in Northern Ireland). The largest is Richmondshire at +2.5 %. Oxford and Cambridge are below the census (−1.1 % and −0.9 %). The cause has not been confirmed per authority. The likely reasons are the estimate date and the way estimates treat students and armed forces, which has not been checked here.
+- **Fix:** Decide whether a 0.5 % tolerance per authority is right, or whether the difference is explained in the README. The full list is in `docs/qa_report.md`.
