@@ -18,6 +18,7 @@ nav:
   - Reviews:
     - reviews/M2.md
     - reviews/M3.md
+    - reviews/M3_low_areas.md
     - reviews/M4.md
   - Known Errors in the Original Code: existing_code_errors.md
   - Developers Guide: 
