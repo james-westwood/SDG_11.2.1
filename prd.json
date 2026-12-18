@@ -612,7 +612,7 @@
       "owner": "ralph",
       "description": "M4 gate (Qwen3.8 Max review, confirmed on real data): counts are published as fractional people. 759 of 792 NI and 2,397 of 2,496 Scotland 'individual' values in the nation results, and 3,373 of 30,738 in the UK table, are not whole numbers, because the mid-2011 scaling gives non-integer people. Decide and implement a publication rule: round counts to whole people only at the output stage (keep fractions inside the calculation), recompute percentages from the rounded counts, and make the parts add up (sex, age, urban/rural, Served + Unserved = Total, nations = UK) using largest-remainder rounding within each group, or document and test a tolerance of 1 person. Apply it to the UK table, the SDG-format CSV and Excel (src/sdg_format.py) and the nation CSVs. State the rule in the README and docs/limitations.md. Do not change the unrounded internal results.",
       "acceptance_criteria": "Tests: every 'individual' Value in the UK table and the SDG-format output is an integer; Served + Unserved = Total for every row group; breakdowns sum to totals within the stated rule; nations sum to UK exactly. The UK headline percentages move by less than 0.001 points.",
-      "completed": false,
+      "completed": true,
       "priority": 6
     },
     {

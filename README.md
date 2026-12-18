@@ -175,6 +175,10 @@ The default run skips tests marked `data` and `slow`, and uses small synthetic f
 Use the memory cap for any command that reads `data/`, so an overrun kills only that process.
 Run only one real-data job at a time.
 
+## Rounding of published counts
+
+Published counts are whole people. Only the UK table is rounded, after all calculation: Local authority counts are rounded by the largest-remainder method so that Served + Unserved = Total and the sex, age and urban/rural categories add up to their total. Nation counts are the sum of their local authorities and the UK counts the sum of the nations. Percentages are recomputed from the rounded counts. The nation result files and all internal results stay unrounded. See [docs/limitations.md](docs/limitations.md).
+
 ## Documentation
 
 The docs are built with mkdocs: `.venv/bin/python -m mkdocs build --strict` (needs `mkdocs`, `mkdocstrings` and
