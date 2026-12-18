@@ -66,6 +66,45 @@ Each step skips files that already exist, so it is safe to re-run. Some inputs n
 have no stable link (the rail timetable, and the Scotland census files and
 boundaries). These are listed with where to get them in [data_sources.md](data_sources.md).
 
+## Data vintage
+
+Every input that feeds the calculation, with its vintage. The population, boundaries and centroids are 2011. The stops and timetables (NaPTAN, RJTTF045, BODS and Translink) are December 2026 or close to it, and no 2011 version of them exists. The results are therefore 2011 people on today's network, not 2011 access.
+
+| Path | Source | Year or date | Is there a 2011 version? |
+|---|---|---|---|
+| `data/stops/` | DfT NaPTAN API | December 2026 snapshot (refreshed if older than 7 days) | No. NaPTAN keeps no public 2011 snapshot; not checked whether archived 2011 extracts exist |
+| `data/england_bus_timetable/` | DfT Bus Open Data Service (BODS) GTFS, whole of Great Britain | Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
+| `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS OA boundaries EW | December 2011 boundaries | Yes, this is the 2011 version |
+| `data/RUC11_OA11_EW.csv` | ONS Rural Urban Classification of OAs, EW | 2011 classification | Yes, this is the 2011 version |
+| `data/disability_status/nomis_QS303.csv` | Nomis, Census 2011 QS303EW | Census 2011 | Yes, this is the 2011 version |
+| `data/pop_weighted_centroids/2011/*.shp` | ONS OA population weighted centroids | December 2011 | Yes, this is the 2011 version |
+| `data/LA_shp/2011/LAD_Dec_2011_EW_BGC.shp` | ONS LAD boundaries EW | December 2011 | Yes, this is the 2011 version |
+| `data/LA_shp/2021/LAD_Dec_2021_UK_BGC.shp` | ONS LAD boundaries UK | December 2021 (used for Northern Ireland local authorities) | A 2011 version exists for England and Wales only; not checked for Northern Ireland |
+| `data/oa_la_mapping/2011/OA11_LSOA11_MSOA11_LAD11_EW_LU.csv` | ONS OA to LAD lookup, EW | December 2011 | Yes, this is the 2011 version |
+| `data/population_estimates/2002-2012/*.xls` | ONS OA population estimates mid-2002 to mid-2012 | Mid-2011 column used | Yes, this is the 2011 version |
+| `data/ni_raw/census-2011-ks101ni.xlsx` | NISRA Census 2011 KS101NI | Census 2011 | Yes, this is the 2011 version |
+| `data/census-2011-qs103ni.xlsx` | NISRA Census 2011 QS103NI | Census 2011 | Yes, this is the 2011 version |
+| `data/ni_raw/census-2011-qs303ni.xlsx` | NISRA Census 2011 QS303NI | Census 2011 | Yes, this is the 2011 version |
+| `data/ni_raw/SAPE20-SA-Totals.xlsx` | NISRA small area population estimates | Year 2011 is the population base; the file was published later | Yes, the 2011 figures are used |
+| `data/ni_raw/11DC_Lookup_1_0.xls` | NISRA SA2011 to LGD lookup | 2011 small areas, 2014 LGDs | Small areas are 2011; LGD names are 2014 |
+| `data/ni_raw/SA2011_shapefile/SA2011.shp` | NISRA SA2011 shapefile | 2011 small areas (geographically weighted centroids) | Yes, this is the 2011 version |
+| `data/stops/NI/bus_stops_ni.csv` | OpenDataNI, Translink bus stop list | Current, not 2011 (date of the list unknown) | No 2011 version known |
+| `data/stops/NI/train_stops_ni.csv` | OpenDataNI, Translink stations | Current, not 2011 (date of the list unknown) | No 2011 version known |
+| `data/ni_timetable/raw/combined-ulsterbus-and-goldliner-txc-11th-nov-26.zip` | OpenDataNI, Translink Ulsterbus and Goldliner TransXChange | 12 November 2026 file, runs to 30 June 2027 | No 2011 version known |
+| `data/ni_timetable/raw/metro-and-glider-txc-11th-nov-26.zip` | OpenDataNI, Translink Metro and Glider TransXChange | 12 November 2026 file, runs to 30 June 2027 | No 2011 version known |
+| `data/ni_timetable/raw/nir-and-enterprise-10-sept-26.zip` | OpenDataNI, Translink NI Railways and Enterprise TransXChange | 10 September 2026 file, runs to 13 December 2026 | No 2011 version known |
+| `data/england_train_timetable/RJTTF*MSN.txt` | Rail Delivery Group timetable (Rail Data Marketplace) | Release RJTTF045, generated 8 December 2026 | No. Rail data is public from 2018 |
+| `data/england_train_timetable/RJTTF*MCA.txt` | Rail Delivery Group timetable (Rail Data Marketplace) | Release RJTTF045, generated 8 December 2026 | No. Rail data is public from 2018 |
+| `data/england_train_timetable/station_locations.csv` | NaPTAN rail stations (CRS codes and coordinates) | December 2026 NaPTAN snapshot | No 2011 version used |
+| `data/KS101SC.csv` | Scotland's Census 2011, KS101SC | Census 2011 | Yes, this is the 2011 version |
+| `data/QS103_scotland_age.csv` | Scotland's Census 2011, QS103SC | Census 2011 | Yes, this is the 2011 version |
+| `data/disability_status/QS303_scotland.csv` | Scotland's Census 2011, QS303SC | Census 2011 | Yes, this is the 2011 version |
+| `data/urban_rural/scotland/oa2011_urban_rural_2013_2014.csv` | Scottish Government Urban Rural Classification | 2013-2014 classification on 2011 OAs | Not a 2011 classification; 2013-2014 is the version used |
+| `data/pop_weighted_centroids/scotland/2011/OutputArea2011_PWC.shp` | NRS 2011 OA population weighted centroids | 2011 | Yes, this is the 2011 version |
+| `data/oa_la_mapping/scotland/2011/indexes/OA_TO_HIGHER_AREAS.csv` | NRS 2011 Census Indexes, OA to council area | 2011 codes | Yes, this is the 2011 version |
+| `data/oa_la_mapping/scotland/2011/indexes/COUNCIL AREA 2011 LOOKUP.csv` | NRS 2011 Census Indexes, council names | 2011 codes | Yes, this is the 2011 version |
+| `data/population_estimates/scotland/nrs-mye-time-series.xlsx` | NRS mid-year estimates time series (Table 1, 2011) | Published 14 July 2026; the 2011 figures were revised after Census 2022 | Yes, the 2011 figures are used (revised) |
+
 ## Running the pipeline
 
 Create the environment, then run `src/main.py` from the repository root:

@@ -25,13 +25,16 @@ and ``indicator_11-2-1.xlsx`` (same content, sheet 1).
                    "Sex", "Age", "Disability status", "Urban or rural",
                    "Observation status", "Value"]
     to_sdg_format(uk_df) -> DataFrame   (uk_df = uk_table output)
-    main(input, outdir) -> None         writes indicator_11-2-1.csv and .xlsx
+    main(input, outdir, notes=None) -> None   writes indicator_11-2-1.csv and .xlsx, a Notes
+                                        sheet in the xlsx and a sidecar .txt (caveat + notes)
 """
 import argparse
 import logging
 import os
 
 import pandas as pd
+
+import data_vintage
 
 logger = logging.getLogger(__name__)
 
@@ -78,15 +81,24 @@ def to_sdg_format(uk_df):
     return out[SDG_COLUMNS].reset_index(drop=True)
 
 
-def main(input, outdir):
-    """Read the UK table CSV and write the SDG CSV and Excel files to outdir."""
+def main(input, outdir, notes=None):
+    """Read the UK table CSV and write the SDG CSV and Excel files to outdir.
+
+    The caveat and ``notes`` (extra lines) go to a Notes sheet and a sidecar .txt; the CSV
+    columns and Values are unchanged.
+    """
     uk_df = pd.read_csv(input, dtype=str, keep_default_na=False)
     out = to_sdg_format(uk_df)
     os.makedirs(outdir, exist_ok=True)
     csv_path = os.path.join(outdir, BASENAME + ".csv")
     xlsx_path = os.path.join(outdir, BASENAME + ".xlsx")
     out.to_csv(csv_path, index=False)
-    out.to_excel(xlsx_path, index=False)
+    lines = [data_vintage.CAVEAT] + [n for n in (notes or []) if n != data_vintage.CAVEAT]
+    with pd.ExcelWriter(xlsx_path) as writer:
+        out.to_excel(writer, index=False)
+        pd.DataFrame({"Notes": lines}).to_excel(writer, sheet_name="Notes", index=False)
+    with open(os.path.join(outdir, BASENAME + "_notes.txt"), "w") as f:
+        f.write("\n".join(lines) + "\n")
     logger.info("Wrote %d rows to %s and %s", len(out), csv_path, xlsx_path)
 
 
@@ -100,4 +112,4 @@ def _parse_args(argv=None):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     args = _parse_args()
-    main(args.input, args.outdir)
+    main(args.input, args.outdir, notes=data_vintage.gather_notes())
