@@ -319,7 +319,7 @@
       "epic": "M3 review",
       "title": "investigate_low_areas",
       "owner": "ralph",
-      "description": "M3 gate: several LAs are very low under the filter and not explained by the 06:00 hour (South Kesteven 13.2 %, contains Grantham; South Northamptonshire 5.4 %; Cotswold 11.5 %). For South Kesteven: list Grantham's NaPTAN stops, their departures per hour on 2026-12-16 from BODS, and which hours fail; check whether operators are missing from BODS for the area, whether stop_ids fail to match NaPTAN ATCOCodes, and whether rail (Grantham station, 1 km) is in the rail output. Report only; any code change becomes its own task; any method question goes to the user.",
+      "description": "M3 gate: several LAs are very low under the filter and not explained by the 06:00 hour (South Kesteven 13.2 %, contains Grantham; South Northamptonshire 5.4 %; Cotswold 11.5 %). For South Kesteven: list Grantham's NaPTAN stops, their departures per hour on 2026-12-16 from BODS, and which hours fail; check whether operators are missing from BODS for the area, whether stop_ids fail to match NaPTAN ATCOCodes, and whether rail (Grantham station, 1 km) is in the rail output. Report only; any code change becomes its own task; any method question goes to the user. M4 gate additions (2026-12-18): (a) break down the 32 % of bus trips with no stop_times rows (146,000 trips) by operator and ATCO area, and state whether the loss is concentrated where served % is lowest; (b) compare NI with the rural parts of England and Wales and Scotland: served % on the 2026-12-18 run is E&W rural 21.79 %, Scotland rural 28.76 %, E&W urban 80.57 %, Scotland urban 84.65 %, NI overall 35.05 %, so NI is not out of line, but NI has no urban/rural split; (c) sensitivity of NI to its geographic (not population-weighted) small area centroids; NI has about 4,500 small areas of about 400 people.",
       "acceptance_criteria": "docs/reviews/M3_low_areas.md with the per-hour table for Grantham and two other low LAs, the cause for each, and proposed tasks or user questions.",
       "completed": false,
       "priority": 7,
@@ -417,7 +417,12 @@
         "TASK-18",
         "TASK-17",
         "TASK-24",
-        "TASK-R2"
+        "TASK-R2",
+        "FIX-11",
+        "FIX-12",
+        "FIX-13",
+        "FIX-14",
+        "FIX-15"
       ],
       "note": " DECISION (user, 2026-12-12): v1.0 headline is the ONS-style method; README must report the unfiltered figure beside it and state plainly how both differ from the UN core method (network distance, urban areas, trams 500 m, no frequency filter); UN method follows in v1.1 (TASK-23)."
     },
@@ -561,7 +566,7 @@
       "epic": "Release",
       "title": "data_vintage_and_caveats",
       "owner": "ralph",
-      "description": "User request 2026-12-18: the figures are 2011 population against a 2026 network, and that must be impossible to miss. (1) Add a 'Data vintage' table to docs/limitations.md and README.md: every input, its source, its year (2011 census/mid-2011 estimate, 2011 boundaries and centroids; NaPTAN December 2026; rail release RJTTF045 December 2026; BODS GTFS download date; Translink TransXChange date) and whether a 2011 version exists. (2) Add a 2011-population / current-network caveat to docs/index.md. (3) Carry the caveat in the outputs: a footnote/comment in the SDG-format CSV and Excel (src/sdg_format.py; use the SDG data team's comment/footnote column if the format has one, else a Notes sheet and a sidecar README txt) and a sidecar note beside SDG_11.2.1_UK_2011.csv. (4) State that the BODS feed is not pinned: two downloads on 2026-12-11 and 2026-12-12 moved England and Wales from 70.05 % to 69.72 % with no code change; record the download date and feed size in the output notes. Do not change any figure or method.",
+      "description": "User request 2026-12-18: the figures are 2011 population against a 2026 network, and that must be impossible to miss. (1) Add a 'Data vintage' table to docs/limitations.md and README.md: every input, its source, its year (2011 census/mid-2011 estimate, 2011 boundaries and centroids; NaPTAN December 2026; rail release RJTTF045 December 2026; BODS GTFS download date; Translink TransXChange date) and whether a 2011 version exists. (2) Add a 2011-population / current-network caveat to docs/index.md. (3) Carry the caveat in the outputs: a footnote/comment in the SDG-format CSV and Excel (src/sdg_format.py; use the SDG data team's comment/footnote column if the format has one, else a Notes sheet and a sidecar README txt) and a sidecar note beside SDG_11.2.1_UK_2011.csv. (4) State that the BODS feed is not pinned: two downloads on 2026-12-11 and 2026-12-12 moved England and Wales from 70.05 % to 69.72 % with no code change; record the download date and feed size in the output notes. Do not change any figure or method. M4 gate additions (2026-12-18): also (5) record the SHA-256 and download date of the BODS zip and the Translink and NIR zips in the output notes; (6) list the test date used per nation (England and Wales, Scotland 2026-12-16; NI bus 2026-12-16; NI rail 2026-12-02); (7) replace the stale 'UK breakdown rows' entry in docs/limitations.md and explain that the UK urban/rural rows are blank because NI has no urban/rural classification; (8) add a limitation that urban/rural means different things in Scotland (Scottish 2-fold, settlements of 3,000 people or more are urban) and in England and Wales (ONS 2011 rural-urban classification, 10,000), so the two cannot be compared directly.",
       "acceptance_criteria": "Tests: sdg_format output contains the caveat text in the CSV sidecar and the Excel Notes sheet; the vintage table lists every path in data_sources.md that feeds the calculation (test compares the two). mkdocs build --strict passes. limitations.md has the unpinned-feed entry.",
       "completed": false,
       "priority": 17
@@ -576,6 +581,61 @@
       "acceptance_criteria": "docs/research_2011_inputs.md with one section per option (a) to (e), each with a verified yes/no on availability and, for (c) and (d), measured counts. limitations.md updated with the measured effect. Follow-up tasks proposed in the PR body; the user decides which, if any, go into v1.0.",
       "completed": false,
       "priority": 17
+    },
+    {
+      "id": "FIX-11",
+      "milestone": "M4",
+      "epic": "Northern Ireland",
+      "title": "ni_transxchange_guard_rails",
+      "owner": "ralph",
+      "description": "M4 gate (Qwen3.8 Max review, 2026-12-18, docs/reviews/M4.md). The NI stop logic is right on the real data (every probe measured zero silent loss) but nothing would stop a future run publishing a broken NI figure. Add guards; real-data outputs must stay identical (1,487 bus / 86 rail highly serviced stops). (1) src/time_table/transxchange.py: raise if any input file yields 0 running journeys on its date, if the rail frame is empty, or if more than max_unlocated (config, default 0.5 %) of highly serviced refs have no location; record a rail join_coverage row like the bus one; count and log VehicleJourneys skipped for an unknown ServiceRef or JourneyPatternRef, and journey patterns whose JourneyPatternSectionRef is missing. (2) _offsets: when the same stop's dwell is given both as To/WaitTime of one link and From/WaitTime of the next, count it once (the larger), with a test; the real files never do this (From/WaitTime is never set), so results do not change. (3) _find_xml: extract each zip into xml/<zip stem>/ and overwrite, so a new download can never reuse a stale or same-named file. (4) read bus_stops_ni.csv with dtype={'PTI_REF_GIS': str}. (5) After the transform to EPSG:27700 assert NI-appropriate bounds (Easting 20,000 to 200,000, Northing 380,000 to 620,000; NI extrapolated onto the British grid, Derry is about E 33,000) and fail otherwise. (6) src/SDG_northern_ireland.py: raise instead of coercing to NaN when a census count is not numeric (read_ni_usual_pop), log how many bus rows lose coordinates, assert disab_not_ltd >= 0.",
+      "acceptance_criteria": "Tests with synthetic XML fixtures for each guard (zero-journey file, empty rail frame, unlocated refs over the limit, doubled dwell counted once, two zips with the same member name, out-of-bounds coordinate, non-numeric census cell). A real-data run produces ni_bus_highly_serviced_stops.feather (1,487 rows) and ni_train_highly_serviced_stops.feather (86 rows) identical to the 2026-12-12 files. limitations.md updated.",
+      "completed": false,
+      "priority": 6
+    },
+    {
+      "id": "FIX-12",
+      "milestone": "M4",
+      "epic": "Scotland",
+      "title": "scotland_and_uk_table_guard_rails",
+      "owner": "ralph",
+      "description": "M4 gate (Qwen3.8 Max review). Scotland and the UK table pass the real data (46,351 OAs in every input, no duplicate lookups, council scale factors 0.9967 to 1.0087) but silently tolerate bad input. Real results must not change. (1) src/SDG_scotland.py: replace the silent drop_duplicates on the OA lookup, age, disability, urban/rural and centroid tables with an assertion that OA codes are unique (raise naming offenders), add validate to every merge, raise if the stops or centroid file is missing or empty and if fewer than 99.9 % of OAs have a centroid, assert the centroid CRS is EPSG:27700, assert the mid-2011 table has one row per council, and assert every council scale factor is within 0.9 to 1.1 (log the range). (2) src/uk_table.py: assert all nation tables have the same single Year, assert Series is within {'', 'Served', 'Unserved'}, and make the breakdown sum check raise when a nation lacks a breakdown it is meant to have (a nation that never has one, such as NI urban/rural, is listed explicitly) instead of skipping it; assert the UK total equals the sum of the nations after rounding (see FIX-13).",
+      "acceptance_criteria": "Synthetic-fixture tests for each assertion (duplicate OA, empty centroids, scale factor out of range, mismatched Year, lower-case Series, a missing breakdown). Real-data run: SC_results.csv and the UK table unchanged in every Value. limitations.md updated.",
+      "completed": false,
+      "priority": 6
+    },
+    {
+      "id": "FIX-13",
+      "milestone": "M4",
+      "epic": "Output",
+      "title": "round_published_counts",
+      "owner": "ralph",
+      "description": "M4 gate (Qwen3.8 Max review, confirmed on real data): counts are published as fractional people. 759 of 792 NI and 2,397 of 2,496 Scotland 'individual' values in the nation results, and 3,373 of 30,738 in the UK table, are not whole numbers, because the mid-2011 scaling gives non-integer people. Decide and implement a publication rule: round counts to whole people only at the output stage (keep fractions inside the calculation), recompute percentages from the rounded counts, and make the parts add up (sex, age, urban/rural, Served + Unserved = Total, nations = UK) using largest-remainder rounding within each group, or document and test a tolerance of 1 person. Apply it to the UK table, the SDG-format CSV and Excel (src/sdg_format.py) and the nation CSVs. State the rule in the README and docs/limitations.md. Do not change the unrounded internal results.",
+      "acceptance_criteria": "Tests: every 'individual' Value in the UK table and the SDG-format output is an integer; Served + Unserved = Total for every row group; breakdowns sum to totals within the stated rule; nations sum to UK exactly. The UK headline percentages move by less than 0.001 points.",
+      "completed": false,
+      "priority": 6
+    },
+    {
+      "id": "FIX-14",
+      "milestone": "M4",
+      "epic": "QA",
+      "title": "per_la_census_reference_all_nations",
+      "owner": "ralph",
+      "description": "M4 gate (Qwen3.8 Max review). The per-local-authority census check (scripts/qa_checks.py --census) needs a census reference CSV (la, nation, census_pop) that is not in the repo, so it has not been run for Scotland or Northern Ireland, and nation totals match the census by construction after the mid-2011 scaling. Add scripts/build_census_reference.py that builds the reference for England and Wales (data/nomis_QS303.csv), Scotland's 32 councils (data/QS303_scotland.csv) and Northern Ireland's 11 districts (data/ni_raw census-2011-ks101ni.xlsx), usual-resident census counts under the same LA names the results use. Run qa_checks per LA for all nations, record the real-data result in docs/qa_report.md, and report every LA outside 0.5 % with the cause (mid-2011 estimate vs census day, boundary or name mismatch).",
+      "acceptance_criteria": "Script tested on fixtures; every LA in the UK table has a reference row (a test lists any without); docs/qa_report.md shows the per-LA result for all three nations; the 36 England and Wales authorities already known to exceed 0.5 % are explained or the tolerance decision is passed to the user.",
+      "completed": false,
+      "priority": 6
+    },
+    {
+      "id": "FIX-15",
+      "milestone": "M4",
+      "epic": "Release",
+      "title": "main_runs_all_nations_and_uk_table",
+      "owner": "ralph",
+      "description": "M4 gate (Qwen3.8 Max review, confirmed): config.yaml has countries: ['eng_wales'] with the comment 'NI is not yet', so a clean clone running python src/main.py gets England and Wales only; the Scotland, NI and UK figures need hand-run extras. ROADMAP finish point 1 asks for one documented command. Set countries to all three, delete the stale comment, make src/main.py run src/uk_table.py and src/sdg_format.py after the nations (skipping with the existing stale-output logic), and make the README run section match. Also make main.py print the output paths. Keep the --countries override.",
+      "acceptance_criteria": "Test with stubbed stages: main.py with default config runs the three nations then uk_table then sdg_format in order and skips up-to-date stages; README run order matches. A real-data run of python src/main.py leaves data/data_output/SDG_11.2.1_UK_2011.csv and sdg_format/ up to date.",
+      "completed": false,
+      "priority": 6
     }
   ]
 }

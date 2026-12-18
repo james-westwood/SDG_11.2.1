@@ -72,12 +72,13 @@ Issue numbers are the original ONS ones (rebuilt list in the vault note "SDG 11.
 
 E&W headline: 70.05 % served (all stops 98.07 %).
 
-### M4: Scotland and Northern Ireland (#285) (all tasks merged; gate review pending)
+### M4: Scotland and Northern Ireland (#285) (all tasks merged; gate reviewed, FIX-11 to FIX-15 open: docs/reviews/M4.md)
 
 - [x] Scotland runs for 2011: 67.81 % served (95.19 % all stops), mid-2011 base 5,299,900
 - [x] Northern Ireland runs for 2011: 35.05 % served, mid-2011 base 1,814,297
 - [x] UK-wide table combining all three (TASK-12)
-- [ ] M4 gate: `m4-end` tag, `pytest -m data`, DeepSeek adversarial review, `docs/reviews/M4.md`
+- [x] M4 gate: `m4-end` tag, `pytest -m data` (11 passed), Qwen3.8 Max adversarial review, `docs/reviews/M4.md`
+- [ ] FIX-11 to FIX-15 from the gate (guard rails, whole-person rounding, per-LA census check, `main.py` runs everything)
 
 ### M5: QA (#352, #175, #423)
 

@@ -45,7 +45,7 @@ These rules override the shared orchestrator defaults for this repo only.
    before starting the next milestone:
    1. Tag the milestone's start and end commits (`m2-start` / `m2-end`).
    2. Run `pytest -m data` and the census checks; save the real-data totals.
-   3. Use the adversarial-review skill with GLM 5.3 (`opencode/glm-5.3`, chosen over DeepSeek V4 Pro for value; James, 2026-12-18; pass the model explicitly, the skill defaults to DeepSeek) on the full
+   3. Use the adversarial-review skill with Qwen3.8 Max (`opencode/qwen3.8-max`; James, 2026-12-18: GLM 5.3 returned nothing on long packs, Kimi K3 is too expensive; pass the model explicitly). Send one small pack per file group (about 20 to 60 KB, 2 to 3 minutes each), never one large pack, and check each finding against the code and data. Run it on the full
       milestone diff (`git diff m2-start..m2-end`), ROADMAP.md's definition of the milestone,
       the method rules above, and the real-data totals. Ask it to attack the correctness of
       the indicator (wrong joins, dropped OAs, double counting, wrong buffers or CRS,
@@ -62,7 +62,7 @@ These rules override the shared orchestrator defaults for this repo only.
       (James, 2026-12-09: "it shouldn't stop until you finish version 1"). Stop only when every
       remaining ralph task is blocked by a human task.
 
-   If opencode or GLM is unavailable (no credits, error), do not substitute a Claude model:
+   If opencode or the reviewer model is unavailable (no credits, error), do not substitute a Claude model:
    record the gate as "review pending", tell James, and do not mark the milestone reviewed.
 4. **Parallel tasks in worktrees.** Independent tasks (no task needs another's output or edits
    the same files) may run in parallel, each in its own git worktree under

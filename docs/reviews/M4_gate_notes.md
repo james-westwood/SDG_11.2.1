@@ -55,3 +55,13 @@
 - Run 2: tight pack (~60 KB: SDG_scotland, SDG_northern_ireland, transxchange, uk_table, brief, totals; no E&W/data_ingest diff), timeout 1200 s. Result below.
 - Run 2 result: exit 0 but the reply was empty (only the `> build · glm-5.3` header, 62 KB pack, about 20 minutes). Two attempts, no review text.
   Per CLAUDE.md the gate is recorded as **review pending**; no Claude model was substituted.
+- 2026-12-18, James asked for another well-rated, cost-effective Chinese model if GLM cannot cope. OpenCode Zen prices (per 1M in/out):
+  kimi-k3.1-pro $2/$10 (1M ctx), qwen3.8-max $2/$6 (262k), deepseek-v4-pro $1.74/$3.48 (1M), minimax-m3 $0.30/$1.20 (512k, little coding evidence),
+  glm-5.3 $0.56/$1.76. Web rankings (aimadetools, botmonster, akitaonrails, Sept 2026 roundups) put DeepSeek, Kimi, GLM and Qwen at the top for code;
+  none benchmarks code review specifically. James vetoed running both (Kimi K3 is expensive). Chosen: qwen3.8-max, cheaper output than Kimi. Small test first (transxchange.py + brief, ~23 KB), then the rest if it returns text.
+
+## Qwen3.8 Max (2026-12-18)
+- Chosen over Kimi K3.1 Pro (output $10 vs $6 per 1M). Three runs: transxchange.py (2 min), Scotland+NI+UK table (2 min 53 s), shared diff (2 min 58 s). All returned text. Approx cost a few cents per run.
+- Triage, probes and FIX-11 to FIX-15 are in `docs/reviews/M4.md`; raw output in `docs/reviews/M4_qwen_raw.md`.
+- Probe scripts (scratchpad, not committed): ni_probe.py (NI XML structure and journeys per file), sc_probe.py (Scotland OA counts, duplicates, scale factors).
+- Still open for James: force-push of `m4-start` (origin has the old commit 961a09e; local tag now at `m3-end` 37e85cf).
