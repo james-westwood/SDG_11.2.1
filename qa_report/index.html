@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>QA Report - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "QA Report";
+        var mkdocs_page_input_path = "qa_report.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">QA Report</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#checks">Checks</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#population-totals-vs-census">Population totals vs census</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#population-by-nation">Population by nation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#las-outside-tolerance-37-of-391">LAs outside tolerance (37 of 391)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#highest-proportion-served-top-10-las">Highest proportion served (top 10 LAs)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lowest-proportion-served-bottom-10-las">Lowest proportion served (bottom 10 LAs)</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3_low_areas/">TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M4/">M4 milestone review (Scotland, Northern Ireland, UK table)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">QA Report</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/qa_report.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="sdg-1121-qa-report">SDG 11.2.1 QA report</h1>
+<p>Overall: FAIL (population tolerance 0.50%)</p>
+<h2 id="checks">Checks</h2>
+<ul>
+<li>Population totals vs census: FAIL (37)</li>
+<li>Percentages in 0-100: PASS</li>
+<li>Males + females = persons: PASS</li>
+<li>No LA missing: PASS</li>
+<li>Served + unserved = total: PASS</li>
+<li>Served percent consistent with counts: PASS</li>
+<li>Nation and UK totals sum their parts: PASS</li>
+</ul>
+<h3 id="population-totals-vs-census">Population totals vs census</h3>
+<ul>
+<li>Barking and Dagenham: results 187029 vs census 185911 (+0.601%)</li>
+<li>Cambridge: results 122725 vs census 123867 (-0.922%)</li>
+<li>Ceredigion: results 75293 vs census 75922 (-0.828%)</li>
+<li>City of London: results 7412 vs census 7375 (+0.502%)</li>
+<li>Corby: results 61607 vs census 61255 (+0.575%)</li>
+<li>East Cambridgeshire: results 84245 vs census 83818 (+0.509%)</li>
+<li>East Devon: results 133272 vs census 132457 (+0.615%)</li>
+<li>Eastleigh: results 125852 vs census 125199 (+0.522%)</li>
+<li>Exeter: results 117063 vs census 117773 (-0.603%)</li>
+<li>Hambleton: results 89602 vs census 89140 (+0.518%)</li>
+<li>Harrogate: results 158683 vs census 157869 (+0.516%)</li>
+<li>Harrow: results 240499 vs census 239056 (+0.604%)</li>
+<li>Hart: results 91662 vs census 91033 (+0.691%)</li>
+<li>Hillingdon: results 275499 vs census 273936 (+0.571%)</li>
+<li>Isles of Scilly: results 2224 vs census 2203 (+0.953%)</li>
+<li>Newham: results 310460 vs census 307984 (+0.804%)</li>
+<li>North Dorset: results 69002 vs census 68583 (+0.611%)</li>
+<li>North Kesteven: results 108518 vs census 107766 (+0.698%)</li>
+<li>Nottingham: results 303899 vs census 305680 (-0.583%)</li>
+<li>Oxford: results 150245 vs census 151906 (-1.093%)</li>
+<li>Redbridge: results 281395 vs census 278970 (+0.869%)</li>
+<li>Richmondshire: results 53287 vs census 51965 (+2.544%)</li>
+<li>Rushmoor: results 94354 vs census 93807 (+0.583%)</li>
+<li>Rutland: results 37581 vs census 37369 (+0.567%)</li>
+<li>South Cambridgeshire: results 149842 vs census 148755 (+0.731%)</li>
+<li>South Hams: results 83563 vs census 83140 (+0.509%)</li>
+<li>South Oxfordshire: results 134961 vs census 134257 (+0.524%)</li>
+<li>South Somerset: results 162113 vs census 161243 (+0.540%)</li>
+<li>Sutton: results 191123 vs census 190146 (+0.514%)</li>
+<li>Three Rivers: results 87921 vs census 87317 (+0.692%)</li>
+<li>Tower Hamlets: results 256012 vs census 254096 (+0.754%)</li>
+<li>Uttlesford: results 80032 vs census 79443 (+0.741%)</li>
+<li>Vale of White Horse: results 121891 vs census 120988 (+0.746%)</li>
+<li>Waltham Forest: results 259742 vs census 258249 (+0.578%)</li>
+<li>West Oxfordshire: results 105442 vs census 104779 (+0.633%)</li>
+<li>Wiltshire: results 474319 vs census 470981 (+0.709%)</li>
+<li>Argyll and Bute: results 88930 vs census 88166 (+0.867%)</li>
+</ul>
+<h2 id="population-by-nation">Population by nation</h2>
+<table>
+<thead>
+<tr>
+<th>nation</th>
+<th>results_pop</th>
+<th>census_pop</th>
+<th>diff_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>England and Wales</td>
+<td>56,170,927</td>
+<td>56,075,912</td>
+<td>+0.169</td>
+</tr>
+<tr>
+<td>Northern Ireland</td>
+<td>1,814,297</td>
+<td>1,810,863</td>
+<td>+0.190</td>
+</tr>
+<tr>
+<td>Scotland</td>
+<td>5,299,900</td>
+<td>5,295,403</td>
+<td>+0.085</td>
+</tr>
+</tbody>
+</table>
+<h2 id="las-outside-tolerance-37-of-391">LAs outside tolerance (37 of 391)</h2>
+<table>
+<thead>
+<tr>
+<th>la</th>
+<th>nation</th>
+<th>results_pop</th>
+<th>census_pop</th>
+<th>diff_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Richmondshire</td>
+<td>England and Wales</td>
+<td>53,287</td>
+<td>51,965</td>
+<td>+2.544</td>
+</tr>
+<tr>
+<td>Oxford</td>
+<td>England and Wales</td>
+<td>150,245</td>
+<td>151,906</td>
+<td>-1.093</td>
+</tr>
+<tr>
+<td>Isles of Scilly</td>
+<td>England and Wales</td>
+<td>2,224</td>
+<td>2,203</td>
+<td>+0.953</td>
+</tr>
+<tr>
+<td>Cambridge</td>
+<td>England and Wales</td>
+<td>122,725</td>
+<td>123,867</td>
+<td>-0.922</td>
+</tr>
+<tr>
+<td>Redbridge</td>
+<td>England and Wales</td>
+<td>281,395</td>
+<td>278,970</td>
+<td>+0.869</td>
+</tr>
+<tr>
+<td>Argyll and Bute</td>
+<td>Scotland</td>
+<td>88,930</td>
+<td>88,166</td>
+<td>+0.867</td>
+</tr>
+<tr>
+<td>Ceredigion</td>
+<td>England and Wales</td>
+<td>75,293</td>
+<td>75,922</td>
+<td>-0.828</td>
+</tr>
+<tr>
+<td>Newham</td>
+<td>England and Wales</td>
+<td>310,460</td>
+<td>307,984</td>
+<td>+0.804</td>
+</tr>
+<tr>
+<td>Tower Hamlets</td>
+<td>England and Wales</td>
+<td>256,012</td>
+<td>254,096</td>
+<td>+0.754</td>
+</tr>
+<tr>
+<td>Vale of White Horse</td>
+<td>England and Wales</td>
+<td>121,891</td>
+<td>120,988</td>
+<td>+0.746</td>
+</tr>
+<tr>
+<td>Uttlesford</td>
+<td>England and Wales</td>
+<td>80,032</td>
+<td>79,443</td>
+<td>+0.741</td>
+</tr>
+<tr>
+<td>South Cambridgeshire</td>
+<td>England and Wales</td>
+<td>149,842</td>
+<td>148,755</td>
+<td>+0.731</td>
+</tr>
+<tr>
+<td>Wiltshire</td>
+<td>England and Wales</td>
+<td>474,319</td>
+<td>470,981</td>
+<td>+0.709</td>
+</tr>
+<tr>
+<td>North Kesteven</td>
+<td>England and Wales</td>
+<td>108,518</td>
+<td>107,766</td>
+<td>+0.698</td>
+</tr>
+<tr>
+<td>Three Rivers</td>
+<td>England and Wales</td>
+<td>87,921</td>
+<td>87,317</td>
+<td>+0.692</td>
+</tr>
+<tr>
+<td>Hart</td>
+<td>England and Wales</td>
+<td>91,662</td>
+<td>91,033</td>
+<td>+0.691</td>
+</tr>
+<tr>
+<td>West Oxfordshire</td>
+<td>England and Wales</td>
+<td>105,442</td>
+<td>104,779</td>
+<td>+0.633</td>
+</tr>
+<tr>
+<td>East Devon</td>
+<td>England and Wales</td>
+<td>133,272</td>
+<td>132,457</td>
+<td>+0.615</td>
+</tr>
+<tr>
+<td>North Dorset</td>
+<td>England and Wales</td>
+<td>69,002</td>
+<td>68,583</td>
+<td>+0.611</td>
+</tr>
+<tr>
+<td>Harrow</td>
+<td>England and Wales</td>
+<td>240,499</td>
+<td>239,056</td>
+<td>+0.604</td>
+</tr>
+<tr>
+<td>Exeter</td>
+<td>England and Wales</td>
+<td>117,063</td>
+<td>117,773</td>
+<td>-0.603</td>
+</tr>
+<tr>
+<td>Barking and Dagenham</td>
+<td>England and Wales</td>
+<td>187,029</td>
+<td>185,911</td>
+<td>+0.601</td>
+</tr>
+<tr>
+<td>Rushmoor</td>
+<td>England and Wales</td>
+<td>94,354</td>
+<td>93,807</td>
+<td>+0.583</td>
+</tr>
+<tr>
+<td>Nottingham</td>
+<td>England and Wales</td>
+<td>303,899</td>
+<td>305,680</td>
+<td>-0.583</td>
+</tr>
+<tr>
+<td>Waltham Forest</td>
+<td>England and Wales</td>
+<td>259,742</td>
+<td>258,249</td>
+<td>+0.578</td>
+</tr>
+<tr>
+<td>Corby</td>
+<td>England and Wales</td>
+<td>61,607</td>
+<td>61,255</td>
+<td>+0.575</td>
+</tr>
+<tr>
+<td>Hillingdon</td>
+<td>England and Wales</td>
+<td>275,499</td>
+<td>273,936</td>
+<td>+0.571</td>
+</tr>
+<tr>
+<td>Rutland</td>
+<td>England and Wales</td>
+<td>37,581</td>
+<td>37,369</td>
+<td>+0.567</td>
+</tr>
+<tr>
+<td>South Somerset</td>
+<td>England and Wales</td>
+<td>162,113</td>
+<td>161,243</td>
+<td>+0.540</td>
+</tr>
+<tr>
+<td>South Oxfordshire</td>
+<td>England and Wales</td>
+<td>134,961</td>
+<td>134,257</td>
+<td>+0.524</td>
+</tr>
+<tr>
+<td>Eastleigh</td>
+<td>England and Wales</td>
+<td>125,852</td>
+<td>125,199</td>
+<td>+0.522</td>
+</tr>
+<tr>
+<td>Hambleton</td>
+<td>England and Wales</td>
+<td>89,602</td>
+<td>89,140</td>
+<td>+0.518</td>
+</tr>
+<tr>
+<td>Harrogate</td>
+<td>England and Wales</td>
+<td>158,683</td>
+<td>157,869</td>
+<td>+0.516</td>
+</tr>
+<tr>
+<td>Sutton</td>
+<td>England and Wales</td>
+<td>191,123</td>
+<td>190,146</td>
+<td>+0.514</td>
+</tr>
+<tr>
+<td>East Cambridgeshire</td>
+<td>England and Wales</td>
+<td>84,245</td>
+<td>83,818</td>
+<td>+0.509</td>
+</tr>
+<tr>
+<td>South Hams</td>
+<td>England and Wales</td>
+<td>83,563</td>
+<td>83,140</td>
+<td>+0.509</td>
+</tr>
+<tr>
+<td>City of London</td>
+<td>England and Wales</td>
+<td>7,412</td>
+<td>7,375</td>
+<td>+0.502</td>
+</tr>
+</tbody>
+</table>
+<h2 id="highest-proportion-served-top-10-las">Highest proportion served (top 10 LAs)</h2>
+<table>
+<thead>
+<tr>
+<th>la</th>
+<th>percent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Barking and Dagenham</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Camden</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>City of London</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Hackney</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Hammersmith and Fulham</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Haringey</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Islington</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Kensington and Chelsea</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Kingston upon Thames</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Lambeth</td>
+<td>100.00</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lowest-proportion-served-bottom-10-las">Lowest proportion served (bottom 10 LAs)</h2>
+<table>
+<thead>
+<tr>
+<th>la</th>
+<th>percent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comhairle nan Eilean Siar</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Isles of Scilly</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Shetland Islands</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Fermanagh and Omagh</td>
+<td>3.51</td>
+</tr>
+<tr>
+<td>Mid Ulster</td>
+<td>4.31</td>
+</tr>
+<tr>
+<td>South Northamptonshire</td>
+<td>4.87</td>
+</tr>
+<tr>
+<td>Newry, Mourne and Down</td>
+<td>5.86</td>
+</tr>
+<tr>
+<td>Powys</td>
+<td>7.55</td>
+</tr>
+<tr>
+<td>Torridge</td>
+<td>9.51</td>
+</tr>
+<tr>
+<td>Cotswold</td>
+<td>10.87</td>
+</tr>
+</tbody>
+</table>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../comparison_to_EU_method/" class="btn btn-neutral float-left" title="EU and UK Methodology Comparison"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../limitations/" class="btn btn-neutral float-right" title="Limitations">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../comparison_to_EU_method/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../limitations/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
