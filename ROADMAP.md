@@ -86,6 +86,8 @@ E&W headline: 70.05 % served (all stops 98.07 %).
 - [ ] Investigate the low-served areas (TASK-18)
 - [ ] Profile the bus step and move it to DuckDB (TASK-17)
 - [ ] Tram capacity research (TASK-R1)
+- [ ] Data vintage table and 2011 caveat in docs and outputs (TASK-24)
+- [ ] Research closer-to-2011 stop and station inputs (TASK-R2)
 - [ ] Manual spot check of a handful of OAs on a map (TASK-H3, James)
 - [ ] Compare with the EU/UN methods and explain differences (#175)
 

@@ -415,7 +415,9 @@
         "FIX-09",
         "TASK-20",
         "TASK-18",
-        "TASK-17"
+        "TASK-17",
+        "TASK-24",
+        "TASK-R2"
       ],
       "note": " DECISION (user, 2026-12-12): v1.0 headline is the ONS-style method; README must report the unfiltered figure beside it and state plainly how both differ from the UN core method (network distance, urban areas, trams 500 m, no frequency filter); UN method follows in v1.1 (TASK-23)."
     },
@@ -552,6 +554,28 @@
       "completed": false,
       "priority": 20,
       "note": "Post-v1.0. UN metadata saved in docs/reference."
+    },
+    {
+      "id": "TASK-24",
+      "milestone": "M5",
+      "epic": "Release",
+      "title": "data_vintage_and_caveats",
+      "owner": "ralph",
+      "description": "User request 2026-12-18: the figures are 2011 population against a 2026 network, and that must be impossible to miss. (1) Add a 'Data vintage' table to docs/limitations.md and README.md: every input, its source, its year (2011 census/mid-2011 estimate, 2011 boundaries and centroids; NaPTAN December 2026; rail release RJTTF045 December 2026; BODS GTFS download date; Translink TransXChange date) and whether a 2011 version exists. (2) Add a 2011-population / current-network caveat to docs/index.md. (3) Carry the caveat in the outputs: a footnote/comment in the SDG-format CSV and Excel (src/sdg_format.py; use the SDG data team's comment/footnote column if the format has one, else a Notes sheet and a sidecar README txt) and a sidecar note beside SDG_11.2.1_UK_2011.csv. (4) State that the BODS feed is not pinned: two downloads on 2026-12-11 and 2026-12-12 moved England and Wales from 70.05 % to 69.72 % with no code change; record the download date and feed size in the output notes. Do not change any figure or method.",
+      "acceptance_criteria": "Tests: sdg_format output contains the caveat text in the CSV sidecar and the Excel Notes sheet; the vintage table lists every path in data_sources.md that feeds the calculation (test compares the two). mkdocs build --strict passes. limitations.md has the unpinned-feed entry.",
+      "completed": false,
+      "priority": 17
+    },
+    {
+      "id": "TASK-R2",
+      "milestone": "M5",
+      "epic": "QA",
+      "title": "closer_to_2011_inputs_research",
+      "owner": "ralph",
+      "description": "User request 2026-12-18: get as much genuine 2011 data as possible for v1.0 and state clearly where it was not available. Research only; no method change without the user. Check and record in docs/research_2011_inputs.md, with URLs, licence and what was actually downloadable: (a) DfT NPTDR (National Public Transport Data Repository) October snapshots up to about 2011: is it still downloadable, what format, does it cover GB stops and timetables; (b) Internet Archive / data.gov.uk archived NaPTAN and bus timetable files from 2010-2012; (c) the raw NaPTAN download carries CreationDateTime and ModificationDateTime per stop, but the processed Stops.feather drops them: count how many active stops were created after 2011-12-31 by type, and how that would move the served % if they were dropped (sensitivity only, run under the memory cap); (d) a 2011 station list (ORR station usage estimates 2011-12, Network Rail) and how many of the 2,183 rail stations in the highly serviced file were not open in 2011; (e) any 2011 rail timetable archive. For each option give: availability, effort, expected effect, and a recommendation. Anything that works becomes a proposed follow-up task, not implemented here.",
+      "acceptance_criteria": "docs/research_2011_inputs.md with one section per option (a) to (e), each with a verified yes/no on availability and, for (c) and (d), measured counts. limitations.md updated with the measured effect. Follow-up tasks proposed in the PR body; the user decides which, if any, go into v1.0.",
+      "completed": false,
+      "priority": 17
     }
   ]
 }
