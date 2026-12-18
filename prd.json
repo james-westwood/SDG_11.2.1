@@ -634,7 +634,7 @@
       "owner": "ralph",
       "description": "M4 gate (Qwen3.8 Max review, confirmed): config.yaml has countries: ['eng_wales'] with the comment 'NI is not yet', so a clean clone running python src/main.py gets England and Wales only; the Scotland, NI and UK figures need hand-run extras. ROADMAP finish point 1 asks for one documented command. Set countries to all three, delete the stale comment, make src/main.py run src/uk_table.py and src/sdg_format.py after the nations (skipping with the existing stale-output logic), and make the README run section match. Also make main.py print the output paths. Keep the --countries override.",
       "acceptance_criteria": "Test with stubbed stages: main.py with default config runs the three nations then uk_table then sdg_format in order and skips up-to-date stages; README run order matches. A real-data run of python src/main.py leaves data/data_output/SDG_11.2.1_UK_2011.csv and sdg_format/ up to date.",
-      "completed": false,
+      "completed": true,
       "priority": 6
     }
   ]

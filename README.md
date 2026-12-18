@@ -81,7 +81,8 @@ first (see [data_sources.md](data_sources.md)). Then build the files with `run_t
 Options:
 
 - `--countries`: comma-separated countries, overriding `countries` in `config.yaml`
-  (default `eng_wales`).
+  (default `eng_wales`, `scotland`, `northern_ireland`). The UK table and SDG format stages
+  still run afterwards.
 - `--las`: comma-separated LAD11CD codes, to limit the England and Wales run to those local
   authorities, e.g. `--las E06000001,E06000002`.
 
@@ -92,12 +93,14 @@ memory heavy, so on Linux cap it:
 
 Run the steps in this order (outputs are under `data/data_output/`):
 
-1. `src/main.py`: writes the results CSV `SDG_11.2.1_results.csv` (England and Wales, long format).
-2. `python src/uk_table.py`: combines the nation results into `SDG_11.2.1_UK_2011.csv`. Totals are
-   summed from counts and percentages recomputed. The UK rows are blank until all three nations
-   have results.
-3. `python src/sdg_format.py`: reads the UK table and writes `sdg_format/indicator_11-2-1.csv` and
-   `.xlsx` in the SDG data team layout.
+1. `src/main.py`: runs England and Wales, Scotland and Northern Ireland, then the `uk_table` and `sdg_format` stages itself.
+   Nation results are `SDG_11.2.1_results.csv`, `SC_results.csv` and `NI_results.csv`. Each stage is
+   skipped when its output is up to date. It prints the paths of the UK table and the SDG format file.
+2. `python src/uk_table.py` (optional, to run this stage alone): combines the nation results into
+   `SDG_11.2.1_UK_2011.csv`. Totals are summed from counts and percentages recomputed. The UK rows
+   are blank until all three nations have results.
+3. `python src/sdg_format.py` (optional, alone): reads the UK table and writes
+   `sdg_format/indicator_11-2-1.csv` and `.xlsx` in the SDG data team layout.
 4. `python scripts/qa_checks.py --results PATH --census PATH`: checks the results and writes
    `docs/qa_report.md`. See [the QA report page](docs/qa_report.md).
 
@@ -105,7 +108,7 @@ More detail on each stage is in [docs/for_developers.md](docs/for_developers.md)
 
 ## Running Scotland
 
-`src/main.py` does not run Scotland yet. Scotland is run on its own, from the repository root:
+`src/main.py` runs Scotland. To run it on its own, from the repository root:
 
     PYTHONPATH=src .venv/bin/python src/SDG_scotland.py
 
@@ -130,7 +133,7 @@ Scotland's population base and its revised figures are explained in
 
 ## Running Northern Ireland
 
-Northern Ireland has its own script. `main.py` does not run it:
+Northern Ireland is run by `main.py`. To run it on its own:
 
     PYTHONPATH=src .venv/bin/python src/SDG_northern_ireland.py
 

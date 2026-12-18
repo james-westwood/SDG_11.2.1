@@ -7,7 +7,9 @@
 Stages, in order: data check (scripts/fetch_data.py), timetables (if config
 run_timetables), population estimates and E&W pre-processing (each run when its
 output is missing or an input is newer, otherwise skipped), then one run per
-country. Importing this module runs nothing.
+country, then the UK table (src/uk_table.py) and the SDG format files (src/sdg_format.py),
+each rerun only when its output is missing or an input is newer. Importing this module runs
+nothing.
 """
 
 import argparse
@@ -38,6 +40,14 @@ EW_INPUT_PATHS = [
 ]
 BUS_HSS_PATH = Path("data/england_bus_timetable/bus_highly_serviced_stops.feather")
 TRAIN_HSS_PATH = Path("data/england_train_timetable/train_highly_serviced_stops.feather")
+# Nation results (inputs of uk_table), the UK table, and the SDG data team files
+NATION_RESULT_PATHS = [
+    Path("data/data_output/SDG_11.2.1_results.csv"),
+    Path("data/data_output/SC_results.csv"),
+    Path("data/data_output/NI_results.csv"),
+]
+UK_TABLE_PATH = Path("data/data_output/SDG_11.2.1_UK_2011.csv")
+SDG_FORMAT_PATH = Path("data/data_output/sdg_format/indicator_11-2-1.csv")
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -101,6 +111,21 @@ def run_ew_pre_process() -> None:
     from pre_processing import eng_wales_pre_process
 
     eng_wales_pre_process.main()
+
+
+def run_uk_table() -> None:
+    import uk_table  # lazy, as for the countries
+
+    args = uk_table._parse_args([])  # explicit argv: must not parse main.py's own sys.argv
+    uk_table.main({uk_table.EW: args.ew, uk_table.SCOTLAND: args.scotland, uk_table.NI: args.ni},
+                  args.output)
+
+
+def run_sdg_format() -> None:
+    import sdg_format  # lazy, as for the countries
+
+    args = sdg_format._parse_args([])  # explicit argv, as for uk_table
+    sdg_format.main(args.input, args.outdir)
 
 
 def run_country(name: str, las: str | None) -> None:
@@ -170,6 +195,24 @@ def main(argv: list[str] | None = None) -> int:
         logger.info(f"Running pipeline for {country}")
         run_country(country, args.las)
 
+    uk_reason = stage_reason(UK_TABLE_PATH, NATION_RESULT_PATHS)
+    if uk_reason:
+        logger.info(f"Running UK table: {uk_reason}")
+        run_uk_table()
+    else:
+        logger.info("UK table is up to date, skipping")
+
+    fmt_reason = stage_reason(SDG_FORMAT_PATH, [UK_TABLE_PATH])
+    if fmt_reason is None and uk_reason:
+        fmt_reason = "UK table was rebuilt in this run"
+    if fmt_reason:
+        logger.info(f"Running SDG format: {fmt_reason}")
+        run_sdg_format()
+    else:
+        logger.info("SDG format output is up to date, skipping")
+
+    print(f"UK table: {UK_TABLE_PATH}")
+    print(f"SDG format: {SDG_FORMAT_PATH}")
     logger.info("Pipeline complete")
     return 0
 
