@@ -45,12 +45,12 @@ These rules override the shared orchestrator defaults for this repo only.
    before starting the next milestone:
    1. Tag the milestone's start and end commits (`m2-start` / `m2-end`).
    2. Run `pytest -m data` and the census checks; save the real-data totals.
-   3. Use the adversarial-review skill with DeepSeek V4 Pro (via opencode) on the full
+   3. Use the adversarial-review skill with GLM 5.3 (`opencode/glm-5.3`, chosen over DeepSeek V4 Pro for value; James, 2026-12-18; pass the model explicitly, the skill defaults to DeepSeek) on the full
       milestone diff (`git diff m2-start..m2-end`), ROADMAP.md's definition of the milestone,
       the method rules above, and the real-data totals. Ask it to attack the correctness of
       the indicator (wrong joins, dropped OAs, double counting, wrong buffers or CRS,
       population that doesn't reconcile, breakdowns that don't sum), not code style.
-      Above all, DeepSeek must check that the maths and logic in the code are correct
+      Above all, the reviewer must check that the maths and logic in the code are correct
       (formulas, aggregation, filters, units, edge cases), not just that it runs.
    4. Judge each finding against the code and data. Real problems become FIX-xx tasks in
       `prd.json` (same milestone, priority before the next milestone) and go through the
@@ -62,7 +62,7 @@ These rules override the shared orchestrator defaults for this repo only.
       (James, 2026-12-09: "it shouldn't stop until you finish version 1"). Stop only when every
       remaining ralph task is blocked by a human task.
 
-   If opencode or DeepSeek is unavailable (no credits, error), do not substitute a Claude model:
+   If opencode or GLM is unavailable (no credits, error), do not substitute a Claude model:
    record the gate as "review pending", tell James, and do not mark the milestone reviewed.
 4. **Parallel tasks in worktrees.** Independent tasks (no task needs another's output or edits
    the same files) may run in parallel, each in its own git worktree under
