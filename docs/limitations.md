@@ -435,3 +435,8 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - Each run extracts the NI zips again (up to about 150 MB each) into `xml/<zip name>/`.
 - The rail join minimum (`join_coverage.ni_rail_stop_locations`, 0.95) is set without a real-run
   observation. Reset it from the next real run.
+
+## Rounding of published counts (FIX-13)
+
+- Published counts are whole people. Only the UK table is rounded, after all calculation: Local authority counts are rounded by the largest-remainder method so that Served + Unserved = Total and the sex, age and urban/rural categories add up to their total. Nation counts are the sum of their local authorities and the UK counts the sum of the nations. Percentages are recomputed from the rounded counts. The nation result files and all internal results stay unrounded.
+- Effect: a published count can differ from the unrounded figure by under one person per local authority, and a nation or UK count by under one person per local authority summed. The UK headline percentage moves by less than 0.001 points.

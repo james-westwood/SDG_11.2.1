@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from rounding import largest_remainder
+
 logger = logging.getLogger(__name__)
 
 EW, SCOTLAND, NI = "England and Wales", "Scotland", "Northern Ireland"
@@ -33,6 +35,7 @@ KNOWN_LABELS = {"Sex": ["male", "female"], "Age": AGE_BINS,
 # breakdowns whose categories must sum to the nation total (Disability Status is not
 # checked: its census base differs, FIX-02)
 SUM_CHECKED = ["Sex", "Urban/Rural", "Age"]
+CATEGORY_COLS = ["Sex", "Age", "Urban/Rural"]
 SUM_TOLERANCE = 0.5  # persons
 DEFAULT_OUTPUT = os.path.join("data", "data_output", "SDG_11.2.1_UK_2011.csv")
 DEFAULT_INPUTS = {
@@ -183,6 +186,111 @@ def combine_nations(tables):
     return pd.concat(frames, ignore_index=True)[["Nation"] + COLUMNS]
 
 
+def _round_la_counts(wide):
+    """Whole-person pop and served for each LA row of ``wide`` (columns pop, served).
+
+    Totals are rounded to the nearest person; the Sex, Age and Urban/Rural categories
+    of an LA are then rounded by largest remainder to add up to the rounded total.
+    """
+    pop, served = wide["pop"].to_numpy(float), wide["served"].to_numpy(float)
+    pop_r, served_r = np.floor(pop + 0.5), np.floor(served + 0.5)
+    cols = {c: wide[c].to_numpy() for c in CATEGORY_COLS}
+    for idx in wide.groupby(["Nation", "Local Authority", "Year", "Disability Status"],
+                            dropna=False).indices.values():
+        blank = {c: a[idx] == "" for c, a in cols.items()}
+        total_pos = idx[blank["Sex"] & blank["Age"] & blank["Urban/Rural"]]
+        for col in CATEGORY_COLS:
+            others = [c for c in CATEGORY_COLS if c != col]
+            cats = idx[~blank[col] & blank[others[0]] & blank[others[1]]]
+            if len(cats) == 0:
+                continue
+            for raw, rounded in ((pop, pop_r), (served, served_r)):
+                vals = raw[cats]
+                if np.isnan(vals).any():
+                    continue
+                vals = np.clip(vals, 0, None)
+                target = None
+                if len(total_pos) == 1 and not np.isnan(rounded[total_pos[0]]):
+                    floors = int(np.floor(vals + 1e-9).sum())
+                    # a total that no rounding of the categories reaches (categories
+                    # off the total by up to SUM_TOLERANCE) is pulled to the nearest
+                    target = int(min(max(rounded[total_pos[0]], floors), floors + len(vals)))
+                rounded[cats] = largest_remainder(vals, target)
+    return pop_r, served_r
+
+
+def round_published_counts(uk_df):
+    """Return ``uk_df`` (combine_nations output) with counts as whole people.
+
+    LA rows are rounded first (Served + Unserved = Total; Sex, Age and Urban/Rural
+    categories add up to their total, by largest remainder). Nation rows are then the
+    sum of their LA rows and UK rows the sum of the nations, so every level adds up
+    exactly. Percentages are recomputed from the rounded counts. NaN stays NaN. The
+    input is not modified; the unrounded table remains the internal result.
+    """
+    df = uk_df.copy()
+    is_count = df["Unit Measure"] == COUNT
+    nation_rows = df["Nation"].isin(NATIONS)
+    has_la = df["Local Authority"].fillna("") != ""
+    value = df["Value"].astype(float)
+
+    # 1. LA rows: pop and served rounded, unserved = pop - served
+    la = df[is_count & nation_rows & has_la]
+    keys = ["Nation", "Local Authority"] + BREAKDOWN
+    if len(la):
+        wide = (la.groupby(keys + ["Series"], dropna=False)["Value"].sum(min_count=1)
+                .unstack("Series"))
+        for s in ("", "Served"):
+            if s not in wide.columns:
+                wide[s] = np.nan
+        wide = wide[["", "Served"]].rename(columns={"": "pop", "Served": "served"}).reset_index()
+        wide["pop"], wide["served"] = _round_la_counts(wide)
+        wide["unserved"] = wide["pop"] - wide["served"]
+        if (wide["unserved"] < 0).any():
+            logger.warning("%d LA rows have more served than total people after rounding",
+                           int((wide["unserved"] < 0).sum()))
+        merged = la[keys + ["Series"]].merge(wide, on=keys, how="left")
+        rounded = np.select([merged["Series"] == "", merged["Series"] == "Served",
+                             merged["Series"] == "Unserved"],
+                            [merged["pop"], merged["served"], merged["unserved"]], np.nan)
+        value.loc[la.index] = rounded
+
+    # 2. nation rows: sum of the rounded LA rows
+    la_counts = df[is_count & nation_rows & has_la].assign(Value=value)
+    nation_sum = (la_counts.groupby(["Nation"] + BREAKDOWN + ["Series"], dropna=False)["Value"]
+                  .sum(min_count=1).rename("rounded").reset_index())
+    nat = df[is_count & nation_rows & ~has_la]
+    merged = nat[["Nation"] + BREAKDOWN + ["Series"]].merge(
+        nation_sum, on=["Nation"] + BREAKDOWN + ["Series"], how="left")
+    value.loc[nat.index] = merged["rounded"].to_numpy()
+
+    # 3. UK rows: sum of the nation rows, NaN wherever the combined table was NaN
+    nat_counts = df[is_count & nation_rows & ~has_la].assign(Value=value)
+    grouped = nat_counts.groupby(BREAKDOWN + ["Series"], dropna=False)["Value"]
+    uk_sum = pd.DataFrame({"rounded": grouped.sum(min_count=1),
+                           "any_nan": grouped.apply(lambda v: v.isna().any())}).reset_index()
+    uk_sum.loc[uk_sum["any_nan"], "rounded"] = np.nan
+    uk = df[is_count & (df["Nation"] == UK)]
+    merged = uk[BREAKDOWN + ["Series"]].merge(uk_sum, on=BREAKDOWN + ["Series"], how="left")
+    value.loc[uk.index] = np.where(uk["Value"].isna().to_numpy(), np.nan,
+                                   merged["rounded"].to_numpy())
+
+    # 4. percentages from the rounded counts
+    df["Value"] = value
+    count_keys = ["Nation", "Local Authority"] + BREAKDOWN
+    counts = (df[is_count].groupby(count_keys + ["Series"], dropna=False)["Value"]
+              .sum(min_count=1).unstack("Series"))
+    pct = df[df["Unit Measure"] == PERCENT]
+    if len(pct):
+        look = pct[count_keys + ["Series"]].merge(counts.reset_index(), on=count_keys, how="left",
+                                                  suffixes=("", "_c"))
+        part = np.where(look["Series"] == "Served", look["Served"], look["Unserved"])
+        new = _pct(pd.Series(part, index=pct.index), pd.Series(look[""].to_numpy(), index=pct.index))
+        # a zero-population row has no percentage to recompute; keep what it had
+        df.loc[pct.index, "Value"] = new.where(new.notna(), pct["Value"])
+    return df
+
+
 def main(inputs, output):
     """Read each nation CSV, combine, and write the UK table CSV."""
     tables = {}
@@ -197,7 +305,7 @@ def main(inputs, output):
     if missing:
         logger.warning("Not all nations present (missing %s): UK rows are NaN "
                        "because a partial UK figure would be misleading", missing)
-    result = combine_nations(tables)
+    result = round_published_counts(combine_nations(tables))
     os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
     result.to_csv(output, index=False)
     logger.info("Wrote %d rows to %s", len(result), output)
