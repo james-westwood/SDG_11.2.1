@@ -135,7 +135,10 @@ def main():
     bus_data_output_dir = os.path.join('data', 'england_bus_timetable')
 
     date = ttu.get_timetable_date(config)
-    regional = config.get("bus_feed", "regional") == "regional"
+    bus_feed = config.get("bus_feed", "regional")
+    if bus_feed not in ("regional", "national"):
+        raise ValueError(f"bus_feed must be 'regional' or 'national', got {bus_feed!r}")
+    regional = bus_feed == "regional"
     seen_trip_ids = set()
     if regional:
         zip_dir = config.get("eng_bus_timetable_zip_dir", DEFAULT_ZIP_DIR)

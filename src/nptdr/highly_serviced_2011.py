@@ -26,6 +26,9 @@ BUS_STOP_TYPES = ("BCE", "BST", "BCQ", "BCS", "BCT")
 BUS_STATUSES = ("active", "pending", "new")
 RAIL_BOARDING_ACTIVITIES = "BPTU"  # T take up and set down, U pick up only (as the 2026 rail rule: T/TB/U); R request stop is not counted
 RAIL_PREFIX = "9100"
+# Great Britain National Grid bounds, inclusive; a coordinate of 0 is a placeholder, not a place
+MAX_EASTING, MAX_NORTHING = 700_000, 1_300_000
+MAX_BAD_QB_SHARE = 0.005
 
 
 def _hours_by_location(journeys, date, early, late, stats):
@@ -92,10 +95,16 @@ def _stream(zip_path, boarding_activities, date, early, late, activity_counts, q
                 for line in text:
                     if qb is not None and line.startswith("QB"):
                         loc = line[3:15].strip()
+                        stats["qb_records"] += 1
                         try:
-                            qb[loc] = (int(line[15:23]), int(line[23:31]))
+                            easting, northing = int(line[15:23]), int(line[23:31])
                         except ValueError:
-                            pass
+                            stats["qb_parse_failures"] += 1
+                        else:
+                            if 0 < easting <= MAX_EASTING and 0 < northing <= MAX_NORTHING:
+                                qb[loc] = (easting, northing)
+                            else:
+                                stats["qb_out_of_bounds"] += 1
                     yield line
 
             journeys = iter_journeys(lines(), boarding_activities=boarding_activities,
@@ -105,6 +114,16 @@ def _stream(zip_path, boarding_activities, date, early, late, activity_counts, q
                                                   departure_locations=departure_locations)
     if stats["journeys_read"] == 0:
         raise ValueError(f"no journeys (QS records) found in {zip_path}")
+    if qb is not None:
+        for key in ("qb_records", "qb_parse_failures", "qb_out_of_bounds"):
+            stats[key] += 0  # always present in the report
+        for key in ("qb_parse_failures", "qb_out_of_bounds"):
+            if stats[key] > MAX_BAD_QB_SHARE * stats["qb_records"]:
+                raise ValueError(f"{stats[key]} of {stats['qb_records']} QB records counted in "
+                                 f"{key}, over the {MAX_BAD_QB_SHARE:.1%} limit in {zip_path}")
+        if stats["qb_parse_failures"] or stats["qb_out_of_bounds"]:
+            logger.warning("Dropped QB records: %d unparseable, %d outside Great Britain bounds",
+                           stats["qb_parse_failures"], stats["qb_out_of_bounds"])
     return locations, stats
 
 

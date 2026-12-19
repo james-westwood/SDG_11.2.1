@@ -114,10 +114,12 @@ def test_merge_trips_keeps_a_trip_in_two_regions_once(br):
 
 
 def test_merge_trips_keeps_first_occurrence(br):
-    a = _trips([("RA", "SA", "T1")])
-    b = _trips([("RB", "SB", "T1")])
+    a = _trips([("RA", "SA", "T1"), ("RB", "SB", "T2")])
+    b = _trips([("RB", "SB", "T2"), ("RA", "SA", "T1")])  # same trips, different row order
     out = br.merge_trips([a, b])
-    assert out.to_dict("records") == [{"route_id": "RA", "service_id": "SA", "trip_id": "T1"}]
+    assert out.to_dict("records") == [{"route_id": "RA", "service_id": "SA", "trip_id": "T1"},
+                                      {"route_id": "RB", "service_id": "SB", "trip_id": "T2"}]
+    assert list(out.index) == [0, 1]
 
 
 def test_merge_trips_handles_category_dtype(br):
@@ -365,7 +367,8 @@ def test_main_regional_stop_served_only_by_combining_two_regions(tmp_path, monke
     make_zip(zdir, "wales", [("R2", "SW", "TB")],
              [("TB", "BUS1", f"{h:02d}:20:00") for h in range(13, 20)])
     config = _config(bus_feed="regional", eng_bus_timetable_regions=["london", "wales"],
-                     eng_bus_timetable_zip_dir=str(zdir))
+                     eng_bus_timetable_zip_dir=str(zdir),
+                     bus_min_running_trips=0)
     monkeypatch.chdir(tmp_path)
     (tmp_path / "data" / "england_bus_timetable").mkdir(parents=True)
     monkeypatch.setattr(bus, "_load_config", lambda: config)
@@ -390,7 +393,8 @@ def test_main_defaults_to_regional_when_bus_feed_absent(tmp_path, monkeypatch):
     zdir = tmp_path / "zips"
     make_zip(zdir, "london", [("R1", "SW", "TA")],
              [("TA", "BUS1", f"{h:02d}:10:00") for h in range(6, 20)])
-    config = _config(eng_bus_timetable_regions=["london"], eng_bus_timetable_zip_dir=str(zdir))
+    config = _config(eng_bus_timetable_regions=["london"], eng_bus_timetable_zip_dir=str(zdir),
+                     bus_min_running_trips=0)
     config.pop("bus_feed", None)
     monkeypatch.chdir(tmp_path)
     (tmp_path / "data" / "england_bus_timetable").mkdir(parents=True)
