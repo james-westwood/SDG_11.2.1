@@ -107,15 +107,15 @@ Overall: FAIL (population tolerance 0.50%)
 | la | percent |
 |---|---|
 | Barking and Dagenham | 100.00 |
+| Brighton and Hove | 100.00 |
 | Camden | 100.00 |
 | City of London | 100.00 |
+| Greenwich | 100.00 |
 | Hackney | 100.00 |
 | Hammersmith and Fulham | 100.00 |
 | Haringey | 100.00 |
 | Islington | 100.00 |
 | Kensington and Chelsea | 100.00 |
-| Kingston upon Thames | 100.00 |
-| Lambeth | 100.00 |
 
 ## Lowest proportion served (bottom 10 LAs)
 
@@ -126,8 +126,8 @@ Overall: FAIL (population tolerance 0.50%)
 | Shetland Islands | 0.00 |
 | Fermanagh and Omagh | 3.51 |
 | Mid Ulster | 4.31 |
-| South Northamptonshire | 4.87 |
 | Newry, Mourne and Down | 5.86 |
-| Powys | 7.55 |
-| Torridge | 9.51 |
-| Cotswold | 10.87 |
+| Powys | 12.10 |
+| Telford and Wrekin | 13.25 |
+| Wrexham | 14.29 |
+| Babergh | 16.92 |

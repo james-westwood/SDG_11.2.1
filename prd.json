@@ -158,8 +158,8 @@
       "epic": "Highly serviced stops",
       "title": "highly_serviced_stops",
       "owner": "ralph",
-      "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06\u201320) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison. Also (post-M2 review finding 5): log the number and codes of stations dropped by drop_duplicates(crs_code) and by the missing-coordinates dropna; pick the TIPLOC with services rather than the first per CRS (errors log #34). DECISION (user, 2026-12-11): no 2011 timetable exists (rail public data from 2018, BODS from 2021) and NaPTAN stops are current too, so the filtered figure using the current timetable is the HEADLINE (UN method, as the original code did); use_highly_serviced defaults to true; the all-stops run is kept as a comparison; docs must state that stops and timetables are current (Dec 2026 release RJTTF045) against 2011 population.",
-      "acceptance_criteria": "tests/time_table/test_highly_serviced.py: synthetic GTFS with one stop served every 30 min 06\u201320 (kept), one served every 2 h (dropped), one served only at weekends (dropped); same idea for a 3-station CIF fixture. tests/test_sdg_eng_wales.py: with use_highly_serviced true, a centroid near only a dropped stop is not served.",
+      "description": "Integrate highly serviced stops into the E&W calculation (original issue #330). Bus: src/time_table/SDG_bus_timetable.py builds bus_highly_serviced_stops from BODS GTFS (auto-downloaded). Train: SDG_train_timetable.py from the CIF files (TASK-H1) and station_locations.csv (TASK-07). 'Highly serviced' = at least one departure per hour between early_timetable_hour and late_timetable_hour (config: 06–20) on timetable_day (config: wednesday); read the existing code and docs/method_timetable.md and keep that definition. Make both pipelines run locally; SDG_eng_wales.py then uses only stops in the two highly-serviced outputs. Add config `use_highly_serviced: true` so a run with all stops is still possible for comparison. Also (post-M2 review finding 5): log the number and codes of stations dropped by drop_duplicates(crs_code) and by the missing-coordinates dropna; pick the TIPLOC with services rather than the first per CRS (errors log #34). DECISION (user, 2026-12-11): no 2011 timetable exists (rail public data from 2018, BODS from 2021) and NaPTAN stops are current too, so the filtered figure using the current timetable is the HEADLINE (UN method, as the original code did); use_highly_serviced defaults to true; the all-stops run is kept as a comparison; docs must state that stops and timetables are current (Dec 2026 release RJTTF045) against 2011 population.",
+      "acceptance_criteria": "tests/time_table/test_highly_serviced.py: synthetic GTFS with one stop served every 30 min 06–20 (kept), one served every 2 h (dropped), one served only at weekends (dropped); same idea for a 3-station CIF fixture. tests/test_sdg_eng_wales.py: with use_highly_serviced true, a centroid near only a dropped stop is not served.",
       "completed": true,
       "priority": 6,
       "note": "Original issue #330",
@@ -336,8 +336,9 @@
       "description": "The real bus highly-serviced step takes about an hour (pandas, CPU-bound on the 6.4 GB GTFS stop_times.txt, ~16 MB/s), while rail takes 8 s and E&W pre-processing 16 min. (1) Profile the full real pipeline (main.py stages, bus, rail, E&W, uk_table, sdg_format) with cProfile or pyinstrument under the memory cap, and record per-stage wall time and peak memory in docs/performance.md. (2) Rewrite read_stop_times_filtered (and, if the profile shows it is hot, the per-stop hour counting in bus_highly_serviced_stops) with DuckDB (already a dependency): query the CSV directly with the trip_id filter (trip ids passed as a table, not a giant IN list) and the departure hour window pushed into the query; stream, bounded memory (set DuckDB memory_limit and threads from config). Keep the pandas implementation selectable (config engine: duckdb|pandas) for comparison. (3) Only if the profile shows other hotspots worth >5 min, list them as follow-up tasks; do not rewrite them here. Do not change the method or results.",
       "acceptance_criteria": "All existing read_stop_times_filtered and bus tests pass with engine=duckdb and engine=pandas (parametrised). New test: both engines give identical frames on the synthetic fixtures, including 24:xx+ times, empty departure times, leading-zero ids and chunk boundaries. Real-data run (under systemd-run MemoryMax=10G): bus_highly_serviced_stops output identical between engines (same stop set), with wall time and peak memory for both recorded in docs/performance.md. Full suite passes.",
       "completed": false,
-      "priority": 9,
-      "note": "User request 2026-12-11: DuckDB rewrite of the slow bus step before v1.0, profile first.",
+      "priority": 40,
+      "nice_to_have": true,
+      "note": "User request 2026-12-11: DuckDB rewrite of the slow bus step, profile first. User decision 2026-12-19: this is a nice-to-have, not needed for v1.0 (the regional bus run takes about 8 minutes). Not blocking TASK-21 or the v1.0 tag. Replacing all pandas steps with DuckDB is out of scope: rail takes 8 s, population estimates already use DuckDB, and the geopandas steps would need new geometry checks; profile first and only move stages that dominate the time.",
       "blocked_by": [
         "TASK-08"
       ]
@@ -662,6 +663,18 @@
       "acceptance_criteria": "A note on which proxy data exists and where to get it; if the user approves, NI served % recomputed with the proxy, compared with the bracket, and docs/limitations.md updated.",
       "completed": false,
       "priority": 18,
+      "blocked_by": []
+    },
+    {
+      "id": "TASK-26",
+      "milestone": "M5",
+      "epic": "M4 review",
+      "title": "bods_regional_feeds",
+      "owner": "ralph",
+      "description": "The BODS national GTFS (itm_all_gtfs.zip) is cut off at about 6.44 GB: stop_times.txt is 6,438,256,715 bytes and 32.7 % of trips running on 2026-12-16 have no stop times (TASK-18). The regional files at https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/<region>/ (east_anglia, east_midlands, london, north_east, north_west, south_east, south_west, west_midlands, yorkshire, wales, scotland) are complete: their stop_times.txt add up to 10.8 GB. An invalid region name returns a 34-byte JSON error body with HTTP 200, not a zip. Across regions trip_id repeats (cross-region services: 3,147,357 trip rows, 3,004,533 unique) and service_id repeats with identical calendar rows (measured). Build the bus highly serviced stops from the regional feeds: download each region, process one region at a time (read trips, calendar, calendar_dates, stream stop_times through read_stop_times_filtered), merge with de-duplication, raise if a repeated service_id has differing calendar rows, and add a truncation guard (raise when a stop_times.txt is within 1 % of 6,438,256,715 bytes, and tighten join_coverage bus_trips_to_stop_times). config: bus_feed regional|national (default regional), the region list and URL template. Keep the zips so data_vintage can hash them. Update the data vintage config, docs and limitations (remove the cut-off entry once re-measured).",
+      "acceptance_criteria": "Unit tests with synthetic regional zips cover: merge with duplicate trips and services, differing calendar rows raise, invalid-region 34-byte body raises, truncation guard raises near the cap, national mode still works. A real-data run reports trips with stop times above 99 % and new headline figures.",
+      "completed": true,
+      "priority": 1,
       "blocked_by": []
     }
   ]

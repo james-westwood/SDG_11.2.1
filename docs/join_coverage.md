@@ -87,8 +87,9 @@ the real run, so a later drop in coverage fails the run rather than passing unno
 
 ## Results of the real run
 
-Run on 2026-12-12 with timetable date 2026-12-16. The headline result is unchanged by these checks
-at 70.05 %.
+Run on 2026-12-12 with timetable date 2026-12-16, except the `bus_trips_to_stop_times` row, which is
+from the run of 2026-12-19 on the regional bus feeds (bus test date 13 January 2027). At the time of
+the 2026-12-12 run the headline was 70.05 %; the current figures are in the README.
 
 | Join | Minimum | Match rate | Dropped | Notes |
 |------|--------:|-----------:|--------:|-------|
@@ -96,7 +97,7 @@ at 70.05 %.
 | `rail_msn_to_station_locations` | 0.97 | 0.9767 | 52 CRS codes | No coordinates. See [Limitations](limitations.md#some-stations-have-no-coordinates) |
 | `rail_station_to_naptan` | 0.995 | 0.9995 | 1 | WORCPHL |
 | `bus_stop_times_to_naptan` | 0.995 | 0.9994 | 174 stop IDs | 10 near misses |
-| `bus_trips_to_stop_times` | 0.65 | 0.6803 | about 146,000 trips (32 %) | The source feed has no stop times for these trips. See [Limitations](limitations.md#bus-feed-has-no-stop-times-for-about-a-third-of-trips) |
+| `bus_trips_to_stop_times` | 0.99 | 1.0 | 0 of 570,424 trips | Regional feeds, run 2026-12-19. The national file gave 0.6803 (about 146,000 trips with no stop times, 32 %). See [Limitations](limitations.md#bus-feed-has-no-stop-times-for-about-a-third-of-trips-national-feed-resolved) |
 | `oa_to_population`, `oa_to_centroids`, `oa_to_ruc`, `oa_to_disability`, `oa_to_la_lookup` | 1.0 | 1.0 | 0 | Any dropped OA fails the run |
 | `stops_to_oa_buffers` | 0.0 | 0.8628 | informational | Stops outside every OA buffer are not a loss |
 

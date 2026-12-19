@@ -75,6 +75,7 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 57 | `SDG_scotland.scale_to_mid2011` | No range check on scale factors, and a repeated council in the mid-2011 table was collapsed by `dict(zip(...))`. | A bad mid-2011 row would rescale a council wrongly with no message. | FIX-12 (one row per council, factor within 0.9 to 1.1) |
 | 58 | `uk_table._check_breakdown_sums` | It skipped any breakdown whose category set was missing or partial. | A nation that dropped its Age or Sex rows passed the sum check silently. | FIX-12 (raises unless the nation is listed as lacking that breakdown) |
 | 59 | `uk_table.combine_nations` | No check that Year matched across nations, or that Series held only known values. | A mixed-year or mislabelled table could be published. | FIX-12 |
+| 60 | `SDG_bus_timetable._download_if_needed` | The national BODS zip (`itm_all_gtfs.zip`) was downloaded and read with no check on the size of `stop_times.txt`, so a file cut off at the 6.44 GB cap passed as complete. | 32.7 % of bus trips running on the test date had no stop times (149,722 of 457,362 on 2026-12-16): bus stops served only by them were not counted, and the headline was understated (E&W 69.72 % on the national file). | TASK-26 (regional feeds, `bus_feed: regional`, and a truncation guard that raises within 1 % of the cap) |
 
 ## Found, not yet fixed
 

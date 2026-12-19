@@ -134,7 +134,17 @@ The stages, and when each is skipped, are listed in [What main.py runs, in order
 
 ### Bus timetable download and retries
 
-When `auto_download_bus` is on and the bus data is more than 7 days old, `grab_zip` in `src/data_ingest.py` downloads the BODS zip (about 1.6 GB). Each attempt streams to `<zip>.part`, which is renamed to the zip name only once the download is complete. Up to 3 attempts are made, with a 10 s then 20 s backoff. Connection errors, timeouts, 5xx responses and downloads shorter than their `Content-Length` are retried; 4xx responses and malformed URLs are not, and fail at once.
+When `auto_download_bus` is on, `download_regions` in `src/time_table/bods_regional.py` downloads each of the 11 BODS regional zips that is missing or more than 7 days old. The URL comes from `eng_bus_timetable_region_url` (with `{region}` filled in from `eng_bus_timetable_regions`), and the zips go to `eng_bus_timetable_zip_dir` (`data/england_bus_timetable/raw/regional/`). Each zip is checked to be a zip file, because an unknown region returns a 34-byte JSON error body with HTTP 200. Each download is made by `grab_zip` in `src/data_ingest.py`, which streams to `<zip>.part` and renames it to the zip name only once the download is complete. Up to 3 attempts are made, with a 10 s then 20 s backoff. Connection errors, timeouts, 5xx responses and downloads shorter than their `Content-Length` are retried; 4xx responses and malformed URLs are not, and fail at once.
+
+Set `bus_feed` to `national` to read the single national zip (`itm_all_gtfs.zip`) instead. That file is truncated at about 6.44 GB, so its trips are incomplete. The regional path raises an error if a region's `stop_times.txt` is within 1 % of that size, which catches a cut-off at the same cap. The check is by size only, and the national path has no such check.
+
+Config keys for the bus step:
+
+- `bus_feed`: `regional` (default) or `national`.
+- `eng_bus_timetable_regions`: the 11 region names.
+- `eng_bus_timetable_region_url`: the download URL, with `{region}`.
+- `eng_bus_timetable_zip_dir`: where the regional zips are kept.
+- `bus_timetable_date`: the Great Britain bus test date (Wednesday 13 January 2027). It overrides `timetable_date` for the bus step only.
 
 ## England & Wales calculation
 

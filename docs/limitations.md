@@ -22,7 +22,7 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 | Path | Source | Year or date | Is there a 2011 version? |
 |---|---|---|---|
 | `data/stops/` | DfT NaPTAN API | December 2026 snapshot (refreshed if older than 7 days) | No. NaPTAN keeps no public 2011 snapshot; not checked whether archived 2011 extracts exist |
-| `data/england_bus_timetable/` | DfT Bus Open Data Service (BODS) GTFS, whole of Great Britain | Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
+| `data/england_bus_timetable/raw/regional/*.zip` | DfT Bus Open Data Service (BODS) GTFS, 11 regional zips covering Great Britain (TASK-26) | Downloaded 19 December 2026; the feeds hold services from 19 December 2026 onward. Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
 | `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS OA boundaries EW | December 2011 boundaries | Yes, this is the 2011 version |
 | `data/RUC11_OA11_EW.csv` | ONS Rural Urban Classification of OAs, EW | 2011 classification | Yes, this is the 2011 version |
 | `data/disability_status/nomis_QS303.csv` | Nomis, Census 2011 QS303EW | Census 2011 | Yes, this is the 2011 version |
@@ -94,8 +94,16 @@ Every input that feeds the calculation, with its vintage. The population, bounda
   **Wednesday 16 December 2026**. For rail, it applies the STP cancellations, overlays and new
   schedules that are valid on that date. For bus, it applies the GTFS calendar date ranges and
   `calendar_dates.txt` for that date.
+- **Bus uses a different date (`bus_timetable_date`).** Great Britain bus is tested on
+  **Wednesday 13 January 2027**, set by `bus_timetable_date` in `config.yaml`, which overrides
+  `timetable_date` for the Great Britain bus step only. The BODS regional feeds downloaded on
+  19 December 2026 hold services only from 19 December 2026 onward, so 16 December is not in them.
+  Rail stays on 16 December 2026, and Northern Ireland bus on `timetable_date`. The three test dates
+  are in the README.
 - **Effect:** The result describes that one day. A stop that runs every hour on other weekdays but
   not on this Wednesday is dropped. A stop that only runs on this date can pass. Not measured.
+  The Great Britain bus test date is a term-time Wednesday in the future: 13 January 2027 is a
+  published timetable, not observed running, so the bus figures describe the timetable for that day.
 - **Fix:** Test several dates, or define a typical day from many dates, and record the choice.
 
 ### Scotland uses the England and Wales stop files
@@ -488,22 +496,27 @@ Source: UN Metadata for indicator 11.2.1, last updated 2025-04-23
 
 ### The BODS bus feed is not pinned
 
-- **What:** The England and Wales and Scotland bus timetable is downloaded from the Bus Open Data
-  Service, which publishes a rolling current feed. The download is not pinned to a version.
+- **What:** The Great Britain bus timetable is downloaded from the Bus Open Data Service, which
+  publishes a rolling current feed. The download is not pinned to a version. Since TASK-26 the feed
+  is the 11 regional zips (`data/england_bus_timetable/raw/regional/`), each re-downloaded when it is
+  missing or more than 7 days old. Their SHA-256 values are recorded in the output notes.
 - **Effect:** Two downloads on 2026-12-11 and 2026-12-12 moved England and Wales from 70.05 % to
   69.72 % with no code change. The output notes record the SHA-256, file date and size of the zip
   used (and of the Translink and NIR zips), so a result can be tied to the exact feed.
 - **Fix:** Archive the zip used for a release and quote its SHA-256.
 
-### Bus feed has no stop times for about a third of trips
+### Bus feed has no stop times for about a third of trips (national feed, resolved)
 
 - **What:** About 146,000 bus trips that run on the timetable date (32 %) have no rows at all in the
-  BODS GTFS `stop_times.txt`. This was checked by searching the file for those trip IDs.
-- **Effect:** These trips contribute no stop calls, so bus stops served only by them cannot be
-  counted from this feed. The gap is in the source feed, not data dropped by the pipeline. The
-  effect on the headline figure is not measured.
-- **Fix:** Check whether a later BODS download fills the gap. Nothing in the code can recover the
-  missing rows.
+  BODS national GTFS `stop_times.txt`. This was checked by searching the file for those trip IDs.
+  The cause is the truncated national file, see
+  [The BODS bus feed appears cut off (TASK-18)](#the-bods-bus-feed-appears-cut-off-task-18).
+- **Effect:** On the national file these trips contribute no stop calls, so bus stops served only
+  by them were not counted. The regional feeds (`bus_feed: regional`, the default) fill the gap:
+  in the run of 19 December 2026, 100 % of the 570,424 trips running on 13 January 2027 have
+  stop times (the national file gave 67.3 % on its date).
+- **Fix:** Done in TASK-26 (regional feeds). The national file is still selectable with
+  `bus_feed: national`, but it is truncated and gives the gap described here.
 
 ### Some stations have no coordinates
 
@@ -572,10 +585,40 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 ## The BODS bus feed appears cut off (TASK-18)
 
 - **What:** In the 2026-12-12 download, `stop_times.txt` is 6,438,256,715 bytes inside the zip and `shapes.txt` is 6,438,256,657 bytes. On 2026-12-16, 149,722 of 457,362 running trips (32.7 %) have no stop times. Every trip after one trip id has none, and every trip before it has them. The loss is spread evenly across operators (29 to 36 %) and ATCO areas (29 to 35 %).
-- **Effect:** A third of bus trips are missing, so bus stops are understated. Stops with one departure an hour are hit hardest, because a missing trip leaves a gap in an hour. The headline figures for England and Wales and Scotland are lower than a complete feed would give. The size of the effect has not been measured.
-- **Inferred, not confirmed:** BODS caps the generated file at about 6.44 GB. See `docs/reviews/M3_low_areas.md`.
-- **Fix:** Check whether BODS offers regional feeds that stay under the cap (open question for the user).
-- **Planned fix (TASK-26, in progress, not merged):** use the BODS regional feeds at `https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/<region>/` for 11 regions. Their `stop_times.txt` files sum to 10.8 GB, against 6.44 GB in the national file.
+- **Effect:** A third of bus trips are missing, so bus stops are understated. Stops with one departure an hour are hit hardest, because a missing trip leaves a gap in an hour. The headline figures for England and Wales and Scotland were lower than a complete feed gives. The size of the effect is measured below (TASK-26).
+- **Cause, as found in TASK-18:** BODS caps the generated national file at about 6.44 GB (inferred then, not confirmed). See `docs/reviews/M3_low_areas.md`. TASK-26 found the regional feeds complete.
+- **Fix:** Done in TASK-26 (merged in this PR). The bus step reads the 11 BODS regional feeds (`bus_feed: regional`,
+  the default), one region at a time, and merges them.
+
+**Measured in TASK-26 (run of 19 December 2026, regional feeds downloaded that day):**
+
+- The regional `stop_times.txt` files add up to 10.8 GB. The national file's `stop_times.txt` is
+  6,438,256,715 bytes, which is the cap. Trips running on 13 January 2027 that have stop times: 100 %
+  (570,424 trips), against 67.3 % on the national file.
+- Headline (highly serviced, `use_highly_serviced: true`): England and Wales **78.40 %** (44,038,218
+  of 56,170,927), Scotland **79.77 %** (4,227,994 of 5,299,900). Previously 69.72 % and 67.64 % on the
+  national file (test date 16 December 2026). UK 77.27 %, Northern Ireland unchanged at 35.05 %
+  (it uses Translink data, not BODS).
+- Highly serviced bus stops, Great Britain: 138,918 (England, Wales and Scotland in one file).
+  Peak memory 6.3 GB RSS, about 12 minutes for the bus step.
+- **The rise mixes two changes, and they have not been separated.** The feed is now complete, and
+  the test date moved from 16 December 2026 to 13 January 2027. So the new figures are not a like
+  for like correction of the 16 December result. The effect of each has not been measured.
+- **Date caveat.** The 13 January 2027 test uses the published timetable for a future Wednesday, not
+  observed running. Service on that day may differ from what is published.
+- **Lowest local authorities now (served %):** Comhairle nan Eilean Siar, Isles of Scilly and
+  Shetland Islands 0.00; Fermanagh and Omagh 3.51; Mid Ulster 4.31; Newry, Mourne and Down 5.86;
+  Powys 12.10; Telford and Wrekin 13.25. South Kesteven rose from 12.41 to 32.68, South
+  Northamptonshire from 4.87 to 34.41, Cotswold from 10.87 to 22.15.
+
+**Known minor issues from the TASK-26 QA** (not affecting the headline):
+
+- `load_regional_feed` extracts one region's `stop_times.txt` (up to about 1.6 GB) to the system
+  temporary directory. On the run machine that directory is RAM-backed (tmpfs), and tmpfs pages
+  count against the memory cap. Run the bus step under the memory cap with enough headroom.
+- `merge_trips` keeps the first `service_id` when the same `trip_id` has different `service_id`
+  values in two regions. This is not asserted in code. It would change the join-coverage rate, not
+  the result.
 
 ## Closer-to-2011 inputs (TASK-R2)
 

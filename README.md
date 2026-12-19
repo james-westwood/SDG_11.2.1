@@ -14,31 +14,41 @@ reproduce the figures.
 The method: a person is served if their output area's population-weighted centroid lies within
 500 m (bus, coach) or 1,000 m (rail, metro, tram) in a straight line of a public transport stop.
 Distances are in EPSG:27700. The headline counts only **highly serviced** stops: a stop with at
-least one departure in every clock hour from 06:00 to 19:59 on one test date (Wednesday 16 December
-2026, `timetable_date` in `config.yaml`). Tram, metro and light rail stops are counted without this
-test. See [the method docs](docs/method_timetable.md).
+least one departure in every clock hour from 06:00 to 19:59 on one test date. Each input has its own
+date (see [Dates for each input](#dates-for-each-input)): Wednesday 13 January 2027 for Great Britain bus
+(`bus_timetable_date`), Wednesday 16 December 2026 for Great Britain rail and Northern Ireland bus
+(`timetable_date`), and Wednesday 2 December 2026 for Northern Ireland rail (`ni_rail_timetable_date`).
+Tram, metro and light rail stops are counted without this test. See [the method docs](docs/method_timetable.md).
 
 ## Current status
 
 - The highly serviced filter is in the code and is the headline (`use_highly_serviced: true`). The
   all-stops run is kept for comparison.
-- England and Wales only. Headline (filtered): **70.05 %** of 56,170,927 people (39,346,207 served), with a bus or train every hour 06:00-19:59 on Wednesday 16 December 2026. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U (rail release RJTTF045, BODS GTFS downloaded 11 December 2026). All-stops comparison: 98.07 %. Run 2026-12-12.
+- England and Wales. Headline (filtered): **78.40 %** of 56,170,927 people (44,038,218 served), with a bus or train every hour 06:00-19:59 on the test dates. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U. Bus: BODS regional GTFS downloaded 19 December 2026, tested on Wednesday 13 January 2027. Rail: release RJTTF045, tested on Wednesday 16 December 2026. Run 2026-12-19.
+- The previous headline was 69.72 % (on the cut-off national bus feed, downloaded 12 December 2026, test date 16 December 2026). The earlier 70.05 % came from an earlier download of the same feed. The all-stops comparison of 98.07 % is from an earlier run and has not been re-measured. See [the limitations](docs/limitations.md#the-bods-bus-feed-appears-cut-off-task-18).
 - Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
-  (from [docs/reviews/M2.md](docs/reviews/M2.md)).
-- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)). Headline served: Scotland 67.81 % (mid-2011 base 5,299,900), Northern Ireland 35.05 % (base 1,814,297).
+  (from [docs/reviews/M2.md](docs/reviews/M2.md); previous run, not re-measured).
+- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)). Headline served: Scotland 79.77 % (4,227,994 of mid-2011 base 5,299,900), Northern Ireland 35.05 % (635,936 of base 1,814,297; Translink data, unchanged).
+- The UK table combines all three nations: **77.27 %** served of 63,285,124 people (48,902,148 served).
 - The UK table combines all three nations. Remaining before v1.0: QA of the low-served areas, a manual spot check, the README rewrite and the release tag (see [ROADMAP.md](ROADMAP.md)).
 
 ## Caveat: what the figures mean
 
 The population is from 2011 (census, and mid-2011 estimates from ONS for England and Wales and from NRS for Scotland). The stops and timetables are
 **current**: NaPTAN stops downloaded in December 2026, the rail timetable release RJTTF045
-(generated 8 December 2026), and the DfT bus GTFS downloaded in December 2026. No public timetable
-exists for 2011 (rail data is public from 2018 and bus data from 2021).
+(generated 8 December 2026), and the DfT bus GTFS (the 11 BODS regional feeds, downloaded 19 December
+2026). No public timetable exists for 2011 (rail data is public from 2018 and bus data from 2021).
 
 So the result is the 2011 population measured against today's public transport network, **not** the
 2011 network. A place whose bus service was cut or built since 2011 is counted by its 2026 service,
-so the figures can differ from what 2011 access really was. The hourly test also uses one day only.
-Treat the figures as 2011 people on today's network, not as a historical measurement of 2011.
+so the figures can differ from what 2011 access really was. The hourly test also uses one day per
+input only. The Great Britain bus test is on Wednesday 13 January 2027, a future date: it uses the
+published timetable for that day, not observed running. Treat the figures as 2011 people on today's
+network, not as a historical measurement of 2011.
+
+The England and Wales headline rose from 69.72 % to 78.40 % between the two runs. That change mixes
+two things: the bus feed is now complete, and the bus test date moved from 16 December 2026 to
+13 January 2027. They have not been separated, so the new figure is not a like-for-like correction.
 
 Checks against the census are in [docs/qa_report.md](docs/qa_report.md). Every known limitation is
 listed in [docs/limitations.md](docs/limitations.md).
@@ -73,7 +83,7 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 | Path | Source | Year or date | Is there a 2011 version? |
 |---|---|---|---|
 | `data/stops/` | DfT NaPTAN API | December 2026 snapshot (refreshed if older than 7 days) | No. NaPTAN keeps no public 2011 snapshot; not checked whether archived 2011 extracts exist |
-| `data/england_bus_timetable/` | DfT Bus Open Data Service (BODS) GTFS, whole of Great Britain | Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
+| `data/england_bus_timetable/raw/regional/*.zip` | DfT Bus Open Data Service (BODS) GTFS, 11 regional zips covering Great Britain | Downloaded 19 December 2026; the feeds hold services from 19 December 2026 onward. Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
 | `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS OA boundaries EW | December 2011 boundaries | Yes, this is the 2011 version |
 | `data/RUC11_OA11_EW.csv` | ONS Rural Urban Classification of OAs, EW | 2011 classification | Yes, this is the 2011 version |
 | `data/disability_status/nomis_QS303.csv` | Nomis, Census 2011 QS303EW | Census 2011 | Yes, this is the 2011 version |
@@ -104,6 +114,22 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 | `data/oa_la_mapping/scotland/2011/indexes/OA_TO_HIGHER_AREAS.csv` | NRS 2011 Census Indexes, OA to council area | 2011 codes | Yes, this is the 2011 version |
 | `data/oa_la_mapping/scotland/2011/indexes/COUNCIL AREA 2011 LOOKUP.csv` | NRS 2011 Census Indexes, council names | 2011 codes | Yes, this is the 2011 version |
 | `data/population_estimates/scotland/nrs-mye-time-series.xlsx` | NRS mid-year estimates time series (Table 1, 2011) | Published 14 July 2026; the 2011 figures were revised after Census 2022 | Yes, the 2011 figures are used (revised) |
+
+### Dates for each input
+
+The Great Britain bus timetable is the 11 BODS regional GTFS zips, downloaded on 19 December 2026
+(`bus_feed: regional`, the default). Each region is read in turn and merged. The feeds hold services
+only from 19 December 2026 onward, so the Great Britain bus test is on a later date than the rest:
+
+| Input | Test date | Config key |
+|---|---|---|
+| Great Britain bus (BODS regional feeds) | Wednesday 13 January 2027 | `bus_timetable_date` |
+| Great Britain rail (RJTTF045) | Wednesday 16 December 2026 | `timetable_date` |
+| Northern Ireland bus (Translink TransXChange) | Wednesday 16 December 2026 | `timetable_date` |
+| Northern Ireland rail (NIR TransXChange) | Wednesday 2 December 2026 | `ni_rail_timetable_date` |
+
+The three dates are Wednesdays. `bus_timetable_date` overrides `timetable_date` for the Great Britain
+bus step only. The test date is a published timetable for that day, not observed running.
 
 ## Running the pipeline
 
@@ -161,11 +187,12 @@ same way as the main run. Every option is optional; the defaults are the paths i
 - `--council-names`: the council code to name lookup (`COUNCIL AREA 2011 LOOKUP.csv`).
 - `--output`: the results CSV.
 
-Results from the run on 2026-12-12, with the highly serviced filter on:
+Results from the run on 2026-12-19 (Great Britain bus test on 13 January 2027), with the highly serviced filter on:
 
 - Total population: 5,299,900, the NRS mid-2011 estimate (the 2011 census count is 5,295,403).
-- Served: **67.81 %** (3,593,723 people). Without the highly serviced filter: 95.19 %.
-- Highly serviced bus stops in Scotland: 9,419.
+- Served: **79.77 %** (4,227,994 people). The previous run, on the cut-off national bus feed with test date 16 December 2026, gave 67.81 % (3,593,723 people). A later download of that same feed gave 67.64 %.
+- Without the highly serviced filter: 95.19 % (previous run, not re-measured).
+- Highly serviced bus stops in Scotland: 9,419 (previous run, not re-measured). England, Wales and Scotland together, from the regional feeds: 138,918.
 
 Scotland's population base and its revised figures are explained in
 [Scotland's mid-2011 base is per council](docs/limitations.md#scotlands-mid-2011-base-is-per-council).

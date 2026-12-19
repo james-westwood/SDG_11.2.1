@@ -56,10 +56,11 @@ def vintage_notes(config, facts):
     """Notes lines: the caveat, test dates per nation, and what each input is and when from."""
     day = config["timetable_date"]
     rail_day = config["ni_rail_timetable_date"]
+    bus_day = config.get("bus_timetable_date") or day
     return [
         CAVEAT,
-        f"Test date, England and Wales: {day}.",
-        f"Test date, Scotland: {day}.",
+        f"Test date, England and Wales: {bus_day} for bus, {day} for rail.",
+        f"Test date, Scotland: {bus_day} for bus, {day} for rail.",
         f"Test date, Northern Ireland bus: {day}.",
         f"Test date, Northern Ireland rail: {rail_day}.",
         "Population: Census 2011 and mid-2011 estimates; 2011 output area boundaries and "
@@ -68,7 +69,8 @@ def vintage_notes(config, facts):
         "stops from the current Translink lists.",
         "England and Wales rail timetable: RJTTF045 (Rail Data Marketplace, generated "
         "8 December 2026).",
-        f"BODS GTFS bus feed is not pinned: the download changes over time. {_describe(facts, 'bods')}. "
+        f"BODS GTFS bus feed is not pinned: the download changes over time and only holds future "
+        f"services. {_describe(facts, 'bods')}. "
         "Two downloads on 2026-12-11 and 2026-12-12 moved England and Wales from 70.05 % to "
         "69.72 % with no code change.",
         f"Translink Ulsterbus and Goldliner TransXChange zip: {_describe(facts, 'translink_ulsterbus')}.",
@@ -85,7 +87,24 @@ def load_config(path=CONFIG_PATH):
 def gather_facts(config):
     """Facts for each role in config["vintage_files"]; absent files give NOT_AVAILABLE."""
     files = config.get("vintage_files") or {}
-    return {role: file_facts(files[role]) for role in ROLES if role in files}
+    facts = {role: file_facts(files[role]) for role in ROLES if role in files}
+    if config.get("bus_feed", "regional") == "regional":
+        # The 11 regional zips replace the national zip (TASK-26)
+        facts["bods"] = regional_facts(config)
+    return facts
+
+
+def regional_facts(config):
+    """One combined fact for the BODS regional zips: the SHA-256 of the sorted per-zip
+    hashes, the total size and the latest modified date; NOT_AVAILABLE if any zip is unreadable."""
+    zip_dir = Path(config.get("eng_bus_timetable_zip_dir",
+                              "data/england_bus_timetable/raw/regional"))
+    parts = [file_facts(zip_dir / f"{r}.zip") for r in config.get("eng_bus_timetable_regions", [])]
+    if not parts or any(p["sha256"] == NOT_AVAILABLE for p in parts):
+        return file_facts(zip_dir / "missing.zip")
+    digest = hashlib.sha256("".join(sorted(p["sha256"] for p in parts)).encode()).hexdigest()
+    return {"sha256": digest, "size_bytes": sum(p["size_bytes"] for p in parts),
+            "modified_date": max(p["modified_date"] for p in parts)}
 
 
 def gather_notes(config=None):

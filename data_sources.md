@@ -18,7 +18,12 @@ Checked 2026-12-09; rail timetable rows updated 2026-12-11; NI inputs automatic 
 | Path | Source | Used by |
 |---|---|---|
 | `data/stops/` (NaPTAN, refreshed if older than 7 days) | DfT NaPTAN API, `naptan_api` in config | all |
-| `data/england_bus_timetable/` (GTFS, whole of Great Britain) | DfT Bus Open Data Service, `eng_bus_timetable_data` in config | `time_table/SDG_bus_timetable.py` |
+| `data/england_bus_timetable/raw/regional/*.zip` (GTFS, 11 regional zips covering Great Britain: east_anglia, east_midlands, london, north_east, north_west, south_east, south_west, west_midlands, yorkshire, wales, scotland) | DfT Bus Open Data Service, `eng_bus_timetable_region_url` in config with `{region}` filled from `eng_bus_timetable_regions`. Used when `bus_feed: regional` (the default). Downloaded if missing or more than 7 days old, each checked to be a zip (an unknown region returns a 34-byte JSON body with HTTP 200). Downloaded 19 December 2026; services from 19 December 2026 onward | `time_table/bods_regional.py`, `time_table/SDG_bus_timetable.py` |
+| `data/england_bus_timetable/raw/itm_all_gtfs.zip` (GTFS, whole of Great Britain, national file) | DfT Bus Open Data Service, `eng_bus_timetable_data` in config. Used only when `bus_feed: national`. Truncated at about 6.44 GB, so trips are incomplete (TASK-18) | Not read unless `bus_feed: national` (`time_table/SDG_bus_timetable.py`) |
+
+The bus test date is `bus_timetable_date` (Wednesday 13 January 2027), which overrides `timetable_date`
+for the Great Britain bus step only. Other config keys for the bus step: `bus_feed` (`regional` or
+`national`), `eng_bus_timetable_regions`, `eng_bus_timetable_region_url` and `eng_bus_timetable_zip_dir`.
 
 ## Automatic: `scripts/fetch_data.py`
 
