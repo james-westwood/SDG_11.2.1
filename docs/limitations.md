@@ -620,6 +620,12 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
   values in two regions. This is not asserted in code. It would change the join-coverage rate, not
   the result.
 
+## 2011 stop list (TASK-28)
+
+- **What:** The 2011 stop list is the October 2011 NaPTAN from the DfT NPTDR snapshot (406,873 rows, 405,032 kept after the stop-type filter; ACT 380,448, DEL 24,537, PEN 47). It is built by `scripts/build_nptdr_stops_2011.py` into the same columns as the 2026 `Stops.feather`. It is not yet used by the pipeline (TASK-30).
+- **Effect:** DEL stops are kept as `inactive` and dropped later by `filter_stops`. The stops are from October 2011, not the March 2011 census date. NaPTAN carries no Northern Ireland stops from this source.
+- **Fix:** None needed.
+
 ## Closer-to-2011 inputs (TASK-R2)
 
 - **What:** The timetables are from 2026 and the stop list is the 2026 NaPTAN. DfT's October 2011 NPTDR snapshot (stops and timetables for Great Britain, week of 3 to 9 October 2011) is still downloadable but is not used yet. See [Closer-to-2011 inputs](research_2011_inputs.md).
