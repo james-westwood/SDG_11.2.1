@@ -58,6 +58,10 @@ naptan_types:
 NI_bus_stops_data: 'https://www.opendatani.gov.uk/dataset/495c6964-e8d2-4bf1-9942-8d950b3a0ceb/resource/29f3f2fd-d131-4b86-8933-42b5b3763763/download/09-05-2022busstop-list.csv'
 NI_train_stops_data: 'https://www.opendatani.gov.uk/dataset/5f27f171-b8aa-4511-983d-6df6e87bbf20/resource/967e32c3-1cc2-4aee-b485-92121a32eb4d/download/nir-rail-stations.csv'
 eng_bus_timetable_data: 'https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/all/'
+bus_feed: regional  # regional = the 11 BODS regional zips (complete); national = the single itm_all_gtfs zip (cut off at 6.44 GB, TASK-18)
+eng_bus_timetable_regions: [east_anglia, east_midlands, london, north_east, north_west, south_east, south_west, west_midlands, yorkshire, wales, scotland]
+eng_bus_timetable_region_url: 'https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/{region}/'
+eng_bus_timetable_zip_dir: data/england_bus_timetable/raw/regional
 auto_download_bus: true
 auto_download_train: true
 early_timetable_hour: 06
@@ -67,6 +71,7 @@ high_cap_buffer: 1000
 low_cap_buffer: 500
 timetable_date: '2026-12-16'  # the one date the hourly test runs on
 timetable_day: 'wednesday'  # must match timetable_date
+bus_timetable_date: '2027-01-13'  # Great Britain bus step only (overrides timetable_date there). A Wednesday in term time inside every BODS regional feed; the feeds downloaded on 2026-12-19 start on 2026-12-19, so 2026-12-16 is not available
 ni_rail_timetable_date: '2026-12-02'  # user decision 2026-12-12: NIR file ends 13 Dec, so rail uses this Wednesday
 day_filter: 'general' #exact
 use_highly_serviced: true  # false = all stops, for comparison with the headline figure
@@ -384,7 +389,7 @@ ni_age_lst:
 # real thresholds are set from a real run. Reports go to data_output/join_coverage.csv.
 join_coverage:
   bus_stop_times_to_naptan: 0.995  # GTFS stop_id of the hourly stop_times found in NaPTAN ATCOCode (observed 0.9994, real run 2026-12-12)
-  bus_trips_to_stop_times: 0.65  # trips running on the date that have any row in the full stop_times (observed 0.6803, real run 2026-12-12)
+  bus_trips_to_stop_times: 0.99  # trips running on the date that have any row in the full stop_times (regional feeds, real run 2026-12-19: 1.0; the cut-off national file gave 0.6726)
   rail_mca_to_msn_tiploc: 0.98  # TIPLOCs of in-window MCA departures found in the MSN station file (observed 0.9907, real run 2026-12-12)
   rail_msn_to_station_locations: 0.97  # serviced MSN stations (CRS) with a station_locations row (observed 0.9767, real run 2026-12-12)
   rail_station_to_naptan: 0.995  # serviced stations with coordinates found in NaPTAN (RLY, 9100+TIPLOC) (observed 0.9995, real run 2026-12-12)

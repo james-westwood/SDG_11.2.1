@@ -10,9 +10,13 @@ A stop is highly serviced if it has **at least one departure in every clock hour
 19:59 on the test date**. That is 14 hours: 06, 07, ..., 19. A departure from 06:00 to 06:59
 counts for the 06 hour, and so on.
 
-- **The test date.** The test runs on one date only: `timetable_date` in `config.yaml`. It is
-  currently **Wednesday 16 December 2026**. `timetable_day` must name the same weekday, or the run
-  stops with an error.
+- **The test date.** The test runs on one date per input. `timetable_date` in `config.yaml` is
+  currently **Wednesday 16 December 2026** (Great Britain rail, Northern Ireland bus).
+  `bus_timetable_date` is **Wednesday 13 January 2027**, and it overrides `timetable_date` for the
+  Great Britain bus step only. Northern Ireland rail uses `ni_rail_timetable_date`, **Wednesday
+  2 December 2026**. `timetable_day` must name the same weekday as `timetable_date`, or the run
+  stops with an error. The bus date is later because the BODS regional feeds hold services only
+  from 19 December 2026 onward.
 - **The hours.** `early_timetable_hour` (06) and `late_timetable_hour` (20) set the window. The end
   hour is not included.
 - **Headline and comparison.** `use_highly_serviced: true` (the default) counts only highly serviced
@@ -78,6 +82,10 @@ Only trips whose service runs on the test date are used. A service runs on the d
 The stop is matched on its NaPTAN ATCO code, which is the GTFS `stop_id`. Its position comes from
 NaPTAN. Stops with no coordinates are dropped.
 
+The regional files are read one at a time and merged. Services that run across regions appear in more
+than one file, so duplicate trips and services are dropped and each is kept once. A `service_id` whose
+calendar rows differ between regions stops the run.
+
 Only boardable calls count: GTFS `pickup_type` must be `0` or empty (the GTFS default). Types 1, 2
 and 3 are dropped, so set-down-only stops and demand-responsive stops (phone or arrange with driver)
 are not counted. See the [limitations](limitations.md#bus-only-boardable-calls-count).
@@ -85,8 +93,11 @@ are not counted. See the [limitations](limitations.md#bus-only-boardable-calls-c
 ## Where the data comes from
 
 - **Stops:** NaPTAN (DfT), downloaded by the pipeline (current active stops).
-- **Bus timetable:** DfT Bus Open Data Service (BODS) GTFS for Great Britain. The pipeline downloads
-  it when the local copy is missing or more than seven days old.
+- **Bus timetable:** DfT Bus Open Data Service (BODS) GTFS for Great Britain, as 11 regional zips
+  (`eng_bus_timetable_regions`), saved under `data/england_bus_timetable/raw/regional/`. The pipeline
+  downloads each zip when it is missing or more than seven days old. The national file
+  (`bus_feed: national`) is cut off at about 6.44 GB and is kept only for comparison; see the
+  [limitations](limitations.md#the-bods-bus-feed-appears-cut-off-task-18).
 - **Rail timetable:** the Rail Delivery Group timetable (CIF), release RJTTF045, from the Rail Data
   Marketplace. This is a manual download. Put the `.MSN` and `.MCA` files in
   `data/england_train_timetable/` and name them in `config.yaml`. The licence and attribution are in

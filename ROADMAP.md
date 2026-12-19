@@ -70,12 +70,13 @@ Issue numbers are the original ONS ones (rebuilt list in the vault note "SDG 11.
 - [x] Train timetable pipeline builds `train_highly_serviced_stops`
 - [x] E&W uses only highly serviced stops, with a switch to compare against all stops
 
-E&W headline: 70.05 % served (all stops 98.07 %).
+E&W headline: 78.40 % served (run 2026-12-19; bus on the regional feeds, bus test 13 January 2027). The previous 69.72 % was on the cut-off national bus feed (all stops 98.07 %, previous run, not re-measured).
 
 ### M4: Scotland and Northern Ireland (#285) (all tasks merged; gate reviewed, FIX-11 to FIX-15 open: docs/reviews/M4.md)
 
-- [x] Scotland runs for 2011: 67.81 % served (95.19 % all stops), mid-2011 base 5,299,900
+- [x] Scotland runs for 2011: 79.77 % served (run 2026-12-19; 95.19 % all stops is a previous run, not re-measured), mid-2011 base 5,299,900
 - [x] Northern Ireland runs for 2011: 35.05 % served, mid-2011 base 1,814,297
+- [x] UK table: 77.27 % served of 63,285,124 (run 2026-12-19)
 - [x] UK-wide table combining all three (TASK-12)
 - [x] M4 gate: `m4-end` tag, `pytest -m data` (11 passed), Qwen3.8 Max adversarial review, `docs/reviews/M4.md`
 - [ ] FIX-11 to FIX-15 from the gate (guard rails, whole-person rounding, per-LA census check, `main.py` runs everything)
@@ -84,8 +85,9 @@ E&W headline: 70.05 % served (all stops 98.07 %).
 
 - [x] Census reconciliation script and QA report (TASK-13, `docs/qa_report.md`)
 - [x] Join coverage checks (TASK-20), CIF suffix, pickup_type, download retry fixes (FIX-07/08/09)
-- [ ] Investigate the low-served areas (TASK-18)
-- [ ] Profile the bus step and move it to DuckDB (TASK-17)
+- [x] BODS bus feed cut-off fixed with the 11 regional feeds, `bus_feed: regional` (TASK-26, merged in this PR; 100 % of trips have stop times)
+- [ ] Investigate the low-served areas (TASK-18; the feed cut-off it found is fixed by TASK-26, see the limitations register)
+- [ ] Nice to have, not needed for v1.0 (user, 2026-12-19): profile the bus step and move it to DuckDB (TASK-17)
 - [ ] Tram capacity research (TASK-R1)
 - [ ] Data vintage table and 2011 caveat in docs and outputs (TASK-24)
 - [ ] Research closer-to-2011 stop and station inputs (TASK-R2)
