@@ -576,3 +576,11 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - **Inferred, not confirmed:** BODS caps the generated file at about 6.44 GB. See `docs/reviews/M3_low_areas.md`.
 - **Fix:** Check whether BODS offers regional feeds that stay under the cap (open question for the user).
 - **Planned fix (TASK-26, in progress, not merged):** use the BODS regional feeds at `https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/<region>/` for 11 regions. Their `stop_times.txt` files sum to 10.8 GB, against 6.44 GB in the national file.
+
+## Closer-to-2011 inputs (TASK-R2)
+
+- **What:** The timetables are from 2026 and the stop list is the 2026 NaPTAN. DfT's October 2011 NPTDR snapshot (stops and timetables for Great Britain, week of 3 to 9 October 2011) is still downloadable but is not used yet. See [Closer-to-2011 inputs](research_2011_inputs.md).
+- **Effect (measured, England and Wales only, sensitivity on the 2026 highly serviced stops):** dropping the 10,462 bus stops with a NaPTAN creation date after 2011 would cut the served share from 69.29 % to 65.11 %. That test over-removes, because 8,363 of those stops were in the 2011 NaPTAN. Keeping only bus stops active in the 2011 NaPTAN gives 68.93 %. Dropping the 48 rail stations not open in 2011-12 gives 69.22 %. Neither replaces a 2011 timetable.
+- **Inactive stops:** the pipeline drops 47,695 stops that NaPTAN marks inactive today. 26,988 of the kept types (57 %) were active in the October 2011 NaPTAN.
+- **Not available:** a 2011 timetable for Northern Ireland. No separate 2011 rail archive was found other than the NPTDR rail file.
+- **Fix:** Follow-up tasks are proposed at the end of the research page; the user decides which go into v1.0.

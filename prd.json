@@ -580,7 +580,7 @@
       "owner": "ralph",
       "description": "User request 2026-12-18: get as much genuine 2011 data as possible for v1.0 and state clearly where it was not available. Research only; no method change without the user. Check and record in docs/research_2011_inputs.md, with URLs, licence and what was actually downloadable: (a) DfT NPTDR (National Public Transport Data Repository) October snapshots up to about 2011: is it still downloadable, what format, does it cover GB stops and timetables; (b) Internet Archive / data.gov.uk archived NaPTAN and bus timetable files from 2010-2012; (c) the raw NaPTAN download carries CreationDateTime and ModificationDateTime per stop, but the processed Stops.feather drops them: count how many active stops were created after 2011-12-31 by type, and how that would move the served % if they were dropped (sensitivity only, run under the memory cap); (d) a 2011 station list (ORR station usage estimates 2011-12, Network Rail) and how many of the 2,183 rail stations in the highly serviced file were not open in 2011; (e) any 2011 rail timetable archive. For each option give: availability, effort, expected effect, and a recommendation. Anything that works becomes a proposed follow-up task, not implemented here.",
       "acceptance_criteria": "docs/research_2011_inputs.md with one section per option (a) to (e), each with a verified yes/no on availability and, for (c) and (d), measured counts. limitations.md updated with the measured effect. Follow-up tasks proposed in the PR body; the user decides which, if any, go into v1.0.",
-      "completed": false,
+      "completed": true,
       "priority": 17
     },
     {
