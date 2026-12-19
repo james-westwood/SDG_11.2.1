@@ -3,6 +3,7 @@ calculation_year: 2011
 ew_oa_lookup_year: 2011
 
 # Pipeline run (src/main.py)
+input_vintage: current  # current = 2026 network; "2011" = DfT NPTDR October 2011 network, outputs in data/data_output_2011 (src/vintage.py, TASK-30)
 countries: ['eng_wales', 'scotland', 'northern_ireland']
 run_timetables: true  # builds the bus and rail highly serviced stop files (TASK-08)
 
@@ -69,9 +70,9 @@ late_timetable_hour: 20
 max_unlocated: 0.005  # NI TransXChange: largest share (fraction, 0.5 %) of highly serviced stop refs with no location before the run fails (observed 0.0)
 high_cap_buffer: 1000
 low_cap_buffer: 500
-timetable_date: '2026-12-16'  # the one date the hourly test runs on
+timetable_date: '2027-01-13'  # the one date the hourly test runs on
 timetable_day: 'wednesday'  # must match timetable_date
-bus_timetable_date: '2027-01-13'  # Great Britain bus step only (overrides timetable_date there). A Wednesday in term time inside every BODS regional feed; the feeds downloaded on 2026-12-19 start on 2026-12-19, so 2026-12-16 is not available
+bus_timetable_date: '2027-01-13'  # Great Britain bus step (overrides timetable_date there; kept equal to it). A Wednesday in term time inside every BODS regional feed; the feeds downloaded on 2026-12-19 start on 2026-12-19, so 2026-12-16 is not available. GB bus, GB rail and NI bus share this date; only NI rail differs (ni_rail_timetable_date)
 ni_rail_timetable_date: '2026-12-02'  # user decision 2026-12-12: NIR file ends 13 Dec, so rail uses this Wednesday
 day_filter: 'general' #exact
 use_highly_serviced: true  # false = all stops, for comparison with the headline figure

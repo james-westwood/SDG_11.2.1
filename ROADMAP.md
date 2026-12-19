@@ -17,7 +17,9 @@ Concretely, all of these are true:
    small area level.
 3. **Calculates the indicator as the UN defines it.** Proportion of population within
    500 m of a low-capacity stop or 1 km of a high-capacity stop, counting only
-   **highly serviced** stops (timetable frequency, 06:00–20:00 on a weekday).
+   **highly serviced** stops (timetable frequency: a departure in every clock hour
+   06:00–19:59 on one weekday; a team choice, not in the UN core definition). Trams, metro
+   and light rail are low capacity (500 m) everywhere for v1.0. Ferries and airports are never counted.
 4. **Has all the breakdowns:** sex, age, disability, urban/rural, and by local authority.
 5. **Is checked.** Totals reconcile with census population; results are sanity-checked
    against the EU/UN methods and explained where they differ (`docs/comparison_to_EU_method.md`).
@@ -27,9 +29,15 @@ Concretely, all of these are true:
 **Calculation year: 2011.** Every population, boundary and census input is from the
 2011 census, and the 2011 files are the ones the code was written against.
 
-**Known caveat to state in the release:** stops and timetables are *current* data
-(NaPTAN and the bus open data service have no 2011 archive). v1.0 is therefore
-"2011 population against today's network". Document it; don't try to solve it in v1.0.
+**Headline network (decided 2026-12-19):** the 2011 network. Great Britain uses the DfT NPTDR
+October 2011 stops and timetables (sample week 3 to 9 October 2011, test Wednesday 5 October 2011).
+The 2026 network result is shown beside it, labelled. Northern Ireland has no 2011 timetable and uses
+2026 Translink data in both.
+
+**Known caveat to state in the release:** the population is 2011 in both networks. On the 2026 network
+the stops and timetables are current data, so that result is "2011 population against today's network".
+The 2011 network is a single October 2011 sample week, with the gaps listed in
+[docs/limitations.md](docs/limitations.md). Neither is 2011 access.
 
 ### Out of scope for v1.0
 
@@ -70,13 +78,13 @@ Issue numbers are the original ONS ones (rebuilt list in the vault note "SDG 11.
 - [x] Train timetable pipeline builds `train_highly_serviced_stops`
 - [x] E&W uses only highly serviced stops, with a switch to compare against all stops
 
-E&W headline: 78.40 % served (run 2026-12-19; bus on the regional feeds, bus test 13 January 2027). The previous 69.72 % was on the cut-off national bus feed (all stops 98.07 %, previous run, not re-measured).
+E&W headline (2011 network, test 5 October 2011): 77.35 % served. 2026 network: 78.23 % (run 2026-12-19; bus and rail tested 13 January 2027, trams at 500 m). Earlier runs, for history only: 78.40 % (trams at 1,000 m, rail 16 December 2026) and 69.72 % (cut-off national bus feed). These changes are not separated (see the README).
 
 ### M4: Scotland and Northern Ireland (#285) (all tasks merged; gate reviewed, FIX-11 to FIX-15 open: docs/reviews/M4.md)
 
-- [x] Scotland runs for 2011: 79.77 % served (run 2026-12-19; 95.19 % all stops is a previous run, not re-measured), mid-2011 base 5,299,900
-- [x] Northern Ireland runs for 2011: 35.05 % served, mid-2011 base 1,814,297
-- [x] UK table: 77.27 % served of 63,285,124 (run 2026-12-19)
+- [x] Scotland runs: 74.28 % served on the 2011 network (79.70 % on the 2026 network; run 2026-12-19), mid-2011 base 5,299,900
+- [x] Northern Ireland runs: 35.05 % served on 2026 data (no 2011 timetable), mid-2011 base 1,814,297
+- [x] UK table: 75.88 % served of 63,285,124 on the 2011 network, Northern Ireland flagged (77.11 % on the 2026 network; run 2026-12-19)
 - [x] UK-wide table combining all three (TASK-12)
 - [x] M4 gate: `m4-end` tag, `pytest -m data` (11 passed), Qwen3.8 Max adversarial review, `docs/reviews/M4.md`
 - [ ] FIX-11 to FIX-15 from the gate (guard rails, whole-person rounding, per-LA census check, `main.py` runs everything)
@@ -88,10 +96,12 @@ E&W headline: 78.40 % served (run 2026-12-19; bus on the regional feeds, bus tes
 - [x] BODS bus feed cut-off fixed with the 11 regional feeds, `bus_feed: regional` (TASK-26, merged in this PR; 100 % of trips have stop times)
 - [ ] Investigate the low-served areas (TASK-18; the feed cut-off it found is fixed by TASK-26, see the limitations register)
 - [ ] Nice to have, not needed for v1.0 (user, 2026-12-19): profile the bus step and move it to DuckDB (TASK-17)
-- [ ] Tram capacity research (TASK-R1)
+- [ ] Tram capacity research (TASK-R1): v1.0 uses low capacity, 500 m, everywhere (user decision, 2026-12-19). Per-network research and buffers (TASK-25) are a v1.1 to-do
+- [x] 2011 network run (`input_vintage: '2011'`, TASK-30; run 2026-12-19): NPTDR October 2011 stops and timetables for Great Britain
+- [ ] Adversarial review of the 2011 network run (2026-12-19, Qwen3.8 Max, PROCEED WITH CHANGES): findings in docs/limitations.md; finding (d), the 2011 QS transaction and QE flags, is open
 - [ ] Data vintage table and 2011 caveat in docs and outputs (TASK-24)
 - [ ] Research closer-to-2011 stop and station inputs (TASK-R2)
-- [ ] Manual spot check of a handful of OAs on a map (TASK-H3, James)
+- [ ] Manual spot check of a handful of OAs on a map (TASK-H3, James): not needed for v1.0 (user, 2026-12-19)
 - [ ] Compare with the EU/UN methods and explain differences (#175)
 
 **Done when:** a QA note lists each check and its result.
@@ -101,7 +111,7 @@ E&W headline: 78.40 % served (run 2026-12-19; bus on the regional feeds, bus tes
 - [x] Document the run order (#435) and a single entry point
 - [x] Docs and limitations register (TASK-14)
 - [x] Output tables in the SDG data team format (TASK-15)
-- [ ] README for v1 (TASK-21)
+- [x] README for v1 (TASK-21): rewritten 2026-12-19 with the 2011 network headline, the 2026 result beside it, and Reproduce v1.0 steps
 - [ ] Docs site published (MkDocs, GitHub Pages)
 - [ ] Tag `v1.0` with release notes (#418) (TASK-H4, James)
 

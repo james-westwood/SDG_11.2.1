@@ -25,13 +25,14 @@ import data_transform as dt
 import data_valid_clean as dvc
 import geospatial_mods as gs
 import join_coverage as jc
+import vintage
 
 
 def load_config():
     """Loads config.yaml from the current working directory."""
     with open(os.path.join(os.getcwd(), "config.yaml"),
               encoding="utf-8") as yamlfile:
-        return yaml.load(yamlfile, Loader=yaml.FullLoader)
+        return vintage.apply(yaml.load(yamlfile, Loader=yaml.FullLoader))
 
 
 def get_year_col_names(calculation_year):
@@ -99,7 +100,8 @@ def load_stops(config):
 
     # Get Tram data
     naptan_df = di.get_stops_file(url=config["naptan_api"],
-                                  dir=os.path.join("data", "stops"))
+                                  dir=os.path.dirname(
+                                      vintage.resolve_paths(config)["stops"]))
 
     # Isolating the tram and metro stops
     tram_metro_stops = naptan_df[naptan_df.StopType.isin(["PLT", "MET",
@@ -119,8 +121,9 @@ def load_stops(config):
 
     # Add a column for stop capacity type
     # Buses are low capcity
-    # Trains, trams and metros are high capacity
-    tram_metro_stops['capacity_type'] = 'high'
+    # Trains are high capacity; trams and metros are low capacity (user decision 2026-12-19,
+    # as time_table_utils.add_stop_capacity_type)
+    tram_metro_stops['capacity_type'] = 'low'
     highly_serviced_bus_stops['capacity_type'] = 'low'
     highly_serviced_train_stops['capacity_type'] = 'high'
 

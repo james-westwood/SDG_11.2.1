@@ -591,7 +591,7 @@ def test_config_ni_rail_timetable_date_is_2026_12_02():
     cfg = yaml.safe_load((REPO_ROOT / "config.yaml").read_text())
     assert str(cfg["ni_rail_timetable_date"]) == "2026-12-02"   # a Wednesday in the NIR period
     assert dt.date(2026, 12, 2).strftime("%A") == "Wednesday"
-    assert str(cfg["timetable_date"]) == "2026-12-16"            # bus keeps the shared date
+    assert str(cfg["timetable_date"]) == "2027-01-13"            # bus, GB rail and NI bus share this date (2026-12-19)
 
 
 def test_build_ni_outputs_passes_rail_date_to_rail_and_bus_date_to_bus(txc, monkeypatch):

@@ -22,6 +22,7 @@ import yaml
 # Module imports
 import data_ingest as di
 import SDG_eng_wales as ew
+import vintage
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ CWD = os.getcwd()
 
 # Load config
 with open(os.path.join(CWD, "config.yaml"), encoding="utf-8") as yamlfile:
-    CONFIG = yaml.load(yamlfile, Loader=yaml.FullLoader)
+    CONFIG = vintage.apply(yaml.load(yamlfile, Loader=yaml.FullLoader))
     print(f"Config loaded in {os.path.basename(__file__)}")
 
 DEFAULT_STOPS_PATH = ew.DEFAULT_STOPS_PATH

@@ -352,7 +352,8 @@
       "description": "Research point (James, 2026-12-09). The code treats NaPTAN stop types PLT, TMU and MET (tram and metro platforms/entrances) as high capacity (1000 m buffer); UN SDG 11.2.1 metadata lists trams under low capacity (500 m) alongside buses. Whether a stop is high or low capacity depends on the vehicles' capacity. Look into the actual UN/EU methodology and the capacity of UK trams (e.g. Manchester Metrolink, Sheffield Supertram, Nottingham, Croydon Tramlink, Edinburgh, West Midlands Metro) versus metro/light rail (DLR, Tyne and Wear Metro, London Underground). Decide per stop type (and, if needed, per network) and record the decision and sources in docs/. Also decide whether ferry stops (NaPTAN FER, FBT, FTD; 1,141 active) and airports (AIR) count as public transport, and at which capacity. Without them the Isles of Scilly is 0 % served (its NaPTAN entries are only airports and ferry landings). See docs/reviews/M2.md. UPDATE (James, 2026-12-18): ferries and airports are decided: not public transport, never counted (recorded in docs/limitations.md). Remaining: research tram capacity per network (e.g. Tyne and Wear Metro vs Metrolink), cite sources in docs/, and state which networks are high or low capacity. Different capacities per network are acceptable if backed up.",
       "acceptance_criteria": "A short note in docs/ citing the UN/EU method text and vehicle capacities, with a decision for PLT, TMU and MET (and any per-network exceptions). If the decision changes the buffers, a follow-up ralph task is added to implement it with tests.",
       "completed": false,
-      "priority": 10
+      "priority": 10,
+      "note": "User decision 2026-12-19: not needed for v1.0 (trams are low capacity everywhere, TASK-31); keep as the per-network research to-do for v1.1."
     },
     {
       "id": "TASK-13",
@@ -416,7 +417,6 @@
         "FIX-09",
         "TASK-20",
         "TASK-18",
-        "TASK-17",
         "TASK-24",
         "TASK-R2",
         "FIX-11",
@@ -424,7 +424,8 @@
         "FIX-13",
         "FIX-14",
         "FIX-15",
-        "TASK-25"
+        "TASK-30",
+        "TASK-31"
       ],
       "note": " DECISION (user, 2026-12-12): v1.0 headline is the ONS-style method; README must report the unfiltered figure beside it and state plainly how both differ from the UN core method (network distance, urban areas, trams 500 m, no frequency filter); UN method follows in v1.1 (TASK-23)."
     },
@@ -648,10 +649,12 @@
       "description": "Blocked by TASK-R1. Implement the per-network tram capacity decision from TASK-R1: assign PLT/TMU/MET stops to networks (NaPTAN has no network field, so use ATCO area code or a stop list per system, documented), then use the 500 m or 1000 m buffer per network. If TASK-R1 keeps all trams high capacity, close this task with no code change. Record the assignment rule in docs/limitations.md and rerun the real data.",
       "acceptance_criteria": "Synthetic tests: stops of two networks get different buffers; unassigned tram stops fall back to the documented default; bus/rail buffers unchanged. docs/limitations.md and the README headline figures updated if results move.",
       "completed": false,
-      "priority": 10,
+      "priority": 60,
       "blocked_by": [
         "TASK-R1"
-      ]
+      ],
+      "nice_to_have": true,
+      "note": "User decision 2026-12-19: v1.0 treats all trams (PLT, TMU, MET) as low capacity (500 m), as the UN metadata does (TASK-31). Per-network tram capacity with cited research is kept as a v1.1 to-do. Not blocking v1.0 or TASK-21."
     },
     {
       "id": "TASK-27",
@@ -715,6 +718,66 @@
         "TASK-28",
         "TASK-29"
       ]
+    },
+    {
+      "id": "TASK-31",
+      "milestone": "M5",
+      "epic": "M4 review",
+      "title": "trams_low_capacity",
+      "owner": "ralph",
+      "description": "User decision 2026-12-19: treat tram, metro and light rail stops (TMU, MET, PLT) as low capacity with a 500 m buffer, as the UN metadata lists trams with buses. Change time_table_utils.add_stop_capacity_type, tests (tests/test_tram_capacity.py), CLAUDE.md method rules and the docs. Per-network research stays a v1.1 to-do (TASK-R1, TASK-25). Applies to both the current and the 2011 vintage.",
+      "acceptance_criteria": "TMU, MET and PLT map to low capacity and get a 500 m buffer; RLY, RSE, RPL stay high; full suite passes; docs and CLAUDE.md updated; results re-run.",
+      "completed": true,
+      "priority": 2,
+      "blocked_by": []
+    },
+    {
+      "id": "TASK-32",
+      "milestone": "M5",
+      "epic": "M4 review",
+      "title": "harden_regional_feed_and_cif_reader",
+      "owner": "ralph",
+      "description": "Adversarial review (Qwen3.8 Max, 2026-12-19, verdict PROCEED WITH CHANGES; raw output kept outside the repo). Hardening that cannot change the verified results (real data showed no conflicts: 137,678 repeated trip_ids, 0 with differing route or service, 3000 of 3000 sampled have identical stop sets): (1) bods_regional.merge_trips raises ValueError naming the trip_id when a repeated trip_id has differing route_id or service_id; (2) load_regional_feed raises when no service runs on the date or the date is outside [min start_date, max end_date] of the merged calendar, and when fewer than a configurable floor of trips run (config bus_min_running_trips, default 100000); (3) per-region log lines: running trips, stop_times rows kept, has_pickup_type; raise if has_pickup_type differs between regions; raise if a region keeps zero rows; (4) SDG_bus_timetable raises on an unknown bus_feed value; (5) atco_cif._date rejects text that is not 8 digits or has a year outside 1990-2100 (99999999 stays open ended); (6) the rail QB reader counts parse failures and coordinates outside Easting 0-700000, Northing 0-1300000 (report keys qb_parse_failures, qb_out_of_bounds; raise when either is above 0.5 percent of QB records); (7) the 2011 stops builder drops and counts coordinates of 0 or outside Great Britain bounds; (8) record the observed bus_stop_times_to_naptan rate in its config comment.",
+      "acceptance_criteria": "New tests for each point; the full suite passes; a real bus step run (regional) and the 2011 builders still give 138,918 highly serviced bus stops (2026 network, date 2027-01-13), 129,332 bus stops and 2,046 rail stations (2011).",
+      "completed": false,
+      "priority": 4,
+      "blocked_by": []
+    },
+    {
+      "id": "TASK-33",
+      "milestone": "M5",
+      "epic": "M4 review",
+      "title": "cif_reader_rule_checks",
+      "owner": "ralph",
+      "description": "Adversarial review (Qwen3.8 Max, 2026-12-19, verdict PROCEED WITH CHANGES; raw output kept outside the repo). Measure and report, never silently decide, the 2011 CIF rules that the review questioned: counts of the QS transaction flag (N/D/R) in the national bus file, the joint distribution of QS positions 36 to 38, the number of journeys that run on the date only because of a QE exception, blank QI activities, journeys by operator (top 20) to check for coach services in the bus file, and day-flag counts per weekday (a Mon..Sun rotation would show). Add the counts to highly_serviced_report.csv and to docs/limitations.md. If D or R records exist, drop D and keep the last R per operator and journey id, with a test. Also set the rail crs_code column to empty (not a copy of the TIPLOC-style code) if no code reads it.",
+      "acceptance_criteria": "Counts reported in the 2011 report CSV and docs; tests for D/R handling if present; results unchanged unless D/R records exist.",
+      "completed": false,
+      "priority": 5,
+      "blocked_by": []
+    },
+    {
+      "id": "TASK-34",
+      "milestone": "M5",
+      "epic": "M4 review",
+      "title": "hampshire_southampton_portsmouth_2010_data",
+      "owner": "ralph",
+      "description": "The 2011 national bus file leaves out Southampton, Hampshire and Portsmouth (their 2010 data was re-issued and sits in the per-area folders of the NPTDR zip: Timetable Data/CIF/Admin_Area_NNN). The 2011 run understates that area (Gosport 1.12 %). Find the admin-area folders for Hampshire, Southampton and Portsmouth, build their highly serviced stops with the same reader (2010 data used for 2011, flagged), add them to the 2011 bus feather and report the effect on the affected local authorities. Needs a decision recorded in docs/limitations.md that 2010 timetable data stands in for the missing 2011 data.",
+      "acceptance_criteria": "2011 bus highly serviced stops include the three areas; Gosport, Southampton, Portsmouth, Fareham and Hampshire local authorities no longer near zero; limitation documented.",
+      "completed": false,
+      "priority": 6,
+      "blocked_by": []
+    },
+    {
+      "id": "TASK-35",
+      "milestone": "M5",
+      "epic": "M4 review",
+      "title": "provenance_manifest_and_date_sensitivity",
+      "owner": "ralph",
+      "description": "Adversarial review (Qwen3.8 Max, 2026-12-19, verdict PROCEED WITH CHANGES; raw output kept outside the repo). (1) Write a provenance manifest next to each results folder: per input file URL, download date, size and SHA-256, the test date, hour window, vintage and rule versions (extends the data_vintage notes). (2) Measure the sensitivity of the headline to the test date: run the bus step on two further Wednesdays inside the BODS window (2027-01-06 and 2027-01-27) and report the change. (3) Separate the three confounded changes of the 2026-12-19 rise (complete feed, test date, trams at 500 m): national feed rerun under today's rules is not possible (cut off) so report the tram effect alone (trams 1000 m vs 500 m on the same inputs) and the date effect alone. (4) Size the 149 dropped 0000SPT locations in the 2011 run. (5) Delete the broken legacy time_table_utils.filter_timetable_by_day if no code calls it.",
+      "acceptance_criteria": "Manifest files written; sensitivity table in docs/limitations.md; the three effects reported separately where measurable.",
+      "completed": false,
+      "priority": 7,
+      "blocked_by": []
     }
   ]
 }

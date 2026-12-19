@@ -14,14 +14,18 @@ Limitations are grouped by theme (see also the [data vintage](#data-vintage) tab
 - [Population and breakdowns](#population-and-breakdowns)
 - [Pipeline and inputs](#pipeline-and-inputs)
 - [Licence and attribution](#licence-and-attribution)
+- [Findings from the 2026-12-19 adversarial review](#findings-from-the-2026-12-19-adversarial-review)
 
 ## Data vintage
 
-Every input that feeds the calculation, with its vintage. The population, boundaries and centroids are 2011. The stops and timetables (NaPTAN, RJTTF045, BODS and Translink) are December 2026 or close to it, and no 2011 version of them exists. The results are therefore 2011 people on today's network, not 2011 access.
+Every input that feeds the calculation, with its vintage. The population, boundaries and centroids are 2011. For the 2026 network, the stops and timetables (NaPTAN, RJTTF045, BODS and Translink) are December 2026 or close to it, and no 2011 version of them exists, so those results are 2011 people on today's network. For Great Britain, the 2011 network uses the DfT NPTDR October 2011 stops and timetables (the rows marked "NPTDR" below). Northern Ireland has no 2011 timetable and uses 2026 data in both networks. Neither network is 2011 access.
 
 | Path | Source | Year or date | Is there a 2011 version? |
 |---|---|---|---|
-| `data/stops/` | DfT NaPTAN API | December 2026 snapshot (refreshed if older than 7 days) | No. NaPTAN keeps no public 2011 snapshot; not checked whether archived 2011 extracts exist |
+| `data/stops/` | DfT NaPTAN API (2026 network) | December 2026 snapshot (refreshed if older than 7 days) | No public 2011 NaPTAN snapshot. The 2011 network uses the NPTDR October 2011 NaPTAN extract (next row) |
+| `data/nptdr_2011/extracted/October-2011/Single Zips/NaPTANcsv.zip` (NPTDR) | DfT NPTDR October 2011 NaPTAN (Open Government Licence) | October 2011 | Yes, the 2011 network's stop list. It is not the March 2011 census date |
+| `data/nptdr_2011/extracted/October-2011/National Files/national_bus_excluding_SouthamptonHantsPoortsmouth_ATCOPT.zip` (NPTDR) | DfT NPTDR October 2011 bus timetable (ATCO-CIF) | Sample week 3 to 9 October 2011; test day Wednesday 5 October 2011 | Yes. Southampton, Hampshire and Portsmouth are missing from this file |
+| `data/nptdr_2011/extracted/October-2011/National Files/nationa_rail_ATCORAIL.zip` (NPTDR) | DfT NPTDR October 2011 rail timetable (ATCO-CIF) | Sample week 3 to 9 October 2011; labelled "for initial analysis" | Yes |
 | `data/england_bus_timetable/raw/regional/*.zip` | DfT Bus Open Data Service (BODS) GTFS, 11 regional zips covering Great Britain (TASK-26) | Downloaded 19 December 2026; the feeds hold services from 19 December 2026 onward. Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
 | `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS OA boundaries EW | December 2011 boundaries | Yes, this is the 2011 version |
 | `data/RUC11_OA11_EW.csv` | ONS Rural Urban Classification of OAs, EW | 2011 classification | Yes, this is the 2011 version |
@@ -58,11 +62,14 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 
 ### Population is 2011, the network is 2026
 
-- **What:** The population is from 2011. The stops and timetables are current: NaPTAN stops
-  downloaded in December 2026 (active, pending and new stops only), the rail timetable release
-  RJTTF045 (generated 8 December 2026), and the DfT Bus Open Data Service (BODS) GTFS downloaded in
-  December 2026.
-- **Effect:** The result is 2011 people measured against today's network. It is not 2011 access.
+- **What:** The population is from 2011. For the 2026 network, the stops and timetables are current:
+  NaPTAN stops downloaded in December 2026 (active, pending and new stops only), the rail timetable
+  release RJTTF045 (generated 8 December 2026), and the DfT Bus Open Data Service (BODS) GTFS
+  downloaded in December 2026. For the 2011 network (Great Britain), the stops and timetables are the
+  DfT NPTDR October 2011 files, for the sample week 3 to 9 October 2011.
+- **Effect:** On the 2026 network the result is 2011 people measured against today's network. It is not
+  2011 access. On the 2011 network the mismatch is smaller, but it is still not 2011 access: a single
+  sample week, interpolated bus times, and Southampton, Hampshire and Portsmouth missing from the bus file.
   A bus route cut or built since 2011 is counted as it is now. No public 2011 timetable exists:
   rail data is public from 2018 and BODS from 2021. The original ONS code had the same mismatch
   (it used a rail release from about 2020 to 2021).
@@ -91,19 +98,21 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 ### One date only
 
 - **What:** The hourly test runs on one date: `timetable_date` in `config.yaml`, currently
-  **Wednesday 16 December 2026**. For rail, it applies the STP cancellations, overlays and new
+  **Wednesday 13 January 2027** on the 2026 network (the 2011 network tests Wednesday 5 October 2011,
+  `input_vintage: '2011'`). For rail, it applies the STP cancellations, overlays and new
   schedules that are valid on that date. For bus, it applies the GTFS calendar date ranges and
   `calendar_dates.txt` for that date.
 - **Bus uses a different date (`bus_timetable_date`).** Great Britain bus is tested on
   **Wednesday 13 January 2027**, set by `bus_timetable_date` in `config.yaml`, which overrides
   `timetable_date` for the Great Britain bus step only. The BODS regional feeds downloaded on
   19 December 2026 hold services only from 19 December 2026 onward, so 16 December is not in them.
-  Rail stays on 16 December 2026, and Northern Ireland bus on `timetable_date`. The three test dates
-  are in the README.
+  On the 2026 network, rail is also on 13 January 2027, and Northern Ireland bus on `timetable_date`.
+  Northern Ireland rail stays on 2 December 2026. The test dates are in the README.
 - **Effect:** The result describes that one day. A stop that runs every hour on other weekdays but
   not on this Wednesday is dropped. A stop that only runs on this date can pass. Not measured.
   The Great Britain bus test date is a term-time Wednesday in the future: 13 January 2027 is a
   published timetable, not observed running, so the bus figures describe the timetable for that day.
+  The feed check on 13 January 2027 is in finding (b) below.
 - **Fix:** Test several dates, or define a typical day from many dates, and record the choice.
 
 ### Scotland uses the England and Wales stop files
@@ -118,7 +127,7 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 ### Bank holidays are not read
 
 - **What:** The CIF bank-holiday running flag is not read.
-- **Effect:** None for 16 December 2026. If `timetable_date` is moved to a bank holiday, services
+- **Effect:** None for 13 January 2027 or 5 October 2011, which are not bank holidays. If `timetable_date` is moved to a bank holiday, services
   that do not run that day are still counted.
 - **Fix:** Read the bank-holiday flag in the CIF schedule records and skip those schedules on a
   bank holiday.
@@ -202,7 +211,7 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 - **What:** The NI rail test uses Wednesday 2 December 2026 (`ni_rail_timetable_date` in
   `config.yaml`), not 16 December. The published NIR timetable file (Translink, NI Railways and
   Enterprise) has an OperatingPeriod that ends on 13 December 2026, so 16 December is outside it.
-  The NI bus test still uses `timetable_date`, 16 December 2026.
+  The NI bus test still uses `timetable_date`, 13 January 2027.
 - **Effect:** The NI rail figure describes a different day from the NI bus figure and from England
   and Wales. 2 December is the last normal week inside the file, before the 7 to 13 December
   non-operation. If the date is outside every Service's period in a file, the code raises an error
@@ -238,7 +247,7 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 ### Northern Ireland ignores bank holiday operation
 
 - **What:** The TransXChange `BankHolidayOperation` element is not read.
-- **Effect:** None for 2 or 16 December 2026, which are not bank holidays. If a bank-holiday date is
+- **Effect:** None for 2 December 2026 or 13 January 2027, which are not bank holidays. If a bank-holiday date is
   chosen, services that do not run that day are still counted.
 - **Fix:** Read `BankHolidayOperation` and skip those journeys on a bank holiday.
 
@@ -284,11 +293,12 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 ### Tram, metro and light rail are not checked against a timetable
 
 - **What:** Tram, metro and light rail stops (TMU, MET, PLT) count as served with no timetable test.
-  They are assumed to run at least hourly. Their buffer is 1,000 m.
+  They are assumed to run at least hourly. Their buffer is 500 m (low capacity; decision, user, 2026-12-19).
 - **Effect:** A tram stop counts even if its service is less than hourly. It also means these stops
   are not affected by the filter. Not measured.
 - **Fix:** Get a timetable for each light rail system (for example Metrolink, Tyne and Wear Metro,
-  the London Underground and DLR) and apply the same test. Open research: TASK-R1.
+  the London Underground and DLR) and apply the same test. Per-network research (TASK-R1) and
+  per-network buffers (TASK-25) are a v1.1 to-do. v1.0 uses 500 m everywhere (user decision, 2026-12-19).
 
 ### Coach stops are excluded when the filter is on
 
@@ -326,10 +336,12 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 
 ### Buffer sizes are fixed by the method
 
-- **What:** Bus and coach stops have a 500 m buffer. Rail, tram, metro and light rail stops have a
-  1,000 m buffer. Trams are treated as high capacity pending TASK-R1. Direction (James, 2026-12-18):
-  tram capacity differs between networks (for example Tyne and Wear Metro versus Manchester Metrolink),
-  so the buffer should be set per network, each with a cited source, once TASK-R1 and TASK-25 are done.
+- **What:** Bus and coach stops have a 500 m buffer. Rail stops have a
+  1,000 m buffer. Tram, metro and light rail stops (TMU, MET, PLT) are low capacity with a 500 m buffer
+  (James, 2026-12-19, following the UN metadata, which lists trams with buses). Before that decision
+  they had 1,000 m. Tram capacity differs between networks (for example Tyne and Wear Metro versus
+  Manchester Metrolink), so a per-network buffer, each with a cited source, is a to-do for v1.1
+  (TASK-R1 research, TASK-25).
 - **Effect:** Results depend on these sizes. A different size would change the figures.
 - **Fix:** Change only by a method decision.
 
@@ -372,11 +384,11 @@ Source: UN Metadata for indicator 11.2.1, last updated 2025-04-23
 ### Tram and ferry capacity differ from the UN text
 
 - **What:** The UN text lists trams with low-capacity systems ("buses, trams, and Bus Rapid Transit")
-  and ferries with high-capacity systems ("trains, metros and ferries"). Our code treats trams (PLT, TMU,
-  MET) as high capacity at 1 km. Ferries and airports are not public transport for this indicator and are
+  and ferries with high-capacity systems ("trains, metros and ferries"). Our code now treats trams (PLT, TMU,
+  MET) as low capacity at 500 m, as the UN text does (decision, 2026-12-19). Ferries and airports are not public transport for this indicator and are
   never counted (decision, James, 2026-12-18).
-- **Effect:** Both differ from the UN text. Not measured.
-- **Fix:** Trams: TASK-R1 (research) and TASK-25 (per-network buffers). Ferries: a recorded user decision.
+- **Effect:** Trams now agree with the UN text. Ferries still differ from it (a recorded user decision). The change from 1,000 m to 500 m for trams lowers the served share a little; not separated from the other changes in the v1.0 run.
+- **Fix:** Trams: per-network research (TASK-R1) and buffers (TASK-25) are a v1.1 to-do. Ferries: a recorded user decision.
 
 ## Population and breakdowns
 
@@ -595,18 +607,23 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - The regional `stop_times.txt` files add up to 10.8 GB. The national file's `stop_times.txt` is
   6,438,256,715 bytes, which is the cap. Trips running on 13 January 2027 that have stop times: 100 %
   (570,424 trips), against 67.3 % on the national file.
-- Headline (highly serviced, `use_highly_serviced: true`): England and Wales **78.40 %** (44,038,218
-  of 56,170,927), Scotland **79.77 %** (4,227,994 of 5,299,900). Previously 69.72 % and 67.64 % on the
-  national file (test date 16 December 2026). UK 77.27 %, Northern Ireland unchanged at 35.05 %
-  (it uses Translink data, not BODS).
+- Headline in this run (highly serviced, `use_highly_serviced: true`; bus tested 13 January 2027, rail
+  16 December 2026, trams at 1,000 m): England and Wales **78.40 %** (44,038,218 of 56,170,927),
+  Scotland **79.77 %** (4,227,994 of 5,299,900). Previously 69.72 % and 67.64 % on the national file
+  (test date 16 December 2026). UK 77.27 %, Northern Ireland unchanged at 35.05 % (it uses Translink
+  data, not BODS). The 2026 network headline is now England and Wales 78.23 %, Scotland 79.70 %, UK 77.11 %
+  (rail on 13 January 2027, trams at 500 m).
 - Highly serviced bus stops, Great Britain: 138,918 (England, Wales and Scotland in one file).
   Peak memory 6.3 GB RSS, about 12 minutes for the bus step.
-- **The rise mixes two changes, and they have not been separated.** The feed is now complete, and
-  the test date moved from 16 December 2026 to 13 January 2027. So the new figures are not a like
+- **The rise to 78.40 % mixes two changes, and they have not been separated.** The feed is now complete,
+  and the bus test date moved from 16 December 2026 to 13 January 2027. So that figure is not a like
   for like correction of the 16 December result. The effect of each has not been measured.
+- **The rise from 69.72 % to 78.23 % (2026 network) mixes three changes:** the complete feed, the test
+  date (bus and rail both moved to 13 January 2027), and trams at 500 m instead of 1,000 m. The step
+  from 78.40 % to 78.23 % mixes the rail test date and the tram buffer. None has been separated.
 - **Date caveat.** The 13 January 2027 test uses the published timetable for a future Wednesday, not
   observed running. Service on that day may differ from what is published.
-- **Lowest local authorities now (served %):** Comhairle nan Eilean Siar, Isles of Scilly and
+- **Lowest local authorities in this run (served %):** Comhairle nan Eilean Siar, Isles of Scilly and
   Shetland Islands 0.00; Fermanagh and Omagh 3.51; Mid Ulster 4.31; Newry, Mourne and Down 5.86;
   Powys 12.10; Telford and Wrekin 13.25. South Kesteven rose from 12.41 to 32.68, South
   Northamptonshire from 4.87 to 34.41, Cotswold from 10.87 to 22.15.
@@ -622,13 +639,13 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 
 ## 2011 stop list (TASK-28)
 
-- **What:** The 2011 stop list is the October 2011 NaPTAN from the DfT NPTDR snapshot (406,873 rows, 405,032 kept after the stop-type filter; ACT 380,448, DEL 24,537, PEN 47). It is built by `scripts/build_nptdr_stops_2011.py` into the same columns as the 2026 `Stops.feather`. It is not yet used by the pipeline (TASK-30).
+- **What:** The 2011 stop list is the October 2011 NaPTAN from the DfT NPTDR snapshot (406,873 rows, 405,032 kept after the stop-type filter; ACT 380,448, DEL 24,537, PEN 47). It is built by `scripts/build_nptdr_stops_2011.py` into the same columns as the 2026 `Stops.feather`. It is used by the 2011 network run (`input_vintage: '2011'`, TASK-30).
 - **Effect:** DEL stops are kept as `inactive` and dropped later by `filter_stops`. The stops are from October 2011, not the March 2011 census date. NaPTAN carries no Northern Ireland stops from this source.
 - **Fix:** None needed.
 
 ## 2011 timetables from the NPTDR snapshot (TASK-29)
 
-- **What:** The 2011 highly serviced bus and rail stops are built from DfT's October 2011 NPTDR ATCO-CIF files for Wednesday 5 October 2011 (the sample week is 3 to 9 October 2011), with the same test as the 2026 build: a boardable departure in every clock hour 06:00 to 19:59. Not yet used by the pipeline (TASK-30).
+- **What:** The 2011 highly serviced bus and rail stops are built from DfT's October 2011 NPTDR ATCO-CIF files for Wednesday 5 October 2011 (the sample week is 3 to 9 October 2011), with the same test as the 2026 build: a boardable departure in every clock hour 06:00 to 19:59. Used by the 2011 network run (`input_vintage: '2011'`, TASK-30).
 - **Real run (memory-capped, 2 m 40 s, 0.7 GB peak):** bus 1,106,877 journeys read, 482,618 running on the date, 129,332 highly serviced stops; rail 53,975 journeys read, 21,927 running, 2,046 highly serviced stations. 100,469 of the 138,918 stops highly serviced in the 2026 bus file are also highly serviced in 2011 (the 2011 count includes BCQ stops that the later E&W step drops, so the counts are on a slightly different basis). Join coverage: 99.95 % of bus locations with departures are in the 2011 stops (149 of 307,886 are missing, mostly `0000SPT*` codes, Strathclyde); every rail location has coordinates. The bus join only tests that a code is in the stops file; codes dropped later for stop type, status or coordinates are counted in the report, not in the rate.
 - **Weaknesses of the source:** Southampton, parts of Hampshire and Portsmouth bus data are the 2010 data re-issued and are not in the national bus file; the Bedfordshire subnet is the week of 10 to 16 October; services crossing regions can appear twice (it does not change the yes/no test, only a duplicate count, and the duplicate key includes the first date so some copies are not matched); many bus times between timing points are interpolated; the rail file is labelled "for initial analysis".
 - **Rules chosen:** a term-time-only journey (flag T) runs and a holiday-only journey (flag H) does not on 5 October; a QE removal beats a QE addition if both cover the date; the bank holiday flag is ignored (5 October is not a bank holiday); a last date of 99999999 means open ended; departure times of 24:00 or later are not carried over from the previous day's journeys; the rail boarding codes are T, U, B and P (R request stops and D set-down are not counted, as the 2026 rule T/TB/U); coach stops are dropped and tram/metro stops are always counted, as in the 2026 run.
@@ -637,8 +654,69 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 
 ## Closer-to-2011 inputs (TASK-R2)
 
-- **What:** The timetables are from 2026 and the stop list is the 2026 NaPTAN. DfT's October 2011 NPTDR snapshot (stops and timetables for Great Britain, week of 3 to 9 October 2011) is still downloadable but is not used yet. See [Closer-to-2011 inputs](research_2011_inputs.md).
+- **What:** The 2026 network's timetables are from 2026 and its stop list is the 2026 NaPTAN. DfT's October 2011 NPTDR snapshot (stops and timetables for Great Britain, week of 3 to 9 October 2011) is used for the 2011 network (`input_vintage: '2011'`, TASK-30). See [Closer-to-2011 inputs](research_2011_inputs.md).
 - **Effect (measured, England and Wales only, sensitivity on the 2026 highly serviced stops):** dropping the 10,462 bus stops with a NaPTAN creation date after 2011 would cut the served share from 69.29 % to 65.11 %. That test over-removes, because 8,363 of those stops were in the 2011 NaPTAN. Keeping only bus stops active in the 2011 NaPTAN gives 68.93 %. Dropping the 48 rail stations not open in 2011-12 gives 69.22 %. Neither replaces a 2011 timetable.
 - **Inactive stops:** the pipeline drops 47,695 stops that NaPTAN marks inactive today. 26,988 of the kept types (57 %) were active in the October 2011 NaPTAN.
 - **Not available:** a 2011 timetable for Northern Ireland. No separate 2011 rail archive was found other than the NPTDR rail file.
 - **Fix:** Follow-up tasks are proposed at the end of the research page; the user decides which go into v1.0.
+
+## Findings from the 2026-12-19 adversarial review
+
+On 2026-12-19 the 2011 network run was reviewed with Qwen3.8 Max (verdict: PROCEED WITH CHANGES). Findings
+(a) to (g) below were checked against the code and data. Finding (d) is open.
+
+### (a) Repeated trip ids across BODS regions are the same trip
+
+- **What:** The same `trip_id` appears in more than one BODS regional feed. Measured: 137,678 repeated ids,
+  0 with a different `route_id` or `service_id`. In a sample of 3,000 repeated trips, all 3,000 have the
+  same stop set.
+- **Effect:** In every measured respect the copies are identical, so keeping one copy does not change the
+  hourly test. Not separately tested beyond the sample.
+- **Fix:** None needed. `merge_trips` keeps the first copy.
+
+### (b) The 13 January 2027 bus test day is close to the feed's peak
+
+- **What:** On 13 January 2027 every BODS regional feed has 96 to 100 % of its own peak running-trip count
+  over the Wednesdays from 23 December 2026 to 24 February 2027 (London 96.3 %, Yorkshire 97.8 %).
+- **Effect:** The bus test day is close to the busiest Wednesday in that window, so the bus figure describes
+  a high-service day in the published timetable rather than a typical one. Not measured.
+- **Fix:** Test several Wednesdays and report the spread (see "One date only").
+
+### (c) The bus test date is a published timetable, not observed running
+
+- **What:** `bus_timetable_date` (13 January 2027) is a future date. The BODS feeds describe the timetable
+  published for that day; no observed running data is used.
+- **Effect:** The bus figure describes the published timetable for that Wednesday. Service actually run may
+  differ.
+- **Fix:** Compare with observed running when it is available, or test several dates.
+
+### (d) The 2011 "QS transaction", term and QE flags are being checked (open)
+
+- **What:** The NPTDR bus data has a "QS transaction" field (values N, D and R), term-time flags, and QE
+  exception records. The review asked whether the 2011 build handles them correctly. The rules chosen so far
+  are in the TASK-29 entry above.
+- **Effect:** Not yet measured.
+- **Fix:** Results will be added in the next update of this page.
+
+### (e) The 2011 rail `crs_code` is a TIPLOC-style code, and the 2011 `NaptanCode` comes from SMSNumber
+
+- **What:** In the 2011 rail file the `crs_code` column holds the TIPLOC-style code, not a real CRS code. In
+  the 2011 stops file, `NaptanCode` is taken from the NaPTAN `SMSNumber` column.
+- **Effect:** A 2011 rail `crs_code` cannot be matched to CRS-based data. The `NaptanCode` values match the
+  2026 `NaptanCode` on a sample row, which is the only row checked.
+- **Fix:** Check the whole column against the 2026 file if it is used for anything beyond the stop list.
+
+### (f) 149 bus locations missing from the 2011 stops file are mostly 0000SPT codes (not sized)
+
+- **What:** In the 2011 bus build, 149 of 307,886 bus locations with departures are not in the 2011 stops
+  file. Most are `0000SPT` codes, which are Strathclyde.
+- **Effect:** About 0.05 % of bus locations are dropped, mostly in Strathclyde. Their effect on the Scotland
+  served share is not sized.
+- **Fix:** Size the effect on the Strathclyde councils, or find the missing codes in another source.
+
+### (g) The strict hourly test stays
+
+- **What:** The review questioned the every-hour test (a departure in each clock hour from 06:00 to 19:59).
+- **Effect:** The headline is stricter than the UN core indicator, as described in
+  "The highly serviced test is stricter than the UN core indicator" above.
+- **Fix:** Kept as a team choice (2026-12-19). Any change is a method decision.

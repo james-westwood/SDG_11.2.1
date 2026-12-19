@@ -4,7 +4,7 @@
 
 The NaPTAN data is open source and available for anyone under a Government License.
 
-In our methodology we need to distinguish between high and low capacity transport. There is no specific marker for this in the dataset. Therefore we use the stop type variable to determine whether a stop is high or low capacity transport. Trams and Metro have the same stop_type. According to the UN definition, Metros are high capacity and Trams are low capacity. However we are unable to distinguish between the two in our data. Here is the [issue](https://github.com/ONSdigital/SDG_11.2.1/issues/207) in more detail.
+In our methodology we need to distinguish between high and low capacity transport. There is no specific marker for this in the dataset. Therefore we use the stop type variable to determine whether a stop is high or low capacity transport. Trams and Metro have the same stop_type. From 2026-12-19 all three stop types (TMU, MET, PLT) are treated as low capacity (500 m). According to the UN definition, Metros are high capacity and Trams are low capacity. However we are unable to distinguish between the two in our data. Here is the [issue](https://github.com/ONSdigital/SDG_11.2.1/issues/207) in more detail.
 
 The data is submitted on an adhoc basis by local authorities. Details of their last submission can be seen [here](https://naptan.app.dft.gov.uk/Reports/frmStopsSummaryReport). As this is done on an adhoc basis there needs to be an element of downloading and timestamping data to ensure analysis is reproducible. Furthermore, the API which we get the data from is updated on a daily basis and it is difficult to tell whether the data has changed from the last upload.
 

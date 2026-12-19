@@ -146,6 +146,23 @@ Config keys for the bus step:
 - `eng_bus_timetable_zip_dir`: where the regional zips are kept.
 - `bus_timetable_date`: the Great Britain bus test date (Wednesday 13 January 2027). It overrides `timetable_date` for the bus step only.
 
+## Input vintage (2011 network)
+
+`input_vintage` in `config.yaml` chooses the network. `current` (the default) is the 2026 network. `'2011'`
+(quoted, because YAML reads an unquoted 2011 as a number) uses the DfT NPTDR October 2011 stops and
+timetables for Great Britain.
+
+- `src/vintage.py` resolves every path that depends on the vintage (`resolve_paths`) and returns a copy of
+  the config with the vintage's paths and test date (`apply`). For 2011 the test date is
+  `NPTDR_TEST_DATE` (Wednesday 2011-10-05).
+- The 2011 outputs go to `data/data_output_2011/`, and the England and Wales pre-processed file to
+  `data/eng_wales_preprocessed_2011/`. The current outputs are never overwritten.
+- `main.py` leaves Northern Ireland out of a 2011 run and reads its result from
+  `data/data_output/NI_results.csv`, so run the 2026 network first.
+- The 2011 inputs are built by `scripts/build_nptdr_stops_2011.py` (`src/nptdr/stops_2011.py`) and
+  `scripts/build_nptdr_2011_timetables.py` (`src/nptdr/highly_serviced_2011.py`, reading the fixed-width
+  ATCO-CIF files through `src/nptdr/atco_cif.py`). The run order is in the README under Reproduce v1.0.
+
 ## England & Wales calculation
 
 `src/SDG_eng_wales.py` calculates the England & Wales table. `main.py` calls it with the `--las` value. You can also run it directly from the repository root:
@@ -161,7 +178,7 @@ Its options are:
 
 The calculation works as follows:
 
-- **Stops used.** Stops with status active, pending or new are kept. Bus and coach stop types (`BCE`, `BST`, `BCQ`, `BCS`, `BCT`) are low capacity, with a 500 m buffer. Rail, metro and tram stop types (`RSE`, `RLY`, `RPL`, `TMU`, `MET`, `PLT`) are high capacity, with a 1,000 m buffer. Stops with any other StopType, or without coordinates, are dropped and the counts are logged.
+- **Stops used.** Stops with status active, pending or new are kept. Bus, coach, metro and tram stop types (`BCE`, `BST`, `BCQ`, `BCS`, `BCT`, `TMU`, `MET`, `PLT`) are low capacity, with a 500 m buffer. Rail stop types (`RSE`, `RLY`, `RPL`) are high capacity, with a 1,000 m buffer. Stops with any other StopType, or without coordinates, are dropped and the counts are logged.
 - **Highly serviced stops.** With `use_highly_serviced: true` (the default), only bus and rail stops that are in the two highly serviced outputs are used. Tram, metro and light rail stops are always used. Coach stops are dropped. Set it to `false` for an all-stops comparison. See [Highly serviced stops](method_timetable.md).
 - **Served.** An output area counts as served if its population-weighted centroid lies within the buffer of any stop. Distances are straight-line in EPSG:27700, and a centroid exactly on the buffer edge counts as served. The local authority a stop belongs to does not matter.
 - **Stops file.** If `data/stops/Stops.feather` does not exist and `--stops` is not given, the NaPTAN extract is downloaded from the `naptan_api` URL in `config.yaml` and saved there. Otherwise the existing file is read.

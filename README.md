@@ -3,52 +3,91 @@
 ## What this project is
 
 UN Sustainable Development Goal indicator 11.2.1 is the proportion of the population that has
-convenient access to public transport. This project aims to calculate it for the United Kingdom
-for 2011, broken down by sex, age, disability status and urban/rural class, for each local
-authority, each nation and the UK. Today it produces England and Wales only (see Current status). It is a fork of the archived ONSdigital project. The UK has never
-published this indicator (<https://sdgdata.gov.uk/11-2-1/> says there is no data yet).
+convenient access to public transport. This project calculates it for the United Kingdom for 2011,
+broken down by sex, age, disability status and urban/rural class, for each local authority, each
+nation and the UK. It produces England and Wales, Scotland and Northern Ireland, and a UK total (see
+Current status). It is a fork of the archived ONSdigital project. The UK has never published this
+indicator (<https://sdgdata.gov.uk/11-2-1/> says there is no data yet).
 
 The goal is that anyone can clone this repository, fetch the inputs, run the pipeline and
 reproduce the figures.
 
 The method: a person is served if their output area's population-weighted centroid lies within
-500 m (bus, coach) or 1,000 m (rail, metro, tram) in a straight line of a public transport stop.
-Distances are in EPSG:27700. The headline counts only **highly serviced** stops: a stop with at
-least one departure in every clock hour from 06:00 to 19:59 on one test date. Each input has its own
-date (see [Dates for each input](#dates-for-each-input)): Wednesday 13 January 2027 for Great Britain bus
-(`bus_timetable_date`), Wednesday 16 December 2026 for Great Britain rail and Northern Ireland bus
-(`timetable_date`), and Wednesday 2 December 2026 for Northern Ireland rail (`ni_rail_timetable_date`).
-Tram, metro and light rail stops are counted without this test. See [the method docs](docs/method_timetable.md).
+500 m (bus, coach, tram, metro, light rail) or 1,000 m (rail) in a straight line of a public transport
+stop. Distances are in EPSG:27700. For v1.0, trams, metro and light rail are low capacity (500 m)
+everywhere; per-network research is a v1.1 task. Ferries and airports are not public transport for
+this indicator and are never counted.
+
+The headline counts only **highly serviced** stops: a stop with at least one departure in every clock
+hour from 06:00 to 19:59 on one test date. This strict every-hour test is a team choice; the UN core
+indicator does not include it. Each network has its own test date (see
+[Dates for each input](#dates-for-each-input)). Tram, metro and light rail stops are counted without
+the timetable test. See [the method docs](docs/method_timetable.md).
 
 ## Current status
 
-- The highly serviced filter is in the code and is the headline (`use_highly_serviced: true`). The
-  all-stops run is kept for comparison.
-- England and Wales. Headline (filtered): **78.40 %** of 56,170,927 people (44,038,218 served), with a bus or train every hour 06:00-19:59 on the test dates. Bus calls count only where passengers can board (`pickup_type` 0 or empty), as rail counts only T/TB/U. Bus: BODS regional GTFS downloaded 19 December 2026, tested on Wednesday 13 January 2027. Rail: release RJTTF045, tested on Wednesday 16 December 2026. Run 2026-12-19.
-- The previous headline was 69.72 % (on the cut-off national bus feed, downloaded 12 December 2026, test date 16 December 2026). The earlier 70.05 % came from an earlier download of the same feed. The all-stops comparison of 98.07 % is from an earlier run and has not been re-measured. See [the limitations](docs/limitations.md#the-bods-bus-feed-appears-cut-off-task-18).
-- Comparison, all active stops with no frequency filter: 56,170,927 people, 98.07 % served
-  (from [docs/reviews/M2.md](docs/reviews/M2.md); previous run, not re-measured).
-- Scotland and Northern Ireland are both calculated, each run on its own (see [Running Scotland](#running-scotland) and [Running Northern Ireland](#running-northern-ireland)). Headline served: Scotland 79.77 % (4,227,994 of mid-2011 base 5,299,900), Northern Ireland 35.05 % (635,936 of base 1,814,297; Translink data, unchanged).
-- The UK table combines all three nations: **77.27 %** served of 63,285,124 people (48,902,148 served).
-- The UK table combines all three nations. Remaining before v1.0: QA of the low-served areas, a manual spot check, the README rewrite and the release tag (see [ROADMAP.md](ROADMAP.md)).
+The v1.0 headline is the **2011 network**: the 2011 population measured against the bus and rail
+network of DfT's October 2011 National Public Transport Data Repository (NPTDR) snapshot, tested on
+Wednesday 5 October 2011. The **2026 network** result is shown beside it for comparison. The population
+is the same in both columns.
+
+| Nation | 2011 network (headline) | 2026 network | Population (2011) |
+|---|---|---|---|
+| England and Wales | **77.35 %** | 78.23 % | 56,170,927 |
+| Scotland | **74.28 %** | 79.70 % | 5,299,900 |
+| Northern Ireland | **35.05 %** (2026 data, flagged) | 35.05 % | 1,814,297 |
+| UK (includes Northern Ireland, flagged) | **75.88 %** | 77.11 % | 63,285,124 |
+
+- **Northern Ireland is flagged.** It has no 2011 timetable, so both columns use the 2026 Translink
+  stops and timetables. The UK total in the 2011 column is England and Wales and Scotland on the 2011
+  network, plus Northern Ireland on 2026 data.
+- **Lowest local authorities on the 2011 network (served %):** Comhairle nan Eilean Siar 0.00, Isles of
+  Scilly 0.00, Gosport 1.12, Fermanagh and Omagh 3.51, Mid Ulster 4.31, Newry, Mourne and Down 5.86.
+  Gosport is understated: the national 2011 bus file leaves out Southampton, Hampshire and Portsmouth.
+  Cotswold is 6.52 on the 2011 network and 22.15 on the 2026 network; South Kesteven is 27.22 and 32.68.
+- **The two networks differ in stops and timetables only, but their test dates differ too** (5 October
+  2011 against 13 January 2027). The gap between the columns is therefore not a measure of change in
+  access alone.
+- **History (earlier runs, not the headline).** England and Wales was 69.72 % on the cut-off national
+  bus feed (bus and rail tested 16 December 2026, trams at 1,000 m), and 78.40 % on the complete regional
+  bus feeds (bus tested 13 January 2027, rail 16 December 2026, trams at 1,000 m). Scotland was 67.81 %
+  on the cut-off feed and 79.77 % on the regional feeds (rail 16 December 2026, trams at 1,000 m). The UK
+  was 77.27 % on the regional feeds. The all-stops comparison for England and Wales (98.07 %) is from an
+  earlier run and has not been re-measured.
+- **Comparing these with the current figures mixes changes.** The step from 69.72 % to 78.23 % (2026
+  network) mixes three changes: the complete bus feed, the test date (bus and rail both moved from
+  16 December 2026 to 13 January 2027) and trams at 500 m instead of 1,000 m. The step from 78.40 % to
+  78.23 % mixes the rail test date and the tram buffer. None of these changes has been separated, so the
+  differences are not like-for-like corrections. See [the limitations](docs/limitations.md#the-bods-bus-feed-appears-cut-off-task-18).
+- **Review.** An adversarial review of the 2011 network run (Qwen3.8 Max, 19 December 2026) returned
+  PROCEED WITH CHANGES. Its findings and their status are in
+  [docs/limitations.md](docs/limitations.md#findings-from-the-2026-12-19-adversarial-review).
+- **Before the tag.** The v1.0 tag is for James to create (TASK-H4). The manual spot check (TASK-H3) is
+  not needed for this release (user, 2026-12-19). See [ROADMAP.md](ROADMAP.md).
 
 ## Caveat: what the figures mean
 
-The population is from 2011 (census, and mid-2011 estimates from ONS for England and Wales and from NRS for Scotland). The stops and timetables are
-**current**: NaPTAN stops downloaded in December 2026, the rail timetable release RJTTF045
-(generated 8 December 2026), and the DfT bus GTFS (the 11 BODS regional feeds, downloaded 19 December
-2026). No public timetable exists for 2011 (rail data is public from 2018 and bus data from 2021).
+The population is 2011 in both columns: the census 2011 and mid-2011 estimates (ONS for England and
+Wales, NRS for Scotland, NISRA small area estimates for Northern Ireland). The stops and timetables
+depend on the network:
 
-So the result is the 2011 population measured against today's public transport network, **not** the
-2011 network. A place whose bus service was cut or built since 2011 is counted by its 2026 service,
-so the figures can differ from what 2011 access really was. The hourly test also uses one day per
-input only. The Great Britain bus test is on Wednesday 13 January 2027, a future date: it uses the
-published timetable for that day, not observed running. Treat the figures as 2011 people on today's
-network, not as a historical measurement of 2011.
+- **2011 network, Great Britain.** The stops are the NPTDR October 2011 NaPTAN list. The bus and rail
+  timetables are DfT's October 2011 ATCO-CIF files for a sample week, 3 to 9 October 2011, tested on
+  Wednesday 5 October 2011. Some bus times are interpolated between timing points, the rail file is
+  labelled "for initial analysis", the national bus file leaves out Southampton, Hampshire and
+  Portsmouth, and the Bedfordshire bus data is for the week of 10 to 16 October. NaPTAN is October 2011,
+  not the March 2011 census date.
+- **2026 network.** The stops are the December 2026 NaPTAN list and the rail timetable is release
+  RJTTF045. The bus timetable is the DfT Bus Open Data Service (BODS) regional GTFS, downloaded
+  19 December 2026, tested on Wednesday 13 January 2027. That date is a published timetable for a future
+  day, not observed running.
+- **Northern Ireland, both columns.** No 2011 timetable exists, so Northern Ireland uses Translink's
+  current stops and timetables (2026).
 
-The England and Wales headline rose from 69.72 % to 78.40 % between the two runs. That change mixes
-two things: the bus feed is now complete, and the bus test date moved from 16 December 2026 to
-13 January 2027. They have not been separated, so the new figure is not a like-for-like correction.
+So the 2011 network result is 2011 people against the October 2011 timetable sample week. The 2026
+network result is 2011 people against today's network: a bus service cut or built since 2011 is counted
+as it is now. Neither is a historical measurement of 2011 access. The hourly test also uses one day per
+network, so each result describes that day only. See [the limitations](docs/limitations.md).
 
 Checks against the census are in [docs/qa_report.md](docs/qa_report.md). Every known limitation is
 listed in [docs/limitations.md](docs/limitations.md).
@@ -73,18 +112,24 @@ deleted, so everything is rebuilt locally:
 
 Run it from the repository root in a full clone (some files are restored from git history).
 Each step skips files that already exist, so it is safe to re-run. Some inputs need a login or
-have no stable link (the rail timetable, and the Scotland census files and
-boundaries). These are listed with where to get them in [data_sources.md](data_sources.md).
+have no stable link (the rail timetable, the NPTDR October 2011 snapshot, and the Scotland census files
+and boundaries). These are listed with where to get them in [data_sources.md](data_sources.md).
 
 ## Data vintage
 
-Every input that feeds the calculation, with its vintage. The population, boundaries and centroids are 2011. The stops and timetables (NaPTAN, RJTTF045, BODS and Translink) are December 2026 or close to it, and no 2011 version of them exists. The results are therefore 2011 people on today's network, not 2011 access.
+Every input that feeds the calculation, with its vintage. The population, boundaries and centroids are
+2011 in both networks. For Great Britain, the 2011 network uses the NPTDR October 2011 stops and
+timetables (NPTDR rows below). The 2026 network uses the December 2026 NaPTAN, RJTTF045 and BODS
+data. Northern Ireland uses 2026 data in both, because no 2011 timetable exists.
 
 | Path | Source | Year or date | Is there a 2011 version? |
 |---|---|---|---|
-| `data/stops/` | DfT NaPTAN API | December 2026 snapshot (refreshed if older than 7 days) | No. NaPTAN keeps no public 2011 snapshot; not checked whether archived 2011 extracts exist |
+| `data/stops/` | DfT NaPTAN API | December 2026 snapshot (refreshed if older than 7 days), used by the 2026 network | No for the 2026 network. The 2011 network uses the NPTDR October 2011 NaPTAN (next row) |
+| `data/nptdr_2011/extracted/October-2011/Single Zips/NaPTANcsv.zip` (built into `data/nptdr_2011/stops/Stops.feather`) | DfT NPTDR October 2011 NaPTAN (Open Government Licence) | October 2011 | Yes, this is the 2011 network's stop list. It is not the March 2011 census date |
+| `data/nptdr_2011/extracted/October-2011/National Files/national_bus_excluding_SouthamptonHantsPoortsmouth_ATCOPT.zip` | DfT NPTDR October 2011 bus timetable (ATCO-CIF) | Sample week 3 to 9 October 2011; test day Wednesday 5 October 2011 | Yes. Southampton, Hampshire and Portsmouth are missing from this file |
+| `data/nptdr_2011/extracted/October-2011/National Files/nationa_rail_ATCORAIL.zip` | DfT NPTDR October 2011 rail timetable (ATCO-CIF) | Sample week 3 to 9 October 2011; the file is labelled "for initial analysis" | Yes |
 | `data/england_bus_timetable/raw/regional/*.zip` | DfT Bus Open Data Service (BODS) GTFS, 11 regional zips covering Great Britain | Downloaded 19 December 2026; the feeds hold services from 19 December 2026 onward. Unpinned rolling feed; download date and SHA-256 are in the output notes (see "The BODS bus feed is not pinned") | No. BODS bus data is public from 2021 |
-| `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS OA boundaries EW | December 2011 boundaries | Yes, this is the 2011 version |
+| `data/Output_Areas__December_2011__Boundaries_EW_BGC.csv` | ONS OA boundaries EW BGC | December 2011 boundaries | Yes, this is the 2011 version |
 | `data/RUC11_OA11_EW.csv` | ONS Rural Urban Classification of OAs, EW | 2011 classification | Yes, this is the 2011 version |
 | `data/disability_status/nomis_QS303.csv` | Nomis, Census 2011 QS303EW | Census 2011 | Yes, this is the 2011 version |
 | `data/pop_weighted_centroids/2011/*.shp` | ONS OA population weighted centroids | December 2011 | Yes, this is the 2011 version |
@@ -117,19 +162,83 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 
 ### Dates for each input
 
-The Great Britain bus timetable is the 11 BODS regional GTFS zips, downloaded on 19 December 2026
-(`bus_feed: regional`, the default). Each region is read in turn and merged. The feeds hold services
-only from 19 December 2026 onward, so the Great Britain bus test is on a later date than the rest:
+The test date is set per input and per network. The Great Britain bus timetable is the 11 BODS regional
+GTFS zips (`bus_feed: regional`, the default). Each region is read in turn and merged. The feeds hold
+services only from 19 December 2026 onward, so the 2026 network's Great Britain bus test cannot be on
+16 December 2026.
 
-| Input | Test date | Config key |
-|---|---|---|
-| Great Britain bus (BODS regional feeds) | Wednesday 13 January 2027 | `bus_timetable_date` |
-| Great Britain rail (RJTTF045) | Wednesday 16 December 2026 | `timetable_date` |
-| Northern Ireland bus (Translink TransXChange) | Wednesday 16 December 2026 | `timetable_date` |
-| Northern Ireland rail (NIR TransXChange) | Wednesday 2 December 2026 | `ni_rail_timetable_date` |
+| Input | 2011 network (headline) | 2026 network | Config key (2026 network) |
+|---|---|---|---|
+| Great Britain bus | Wednesday 5 October 2011 (NPTDR sample week) | Wednesday 13 January 2027 (BODS regional feeds) | `bus_timetable_date` |
+| Great Britain rail | Wednesday 5 October 2011 (NPTDR sample week) | Wednesday 13 January 2027 (RJTTF045) | `timetable_date` |
+| Northern Ireland bus (Translink TransXChange) | 2026 data, Wednesday 13 January 2027 | Wednesday 13 January 2027 | `timetable_date` |
+| Northern Ireland rail (NIR TransXChange) | 2026 data, Wednesday 2 December 2026 | Wednesday 2 December 2026 (the file ends 13 December) | `ni_rail_timetable_date` |
 
-The three dates are Wednesdays. `bus_timetable_date` overrides `timetable_date` for the Great Britain
-bus step only. The test date is a published timetable for that day, not observed running.
+The 2026 test dates are Wednesdays. `bus_timetable_date` overrides `timetable_date` for the Great Britain
+bus step only. For the 2011 network the test date comes from `input_vintage: '2011'` (see
+[Reproduce v1.0](#reproduce-v10)), not from these keys. A test date is a published timetable for that
+day, not observed running.
+
+## Reproduce v1.0
+
+These are the commands that produce the headline figures, in order. Run them from the repository root on
+a full clone. Every command that reads `data/` runs under the memory cap shown in
+[Running the pipeline](#running-the-pipeline). The Great Britain bus step peaks at about 6.3 GB.
+
+1. **Environment and automatic inputs.**
+
+        uv venv --python 3.11 && uv pip install -r requirements.txt
+        python scripts/fetch_data.py
+        python scripts/fetch_data.py --check
+
+2. **Manual inputs.** Save the rail timetable (RJTTF045 `MSN` and `MCA` files) in
+   `data/england_train_timetable/`, as described in [data_sources.md](data_sources.md). Download and unpack the
+   NPTDR October 2011 snapshot (1.27 GB, URL in `data_sources.md`) with `python scripts/fetch_nptdr_2011.py`.
+   It saves `data/nptdr_2011/raw/October-2011.zip` and unpacks `data/nptdr_2011/extracted/` so that the
+   paths in `data_sources.md` exist.
+
+3. **The 2026 network, and the Northern Ireland results that the 2011 run reuses.** Northern Ireland is
+   left out of the 2011 run and its result is read from `data/data_output/NI_results.csv`, so this step
+   must come first. With `input_vintage: current` (the default), build the Northern Ireland stop files,
+   then run the pipeline:
+
+        .venv/bin/python src/time_table/transxchange.py
+        systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python src/main.py
+
+   The outputs are in `data/data_output/`. Its UK table is `SDG_11.2.1_UK_2011.csv`, and its nation files
+   are `SDG_11.2.1_results.csv`, `SC_results.csv` and `NI_results.csv`.
+
+4. **The 2011 network.** Build the 2011 stop list and the 2011 highly serviced bus and rail stops from the
+   NPTDR files. Each command runs under the memory cap:
+
+        systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 .venv/bin/python scripts/build_nptdr_stops_2011.py
+        systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 .venv/bin/python scripts/build_nptdr_2011_timetables.py
+
+   The timetable script tests Wednesday 2011-10-05 by default (`--date`). It writes
+   `data/nptdr_2011/bus_highly_serviced_stops.feather` and `data/nptdr_2011/train_highly_serviced_stops.feather`.
+
+5. **Run the 2011 network.** In `config.yaml`, set `input_vintage: '2011'` (keep the quotes; YAML reads an
+   unquoted 2011 as a number), then run the pipeline under the same cap:
+
+        systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python src/main.py
+
+   This runs England and Wales and Scotland, and then the UK table. Its outputs are in
+   `data/data_output_2011/`, and the UK table is `data/data_output_2011/SDG_11.2.1_UK_2011.csv`. The
+   Northern Ireland rows come from step 3.
+
+Caveats for the 2011 network (also in [docs/limitations.md](docs/limitations.md)):
+
+- The bus and rail timetables are an October 2011 sample week, 3 to 9 October 2011. The test day is
+  Wednesday 5 October 2011.
+- Some bus times are interpolated between timing points.
+- Southampton, Hampshire and Portsmouth are missing from the national bus file, so Gosport (1.12 %) and the
+  area around it are understated.
+- The Bedfordshire bus data is for the week of 10 to 16 October, one week after the sample.
+- The rail file is labelled "for initial analysis".
+- The stops are NaPTAN October 2011, not March 2011.
+- Northern Ireland uses 2026 data.
+- Tram, metro and light rail are low capacity at 500 m everywhere. Ferries and airports are never counted.
+- The hourly test is the strict every-hour test (06:00 to 19:59), a team choice.
 
 ## Running the pipeline
 
@@ -143,11 +252,17 @@ first (see [data_sources.md](data_sources.md)). Then build the files with `run_t
 `config.yaml`, or run the two scripts in [docs/method_timetable.md](docs/method_timetable.md). With
 `use_highly_serviced: true` and no files, the run stops with an error.
 
+The network is set by `input_vintage` in `config.yaml`:
+
+- `current` (default): the 2026 network. Outputs are in `data/data_output/`.
+- `'2011'` (quoted): the 2011 network. Outputs are in `data/data_output_2011/`. Northern Ireland is not run,
+  and its result is read from `data/data_output/`. [Reproduce v1.0](#reproduce-v10) gives the full order.
+
 Options:
 
 - `--countries`: comma-separated countries, overriding `countries` in `config.yaml`
   (default `eng_wales`, `scotland`, `northern_ireland`). The UK table and SDG format stages
-  still run afterwards.
+  still run afterwards. With `input_vintage: '2011'`, Northern Ireland is always left out.
 - `--las`: comma-separated LAD11CD codes, to limit the England and Wales run to those local
   authorities, e.g. `--las E06000001,E06000002`.
 
@@ -156,12 +271,13 @@ memory heavy, so on Linux cap it:
 
     systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 env PYTHONPATH=src .venv/bin/python src/main.py
 
-Run the steps in this order (outputs are under `data/data_output/`):
+Run the steps in this order (outputs are under `data/data_output/` for the 2026 network, and
+`data/data_output_2011/` for the 2011 network):
 
 1. `src/main.py`: runs England and Wales, Scotland and Northern Ireland, then the `uk_table` and `sdg_format` stages itself.
    Nation results are `SDG_11.2.1_results.csv`, `SC_results.csv` and `NI_results.csv`. Each stage is
    skipped when its output is up to date. It prints the paths of the UK table and the SDG format file.
-2. `python src/uk_table.py` (optional, to run this stage alone): combines the nation results into
+2. `python src/uk_table.py` (optional, to run this stage alone; run alone, this and the next stage always use the 2026-network paths in `data/data_output`, only `main.py` follows `input_vintage`): combines the nation results into
    `SDG_11.2.1_UK_2011.csv`. Totals are summed from counts and percentages recomputed. The UK rows
    are blank until all three nations have results.
 3. `python src/sdg_format.py` (optional, alone): reads the UK table and writes
@@ -187,12 +303,13 @@ same way as the main run. Every option is optional; the defaults are the paths i
 - `--council-names`: the council code to name lookup (`COUNCIL AREA 2011 LOOKUP.csv`).
 - `--output`: the results CSV.
 
-Results from the run on 2026-12-19 (Great Britain bus test on 13 January 2027), with the highly serviced filter on:
+Results (2011 population, hourly test with the highly serviced filter on):
 
 - Total population: 5,299,900, the NRS mid-2011 estimate (the 2011 census count is 5,295,403).
-- Served: **79.77 %** (4,227,994 people). The previous run, on the cut-off national bus feed with test date 16 December 2026, gave 67.81 % (3,593,723 people). A later download of that same feed gave 67.64 %.
-- Without the highly serviced filter: 95.19 % (previous run, not re-measured).
-- Highly serviced bus stops in Scotland: 9,419 (previous run, not re-measured). England, Wales and Scotland together, from the regional feeds: 138,918.
+- **2011 network (headline): 74.28 %.** 2026 network: 79.70 %.
+- History, not the headline: 79.77 % on the 2026 network with rail tested 16 December 2026 and trams at
+  1,000 m; 67.81 % on the cut-off national bus feed. Without the highly serviced filter, 95.19 % (earlier
+  run, not re-measured).
 
 Scotland's population base and its revised figures are explained in
 [Scotland's mid-2011 base is per council](docs/limitations.md#scotlands-mid-2011-base-is-per-council).
@@ -216,9 +333,10 @@ Options:
 
 Northern Ireland rail is tested on Wednesday 2 December 2026 (`ni_rail_timetable_date` in
 `config.yaml`), because the published NIR timetable ends on 13 December. The NI bus test uses
-`timetable_date`, 16 December 2026. See [docs/limitations.md](docs/limitations.md).
+`timetable_date`, Wednesday 13 January 2027. See [docs/limitations.md](docs/limitations.md).
 
-Current results (2011 population, hourly test, bus and rail):
+Current results (2011 population, hourly test, bus and rail). The same Northern Ireland figure is used in
+both networks, because no 2011 timetable exists:
 
 - Population: 1,814,297 (NISRA small area mid-2011 estimates).
 - Served: 635,936, **35.05 %**. The test uses 1,487 highly serviced bus stops and 86 rail stops.

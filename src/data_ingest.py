@@ -805,11 +805,14 @@ def get_stops_file(url, dir):
     # gets todays date and latest date of stops df
     today = int(datetime.now().strftime('%Y%m%d'))
 
-    # gets feather stop path
-    feather_path = os.path.join(os.getcwd(),
-                                "data",
-                                "stops",
-                                "Stops.feather")
+    # gets feather stop path (dir is relative to the working directory unless absolute)
+    feather_path = os.path.join(os.getcwd(), dir, "Stops.feather")
+    default_dir = os.path.join(os.getcwd(), "data", "stops")
+    if os.path.normpath(os.path.dirname(feather_path)) != os.path.normpath(default_dir):
+        # A fixed stops snapshot (e.g. the 2011 NPTDR NaPTAN): read it, never download
+        if not os.path.exists(feather_path):
+            raise FileNotFoundError(f"Stops file not found: {feather_path}")
+        return pd.read_feather(feather_path)
     # Check that the feather exists
     if not persistent_exists(feather_path):
         print(f"Downloading stops file from {url}")

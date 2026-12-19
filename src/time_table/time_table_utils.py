@@ -45,7 +45,10 @@ def add_stop_capacity_type(stops_df: pd.DataFrame) -> pd.DataFrame:
     """Adds capacity_type column.
 
     Column is defined with the following dictionary using the StopType
-    Bus stops are low capacity, train stations are high capacity.
+    Bus stops and trams (TMU, MET, PLT) are low capacity (500 m), train
+    stations are high capacity (1000 m). Trams are low capacity as the UN
+    metadata lists "buses, trams, and Bus Rapid Transit" as low capacity
+    (user decision, 2026-12-19; before that trams were treated as high capacity).
 
     Args:
         stops_df (pd.DataFrame): The dataframe to add the column to.
@@ -57,9 +60,9 @@ def add_stop_capacity_type(stops_df: pd.DataFrame) -> pd.DataFrame:
     capacity_map = {"RSE": "high",
                     "RLY": "high",
                     "RPL": "high",
-                    "TMU": "high",
-                    "MET": "high",
-                    "PLT": "high",
+                    "TMU": "low",
+                    "MET": "low",
+                    "PLT": "low",
                     "BCE": "low",
                     "BST": "low",
                     "BCQ": "low",

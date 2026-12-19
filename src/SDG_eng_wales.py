@@ -22,6 +22,7 @@ import data_output as do
 import data_transform as dt
 import data_ingest as di
 import join_coverage as jc
+import vintage
 from time_table import time_table_utils as ttu
 
 logger = logging.getLogger(__name__)
@@ -31,18 +32,17 @@ CWD = os.getcwd()
 
 # Load config
 with open(os.path.join(CWD, "config.yaml"), encoding="utf-8") as yamlfile:
-    CONFIG = yaml.load(yamlfile, Loader=yaml.FullLoader)
+    CONFIG = vintage.apply(yaml.load(yamlfile, Loader=yaml.FullLoader))
     print(f"Config loaded in {os.path.basename(__file__)}")
 
 AGE_BINS = ['0-4', '5-9', '10-14', '15-19', '20-24', '25-29', '30-34', '35-39',
             '40-44', '45-49', '50-54', '55-59', '60-64', '65-69', '70-74',
             '75-79', '80-84', '85-89', '90+']
 
-DEFAULT_STOPS_PATH = os.path.join("data", "stops", "Stops.feather")
-BUS_HSS_PATH = os.path.join("data", "england_bus_timetable",
-                            "bus_highly_serviced_stops.feather")
-TRAIN_HSS_PATH = os.path.join("data", "england_train_timetable",
-                              "train_highly_serviced_stops.feather")
+_VINTAGE_PATHS = vintage.resolve_paths(CONFIG)
+DEFAULT_STOPS_PATH = _VINTAGE_PATHS["stops"]
+BUS_HSS_PATH = _VINTAGE_PATHS["bus_hss"]
+TRAIN_HSS_PATH = _VINTAGE_PATHS["train_hss"]
 
 # Tram, metro and light rail stops have no timetable in either highly serviced
 # output, so they are never filtered by use_highly_serviced
@@ -308,7 +308,8 @@ def main(argv=None):
     las = [c.strip() for c in args.las.split(",") if c.strip()] if args.las else None
 
     ew_df = di.read_file_if_exists(args.ew_df, gpd.read_file)
-    if args.stops == DEFAULT_STOPS_PATH and not os.path.exists(args.stops):
+    if (_VINTAGE_PATHS["vintage_label"] == "current" and args.stops == DEFAULT_STOPS_PATH
+            and not os.path.exists(args.stops)):
         # No local NaPTAN extract yet: download it (also writes data/stops/Stops.feather)
         stops_df = di.get_stops_file(CONFIG["naptan_api"], os.path.dirname(args.stops))
     else:
