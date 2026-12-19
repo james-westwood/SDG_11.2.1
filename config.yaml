@@ -73,6 +73,7 @@ low_cap_buffer: 500
 timetable_date: '2027-01-13'  # the one date the hourly test runs on
 timetable_day: 'wednesday'  # must match timetable_date
 bus_timetable_date: '2027-01-13'  # Great Britain bus step (overrides timetable_date there; kept equal to it). A Wednesday in term time inside every BODS regional feed; the feeds downloaded on 2026-12-19 start on 2026-12-19, so 2026-12-16 is not available. GB bus, GB rail and NI bus share this date; only NI rail differs (ni_rail_timetable_date)
+bus_min_running_trips: 100000  # floor on trips running on the bus date across the regional feeds; 570,424 ran on the real 2027-01-13 run. Code default 0
 ni_rail_timetable_date: '2026-12-02'  # user decision 2026-12-12: NIR file ends 13 Dec, so rail uses this Wednesday
 day_filter: 'general' #exact
 use_highly_serviced: true  # false = all stops, for comparison with the headline figure
@@ -389,7 +390,7 @@ ni_age_lst:
 # A join below its minimum stops the step with JoinCoverageError. 0.0 = report only, until the
 # real thresholds are set from a real run. Reports go to data_output/join_coverage.csv.
 join_coverage:
-  bus_stop_times_to_naptan: 0.995  # GTFS stop_id of the hourly stop_times found in NaPTAN ATCOCode (observed 0.9994, real run 2026-12-12)
+  bus_stop_times_to_naptan: 0.995  # GTFS stop_id of the hourly stop_times found in NaPTAN ATCOCode (observed 0.9993 on the regional feed, real run 2026-12-19)
   bus_trips_to_stop_times: 0.99  # trips running on the date that have any row in the full stop_times (regional feeds, real run 2026-12-19: 1.0; the cut-off national file gave 0.6726)
   rail_mca_to_msn_tiploc: 0.98  # TIPLOCs of in-window MCA departures found in the MSN station file (observed 0.9907, real run 2026-12-12)
   rail_msn_to_station_locations: 0.97  # serviced MSN stations (CRS) with a station_locations row (observed 0.9767, real run 2026-12-12)

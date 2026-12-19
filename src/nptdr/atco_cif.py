@@ -15,7 +15,10 @@ Times are HHMM and may exceed 2359 (next-day running); they are returned as minu
 """
 
 import datetime as dt
+import re
 from dataclasses import dataclass, field
+
+MIN_YEAR, MAX_YEAR = 1970, 2100  # 1970: the real 2011 files hold journeys that started in 1986; years from 2100 are open-ended
 
 DEFAULT_BOARDING_ACTIVITIES = "BP"  # B both, P pick up; the rail file also uses T (train stops)
 
@@ -42,9 +45,18 @@ class Journey:
     exceptions: list = field(default_factory=list)  # (start, end, runs)
 
 
+OPEN_ENDED_YEAR = 2100  # a year from here on means 'no end date' (real 2011 files use 99999999, 30000101 and 21991231)
+
+
 def _date(text):
     if text == "99999999":  # open-ended last date, used in the bus file
         return dt.date.max
+    if not re.fullmatch(r"[0-9]{8}", text):
+        raise ValueError(f"malformed CIF date {text!r}: expected 8 digits")
+    if int(text[0:4]) >= OPEN_ENDED_YEAR:  # 30000101 is also an open-ended sentinel in the 2011 files
+        return dt.date.max
+    if not MIN_YEAR <= int(text[0:4]) <= MAX_YEAR:
+        raise ValueError(f"implausible CIF date {text!r}: year outside {MIN_YEAR}-{MAX_YEAR}")
     return dt.date(int(text[0:4]), int(text[4:6]), int(text[6:8]))
 
 
@@ -72,7 +84,7 @@ def iter_journeys(lines, boarding_activities=DEFAULT_BOARDING_ACTIVITIES, activi
     tallies the QI activity characters seen.
     """
     current = None
-    for raw in lines:
+    for number, raw in enumerate(lines, start=1):
         kind = raw[:2]
         if kind == "QS":
             if current is not None:
@@ -81,7 +93,10 @@ def iter_journeys(lines, boarding_activities=DEFAULT_BOARDING_ACTIVITIES, activi
         elif current is None:
             continue
         elif kind == "QE":
-            current.exceptions.append((_date(raw[2:10]), _date(raw[10:18]), raw[18:19] == "1"))
+            try:
+                current.exceptions.append((_date(raw[2:10]), _date(raw[10:18]), raw[18:19] == "1"))
+            except ValueError as err:
+                raise ValueError(f"line {number}: {err} in QE record {raw.rstrip()!r}") from err
         elif kind == "QO":
             current.calls.append(Call(raw[2:14].strip(), None, _minutes(raw[14:18]), True))
         elif kind == "QI":

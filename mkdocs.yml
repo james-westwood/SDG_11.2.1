@@ -21,6 +21,7 @@ nav:
     - reviews/M3_low_areas.md
     - research_2011_inputs.md
     - reviews/M4.md
+    - reviews/v1_0_adversarial_review.md
   - Known Errors in the Original Code: existing_code_errors.md
   - Developers Guide: 
     - for_developers.md

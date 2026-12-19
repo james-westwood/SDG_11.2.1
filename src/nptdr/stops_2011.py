@@ -24,6 +24,7 @@ USECOLS = ["ATCOCode", "SMSNumber", "CommonName", "Easting", "Northing", "StopTy
 OUT_COLUMNS = ["ATCOCode", "NaptanCode", "CommonName", "Easting", "Northing", "StopType", "Status"]
 STATUS_MAP = {"ACT": "active", "DEL": "inactive", "PEN": "pending"}
 MAX_NON_NUMERIC_SHARE = 0.005
+MAX_EASTING, MAX_NORTHING = 700_000, 1_300_000  # Great Britain bounds, inclusive; 0 is a placeholder
 
 
 def _kept_types(types: pd.Series) -> pd.Series:
@@ -35,7 +36,8 @@ def _kept_types(types: pd.Series) -> pd.Series:
 def build_stops_2011(zip_path) -> pd.DataFrame:
     """Reads Stops.csv from the NaPTAN CSV zip and returns the 2011 stops frame.
 
-    Sets build_stops_2011.last_report with rows_read, dropped_missing_coordinates, rows_kept.
+    Sets build_stops_2011.last_report with rows_read, dropped_missing_coordinates,
+    dropped_out_of_bounds (a coordinate of 0 or outside Easting 0-700000, Northing 0-1300000), rows_kept.
 
     Raises:
         ValueError: member missing, no rows after the type filter, more than 0.5 % of rows with
@@ -74,6 +76,13 @@ def build_stops_2011(zip_path) -> pd.DataFrame:
     df["Easting"] = coords["Easting"]
     df["Northing"] = coords["Northing"]
     df = df[~missing]
+    in_bounds = ((df["Easting"] > 0) & (df["Easting"] <= MAX_EASTING)
+                 & (df["Northing"] > 0) & (df["Northing"] <= MAX_NORTHING))
+    out_of_bounds = int((~in_bounds).sum())
+    if out_of_bounds:
+        logger.warning("Dropped %d stops with a coordinate of 0 or outside Great Britain bounds",
+                       out_of_bounds)
+    df = df[in_bounds]
 
     unknown = set(df["RecordStatus"]) - set(STATUS_MAP)
     if unknown:
@@ -95,6 +104,7 @@ def build_stops_2011(zip_path) -> pd.DataFrame:
 
     build_stops_2011.last_report = {"rows_read": rows_read,
                                     "dropped_missing_coordinates": dropped,
+                                    "dropped_out_of_bounds": out_of_bounds,
                                     "rows_kept": len(out)}
     return out
 
