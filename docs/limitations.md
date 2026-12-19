@@ -626,6 +626,15 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - **Effect:** DEL stops are kept as `inactive` and dropped later by `filter_stops`. The stops are from October 2011, not the March 2011 census date. NaPTAN carries no Northern Ireland stops from this source.
 - **Fix:** None needed.
 
+## 2011 timetables from the NPTDR snapshot (TASK-29)
+
+- **What:** The 2011 highly serviced bus and rail stops are built from DfT's October 2011 NPTDR ATCO-CIF files for Wednesday 5 October 2011 (the sample week is 3 to 9 October 2011), with the same test as the 2026 build: a boardable departure in every clock hour 06:00 to 19:59. Not yet used by the pipeline (TASK-30).
+- **Real run (memory-capped, 2 m 40 s, 0.7 GB peak):** bus 1,106,877 journeys read, 482,618 running on the date, 129,332 highly serviced stops; rail 53,975 journeys read, 21,927 running, 2,046 highly serviced stations. 100,469 of the 138,918 stops highly serviced in the 2026 bus file are also highly serviced in 2011 (the 2011 count includes BCQ stops that the later E&W step drops, so the counts are on a slightly different basis). Join coverage: 99.95 % of bus locations with departures are in the 2011 stops (149 of 307,886 are missing, mostly `0000SPT*` codes, Strathclyde); every rail location has coordinates. The bus join only tests that a code is in the stops file; codes dropped later for stop type, status or coordinates are counted in the report, not in the rate.
+- **Weaknesses of the source:** Southampton, parts of Hampshire and Portsmouth bus data are the 2010 data re-issued and are not in the national bus file; the Bedfordshire subnet is the week of 10 to 16 October; services crossing regions can appear twice (it does not change the yes/no test, only a duplicate count, and the duplicate key includes the first date so some copies are not matched); many bus times between timing points are interpolated; the rail file is labelled "for initial analysis".
+- **Rules chosen:** a term-time-only journey (flag T) runs and a holiday-only journey (flag H) does not on 5 October; a QE removal beats a QE addition if both cover the date; the bank holiday flag is ignored (5 October is not a bank holiday); a last date of 99999999 means open ended; departure times of 24:00 or later are not carried over from the previous day's journeys; the rail boarding codes are T, U, B and P (R request stops and D set-down are not counted, as the 2026 rule T/TB/U); coach stops are dropped and tram/metro stops are always counted, as in the 2026 run.
+- **Rail codes:** in the 2011 file `tiploc_code` and `crs_code` are both the ATCO code without the leading `9100`, so they do not match real CRS codes.
+- **Fix:** None needed for these items.
+
 ## Closer-to-2011 inputs (TASK-R2)
 
 - **What:** The timetables are from 2026 and the stop list is the 2026 NaPTAN. DfT's October 2011 NPTDR snapshot (stops and timetables for Great Britain, week of 3 to 9 October 2011) is still downloadable but is not used yet. See [Closer-to-2011 inputs](research_2011_inputs.md).

@@ -55,6 +55,7 @@ EXPECTED_NAMES = {
     "rail_msn_to_station_locations", "rail_station_to_naptan", "stops_to_oa_buffers",
     "oa_to_population", "oa_to_centroids", "oa_to_ruc", "oa_to_disability", "oa_to_la_lookup",
     "ni_bus_stop_locations", "ni_rail_stop_locations",
+    "nptdr_bus_locations_to_stops", "nptdr_rail_locations_to_qb",
 }
 
 
@@ -213,7 +214,7 @@ def test_write_reports_writes_breakdown_file(tmp_path):
 
 def test_join_names_constant():
     assert "ni_bus_stop_locations" in jc.JOIN_NAMES
-    assert set(jc.JOIN_NAMES) == EXPECTED_NAMES and len(jc.JOIN_NAMES) == 13
+    assert set(jc.JOIN_NAMES) == EXPECTED_NAMES and len(jc.JOIN_NAMES) == 15
 
 
 def test_config_has_a_rate_for_every_join():
