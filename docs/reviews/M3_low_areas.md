@@ -289,3 +289,12 @@ counted as 0.0 % served at the centroid. Some of them live near a stop.
    two directions added up. Is that intended?
 5. For NI, is a geometric-centroid result with a 26 % to 48 % range acceptable for V1.0, or do you want a population proxy tried (for example
    the 2011 census SA population distributed over residential address points, if that data is available)?
+
+## Decisions (2026-12-19)
+
+- Keep the strict 14-of-14 hourly test for v1.0 (the UN core indicator has no frequency test; see docs/limitations.md).
+- Northern Ireland geometric centroids accepted for v1.0; a population proxy is TASK-27.
+- Regional BODS feeds are to be used (TASK-26).
+- Inactive stops: decision open (current NaPTAN status cannot show 2011 status).
+- Nation CSVs stay unrounded unless asked (the user did not object).
+- The `m4-start` tag was corrected on origin.

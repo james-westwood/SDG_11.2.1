@@ -10,6 +10,7 @@ Limitations are grouped by theme (see also the [data vintage](#data-vintage) tab
 - [The highly serviced test](#the-highly-serviced-test)
 - [Stop types and capacity](#stop-types-and-capacity)
 - [Geography and method](#geography-and-method)
+- [How our method differs from the UN metadata](#how-our-method-differs-from-the-un-metadata)
 - [Population and breakdowns](#population-and-breakdowns)
 - [Pipeline and inputs](#pipeline-and-inputs)
 - [Licence and attribution](#licence-and-attribution)
@@ -324,6 +325,51 @@ Every input that feeds the calculation, with its vintage. The population, bounda
 - **Effect:** Results depend on these sizes. A different size would change the figures.
 - **Fix:** Change only by a method decision.
 
+### Northern Ireland centroids are geometric (v1.0 decision)
+
+- **What:** Great Britain uses population-weighted OA centroids. Northern Ireland uses the geometric
+  small-area centroids. Decision (James, 2026-12-19): accept them for v1.0.
+- **Effect:** The Northern Ireland served share is bracketed: 25.63 % if only areas wholly inside a
+  buffer count, 47.61 % if any touching area counts, 35.02 % with people spread evenly over each area.
+  The pipeline gives 35.05 %.
+- **Fix:** A population proxy is a to-do (prd.json TASK-27).
+
+### Inactive stops (decision open)
+
+- **What:** NaPTAN status is the current (2026) status, so whether a stop was active in 2011 cannot be
+  known from the data we hold. 796 stop ids marked inactive have timetable departures on the test date
+  (608 of them marked inactive in the stop file); `filter_stops` currently drops them.
+- **Effect:** Dropped stops lower the served share. Not measured as a total.
+- **Fix:** Open, not decided. TASK-R2(c) (NaPTAN creation dates) may inform it.
+
+## How our method differs from the UN metadata
+
+Source: UN Metadata for indicator 11.2.1, last updated 2025-04-23
+(<https://unstats.un.org/sdgs/metadata/files/Metadata-11-02-01.pdf>).
+
+### The highly serviced test is stricter than the UN core indicator
+
+- **What:** The UN core indicator is spatial only: 500 m to a low-capacity stop, 1 km to a high-capacity
+  stop. "Public transport with frequent service during peak travel times" is listed only as an
+  additional criterion. The metadata says the methodology "does not address the performance of the
+  system, such as frequency of service", and treats frequency as a secondary indicator. An Expert Group
+  Meeting in Berlin, 19-20 October 2017, recommended 20 minutes average waiting time during peak hours
+  (from 5 am to 9 pm). Our "highly serviced" filter (a departure in every clock hour 06:00-19:59 on one
+  date) is a team choice carried over from the original ONS code; it is not in the UN core definition.
+- **Effect:** Our headline is lower than the UN core indicator would give. The all-stops figure
+  (`use_highly_serviced` false) is the closest to the UN core definition. Decision (James, 2026-12-19):
+  keep the strictest test (14 of 14 hours) for v1.0, and report the all-stops figure next to the headline.
+- **Fix:** Report both figures together. Any change of the headline test is a method decision.
+
+### Tram and ferry capacity differ from the UN text
+
+- **What:** The UN text lists trams with low-capacity systems ("buses, trams, and Bus Rapid Transit")
+  and ferries with high-capacity systems ("trains, metros and ferries"). Our code treats trams (PLT, TMU,
+  MET) as high capacity at 1 km. Ferries and airports are not public transport for this indicator and are
+  never counted (decision, James, 2026-12-18).
+- **Effect:** Both differ from the UN text. Not measured.
+- **Fix:** Trams: TASK-R1 (research) and TASK-25 (per-network buffers). Ferries: a recorded user decision.
+
 ## Population and breakdowns
 
 ### Disability breakdown uses the census base
@@ -529,3 +575,4 @@ The full text is on the Rail Data Marketplace. See also the rail row in `data_so
 - **Effect:** A third of bus trips are missing, so bus stops are understated. Stops with one departure an hour are hit hardest, because a missing trip leaves a gap in an hour. The headline figures for England and Wales and Scotland are lower than a complete feed would give. The size of the effect has not been measured.
 - **Inferred, not confirmed:** BODS caps the generated file at about 6.44 GB. See `docs/reviews/M3_low_areas.md`.
 - **Fix:** Check whether BODS offers regional feeds that stay under the cap (open question for the user).
+- **Planned fix (TASK-26, in progress, not merged):** use the BODS regional feeds at `https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/<region>/` for 11 regions. Their `stop_times.txt` files sum to 10.8 GB, against 6.44 GB in the national file.

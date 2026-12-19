@@ -651,6 +651,18 @@
       "blocked_by": [
         "TASK-R1"
       ]
+    },
+    {
+      "id": "TASK-27",
+      "milestone": "M5",
+      "epic": "M4 review",
+      "title": "ni_population_proxy_centroids",
+      "owner": "ralph",
+      "description": "Replace the Northern Ireland geometric small-area centroids with a population proxy (for example the NISRA 2011 Census OA/SA population-weighted centroids if they can be found, or 2011 residential address points / Land & Property Services Pointer weighted by dwellings). Report the effect against the 25.63 % to 47.61 % bracket (35.02 % with people spread evenly, pipeline 35.05 %). Research first; no change to the results without the user.",
+      "acceptance_criteria": "A note on which proxy data exists and where to get it; if the user approves, NI served % recomputed with the proxy, compared with the bracket, and docs/limitations.md updated.",
+      "completed": false,
+      "priority": 18,
+      "blocked_by": []
     }
   ]
 }
