@@ -26,7 +26,7 @@ from .test_stops_2011 import _row, _zip
 # ---- (5) _date --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text", ["2011100", "201110050", "", "abcdefgh", "2011-1-5", "2011100X",
-                                  "19891231", "21010101", "00000000", "        "])
+                                  "19691231", "00000000", "        "])
 def test_date_rejects_malformed_or_implausible(text):
     with pytest.raises(ValueError):
         atco_cif._date(text)
@@ -37,8 +37,9 @@ def test_date_open_ended_sentinel_still_date_max():
 
 
 @pytest.mark.parametrize("text,expected", [("20111005", dt.date(2011, 10, 5)),
-                                           ("19900101", dt.date(1990, 1, 1)),
-                                           ("21001231", dt.date(2100, 12, 31))])
+                                           ("19861026", dt.date(1986, 10, 26)),  # real 2011 file: journeys that started in 1986
+                                           ("19700101", dt.date(1970, 1, 1)),
+                                           ("20991231", dt.date(2099, 12, 31))])
 def test_date_valid_unchanged(text, expected):
     assert atco_cif._date(text) == expected
 
@@ -162,3 +163,20 @@ def test_stops_many_out_of_bounds_do_not_raise(tmp_path):
     df = stops_2011.build_stops_2011(_zip(tmp_path / "n.zip", rows))
     assert df["ATCOCode"].tolist() == ["GOOD1"]
     assert stops_2011.build_stops_2011.last_report["dropped_out_of_bounds"] == 30
+
+
+def test_year_3000_is_an_open_ended_sentinel_like_99999999():
+    """The real 2011 bus file uses 30000101 as an open-ended end date (found on the first real verification run)."""
+    import datetime as dt
+    from nptdr.atco_cif import _date
+    assert _date("30000101") == dt.date.max
+    assert _date("99999999") == dt.date.max
+
+
+def test_years_from_2100_are_open_ended_sentinels():
+    """The real 2011 bus file also uses 21991231 as an end date (found on the real verification run)."""
+    import datetime as dt
+    from nptdr.atco_cif import _date
+    for text in ("21010101", "21991231", "29991231"):
+        assert _date(text) == dt.date.max
+    assert _date("20991231").year == 2099
