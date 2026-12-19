@@ -325,8 +325,10 @@ def test_config_yaml_timetable_date_is_a_wednesday():
     import datetime
     with open("config.yaml", encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh)
-    assert str(cfg["timetable_date"]) == "2026-12-16"
-    assert datetime.date.fromisoformat("2026-12-16").strftime("%A").lower() == cfg["timetable_day"]
+    # Moved from 2026-12-16 on 2026-12-19: the BODS regional feeds only hold services from 2026-12-19, so GB bus,
+    # GB rail and NI bus share a Wednesday inside them (user decision, TASK-26).
+    assert str(cfg["timetable_date"]) == "2027-01-13"
+    assert datetime.date.fromisoformat("2027-01-13").strftime("%A").lower() == cfg["timetable_day"]
 
 
 # -- rail --

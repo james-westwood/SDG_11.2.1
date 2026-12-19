@@ -93,7 +93,8 @@ def main(input, outdir, notes=None):
     csv_path = os.path.join(outdir, BASENAME + ".csv")
     xlsx_path = os.path.join(outdir, BASENAME + ".xlsx")
     out.to_csv(csv_path, index=False)
-    lines = [data_vintage.CAVEAT] + [n for n in (notes or []) if n != data_vintage.CAVEAT]
+    lines = (list(notes) if notes and notes[0].startswith("Caveat:")
+             else [data_vintage.CAVEAT] + [n for n in (notes or []) if n != data_vintage.CAVEAT])
     with pd.ExcelWriter(xlsx_path) as writer:
         out.to_excel(writer, index=False)
         pd.DataFrame({"Notes": lines}).to_excel(writer, sheet_name="Notes", index=False)

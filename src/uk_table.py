@@ -364,7 +364,8 @@ def main(inputs, output, notes=None):
     check_uk_equals_nations(result)
     os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
     result.to_csv(output, index=False)
-    lines = [data_vintage.CAVEAT] + [n for n in (notes or []) if n != data_vintage.CAVEAT]
+    lines = (list(notes) if notes and notes[0].startswith("Caveat:")
+             else [data_vintage.CAVEAT] + [n for n in (notes or []) if n != data_vintage.CAVEAT])
     with open(os.path.splitext(output)[0] + "_notes.txt", "w") as f:
         f.write("\n".join(lines) + "\n")
     logger.info("Wrote %d rows to %s", len(result), output)

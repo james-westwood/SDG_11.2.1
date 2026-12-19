@@ -17,6 +17,8 @@ from pathlib import Path
 
 import yaml
 
+import vintage
+
 logger = logging.getLogger(__name__)
 
 NOT_AVAILABLE = "not available"
@@ -56,6 +58,8 @@ def vintage_notes(config, facts):
     """Notes lines: the caveat, test dates per nation, and what each input is and when from."""
     day = config["timetable_date"]
     rail_day = config["ni_rail_timetable_date"]
+    if config.get("input_vintage", "current") == "2011":
+        return _notes_2011(config, facts, day, rail_day)
     bus_day = config.get("bus_timetable_date") or day
     return [
         CAVEAT,
@@ -76,6 +80,32 @@ def vintage_notes(config, facts):
         f"Translink Ulsterbus and Goldliner TransXChange zip: {_describe(facts, 'translink_ulsterbus')}.",
         f"Translink Metro and Glider TransXChange zip: {_describe(facts, 'translink_metro')}.",
         f"Translink NI Railways and Enterprise TransXChange zip (NIR): {_describe(facts, 'nir')}.",
+    ]
+
+
+CAVEAT_2011 = ("Caveat: for Great Britain the 2011 population is measured against the 2011 public "
+               "transport network (DfT NPTDR, sample week 3-9 October 2011, test date a Wednesday). "
+               "Northern Ireland has no 2011 timetable and uses 2026 stops and timetables. "
+               "Stops and timetables are not from the census date (March 2011).")
+
+
+def _notes_2011(config, facts, day, rail_day):
+    """Notes for input_vintage 2011: the NPTDR October 2011 network, Northern Ireland on 2026."""
+    return [
+        CAVEAT_2011,
+        "Great Britain (England, Wales and Scotland): the 2011 population against the 2011 "
+        "network, from the DfT National Public Transport Data Repository (NPTDR) October 2011 "
+        "snapshot (Open Government Licence), sample week 3-9 October 2011.",
+        f"Test date, Great Britain bus and rail: {day} (a Wednesday in the NPTDR sample week).",
+        "Stops: the NPTDR October 2011 NaPTAN stop list, not today's NaPTAN.",
+        "Population: Census 2011 and mid-2011 estimates; 2011 output area boundaries and "
+        "population weighted centroids.",
+        "Northern Ireland has no 2011 timetable: its figures are 2026 data (current Translink "
+        f"stops and timetables, rail test date {rail_day}, population 2011) and are only "
+        "comparable with the Great Britain 2011 network figures in that sense.",
+        f"Translink NI Railways and Enterprise TransXChange zip (NIR): {_describe(facts, 'nir')}.",
+        f"Translink Ulsterbus and Goldliner TransXChange zip: {_describe(facts, 'translink_ulsterbus')}.",
+        f"Translink Metro and Glider TransXChange zip: {_describe(facts, 'translink_metro')}.",
     ]
 
 
@@ -110,7 +140,7 @@ def regional_facts(config):
 def gather_notes(config=None):
     """Vintage notes from the real input files; absent files are skipped gracefully."""
     try:
-        config = config or load_config()
+        config = config or vintage.apply(load_config())
         return vintage_notes(config, gather_facts(config))
     except Exception as exc:  # notes must never stop the outputs being written
         logger.warning("Could not gather data vintage notes: %s", exc)

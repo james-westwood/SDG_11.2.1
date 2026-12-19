@@ -83,4 +83,4 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 - **Joins without duplicate guards** (`eng_wales_pre_process._build_parts`): no `validate="m:1"`, so a repeated OA11CD in RUC11, QS303 or the boundaries CSV would duplicate an OA silently. None in the real data today (181,408 unique). For the M2 review.
 - **Duplicate OAs across regional population files, and Sex codes other than 1 or 2**, are not rejected in `pop_estimates_pre_process`. Not present in the real data. For the M2 review.
 - **Stale outputs reused by `main.py`**: pre-processing is skipped whenever `ew_df.geojson` exists, even if the population workbook was rebuilt after it. For the M2 review.
-- **Tram capacity** (PLT/TMU/MET treated as high capacity) is a method question, not a mistake: see TASK-R1.
+- **Tram capacity** (PLT/TMU/MET were treated as high capacity) was a method question, not a mistake. Changed to low capacity (500 m) on 2026-12-19; per-network research is a v1.1 to-do (TASK-R1, TASK-25).

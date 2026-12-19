@@ -186,12 +186,17 @@ def test_rail_stop_does_not_serve_beyond_1000m(config):
     _check(res, "Alpha", 370, 300)
 
 
-def test_metro_stop_type_is_high_capacity(config):
+def test_metro_stop_type_is_low_capacity(config):
+    # User decision 2026-12-19: trams and metro (TMU, MET, PLT) are low capacity (500 m), as the UN
+    # metadata lists trams with buses. Before that this test asserted high capacity (1000 m).
     ew = _ew_df()
     ew = ew[ew.OA11CD == "A3"].copy()  # 900 m from (110000,200000)
     stops = _stops_df()[lambda d: d.ATCOCode == "rail"].assign(StopType="MET")
     res = sdg.calculate(ew, stops, config)
-    _check(res, "Alpha", 300, 300)
+    _check(res, "Alpha", 300, 0)
+    # the same stop as a rail station (RLY, high capacity) still serves it
+    stops = stops.assign(StopType="RLY")
+    _check(sdg.calculate(ew, stops, config), "Alpha", 300, 300)
 
 
 def test_boundary_exactly_on_buffer_edge_is_served(results):

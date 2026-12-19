@@ -10,13 +10,15 @@ A stop is highly serviced if it has **at least one departure in every clock hour
 19:59 on the test date**. That is 14 hours: 06, 07, ..., 19. A departure from 06:00 to 06:59
 counts for the 06 hour, and so on.
 
-- **The test date.** The test runs on one date per input. `timetable_date` in `config.yaml` is
-  currently **Wednesday 16 December 2026** (Great Britain rail, Northern Ireland bus).
-  `bus_timetable_date` is **Wednesday 13 January 2027**, and it overrides `timetable_date` for the
-  Great Britain bus step only. Northern Ireland rail uses `ni_rail_timetable_date`, **Wednesday
-  2 December 2026**. `timetable_day` must name the same weekday as `timetable_date`, or the run
-  stops with an error. The bus date is later because the BODS regional feeds hold services only
-  from 19 December 2026 onward.
+- **The test date.** The test runs on one date per input and per network. On the 2026 network,
+  `timetable_date` in `config.yaml` is **Wednesday 13 January 2027** (Great Britain rail and
+  Northern Ireland bus). `bus_timetable_date` is also **Wednesday 13 January 2027**, and it overrides
+  `timetable_date` for the Great Britain bus step only. Northern Ireland rail uses
+  `ni_rail_timetable_date`, **Wednesday 2 December 2026**, because its file ends on 13 December.
+  `timetable_day` must name the same weekday as `timetable_date`, or the run stops with an error.
+  The bus date is not 16 December 2026 because the BODS regional feeds hold services only from
+  19 December 2026 onward. On the 2011 network the test date is **Wednesday 5 October 2011**, set by
+  `input_vintage: '2011'` (see [The 2011 network](#the-2011-network)).
 - **The hours.** `early_timetable_hour` (06) and `late_timetable_hour` (20) set the window. The end
   hour is not included.
 - **Headline and comparison.** `use_highly_serviced: true` (the default) counts only highly serviced
@@ -31,7 +33,7 @@ The result describes that one day. See the [limitations](limitations.md#the-high
 |---|---|---|
 | Bus stops: `BCE`, `BST`, `BCS`, `BCT` | Yes, bus timetable (GTFS) | 500 m |
 | Rail stations: `RLY` | Yes, rail timetable (CIF) | 1,000 m |
-| Tram, metro, light rail: `TMU`, `MET`, `PLT` | No. Always counted | 1,000 m |
+| Tram, metro, light rail: `TMU`, `MET`, `PLT` | No. Always counted | 500 m (low capacity everywhere for v1.0; decision, user, 2026-12-19. Per-network research is a v1.1 to-do) |
 | Coach stops: `BCQ` | Dropped when `use_highly_serviced` is true | 500 m (all-stops run only) |
 | Rail platforms and entrances: `RPL`, `RSE` | Not matched. Dropped when the filter is on | 1,000 m (all-stops run only) |
 | Ferry, air and other types | Not counted | not used |
@@ -150,11 +152,13 @@ The outputs are written to `--ni-dir`, with Easting and Northing in EPSG:27700:
 - `data/ni_timetable/ni_bus_highly_serviced_stops.feather`
 - `data/ni_timetable/ni_train_highly_serviced_stops.feather`
 
-The bus file uses the bus date (16 December 2026). The rail file uses `ni_rail_timetable_date`
+The bus file uses `timetable_date` (13 January 2027). The rail file uses `ni_rail_timetable_date`
 (2 December 2026), because the NIR file ends on 13 December. See
 [the limitations](limitations.md#northern-ireland-rail-is-tested-on-2-december-2026).
 
-Result of the real run (bus 2026-12-16, rail 2026-12-02):
+Result of the real run (bus 2026-12-16, rail 2026-12-02; the bus stop count is unchanged on 2027-01-13
+as reported in the README, but the journey counts below were recorded on 2026-12-16 and were not
+counted again for 13 January 2027):
 
 - **Running journeys per file:** 543, 4,204 and 4,651 for the bus files, and 400 for the rail file.
 - **Highly serviced stops:** 1,487 bus stops and 86 rail stops. The bus count was 1,440 before bus
@@ -165,6 +169,47 @@ Result of the real run (bus 2026-12-16, rail 2026-12-02):
 - **Join coverage:** `ni_bus_stop_locations` matched 12,883 of 12,883 bus stop refs with departures
   on the date (minimum 1.0), so none were left without a location. See [join coverage](join_coverage.md).
 - **Resources:** about 28 seconds, peak memory 437 MB.
+
+## The 2011 network
+
+The 2011 network replaces the Great Britain stop list and timetables with DfT's National Public
+Transport Data Repository (NPTDR) October 2011 snapshot (Open Government Licence). It is selected by
+`input_vintage: '2011'` in `config.yaml` (the quotes are needed). The vintage switch is in
+`src/vintage.py`. It sets the 2011 stop file, the 2011 highly serviced files, the test date and
+`data/data_output_2011/` as the output folder.
+
+Two scripts build the inputs from the snapshot. Run them from the repository root, under the memory cap:
+
+    systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 .venv/bin/python scripts/build_nptdr_stops_2011.py
+    systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 .venv/bin/python scripts/build_nptdr_2011_timetables.py
+
+- `build_nptdr_stops_2011.py` reads the NaPTAN CSV zip and writes `data/nptdr_2011/stops/Stops.feather`.
+- `build_nptdr_2011_timetables.py` reads the national bus ATCO-CIF zip and the rail ATCO-CIF zip. It tests
+  Wednesday 5 October 2011 (`--date` changes the day). It writes `bus_highly_serviced_stops` and
+  `train_highly_serviced_stops` as feather and CSV under `data/nptdr_2011/`, with a join coverage report.
+
+The test is the same as the 2026 build: a boardable departure in every clock hour from 06:00 to 19:59 on
+the date. The rules for the NPTDR data are:
+
+- **Bus.** A journey runs on the date if its date range covers it and its day of week and term-time
+  flag match. A term-time-only journey (flag T) runs and a holiday-only journey (flag H) does not on
+  5 October. A removal (QE) beats an addition if both cover the date. Bank holidays are ignored, as
+  5 October is not one. Departure times of 24:00 or later are not carried over from the previous day.
+  Only boardable calls count, as on the 2026 network.
+- **Rail.** Boarding codes are T, U, B and P. R (request stops) and D (set-down) are not counted,
+  as on the 2026 network (where the codes are T, TB and U).
+- **Coaches and trams.** Coach stops are dropped when the filter is on, as on the 2026 network. Tram,
+  metro and light rail stops are always counted, as on the 2026 network, with a 500 m buffer.
+- **Northern Ireland** has no 2011 timetable. It is not run on the 2011 network. Its result is read from
+  the 2026 run (`data/data_output/NI_results.csv`), so run the 2026 network first.
+
+Known weaknesses of the source are listed in the [limitations](limitations.md#2011-timetables-from-the-nptdr-snapshot-task-29):
+the national bus file leaves out Southampton, Hampshire and Portsmouth, the Bedfordshire data is for the
+week of 10 to 16 October, many times between timing points are interpolated, and the rail file is labelled
+"for initial analysis".
+
+The full order of commands for the v1.0 figures is in the README, under
+[Reproduce v1.0](https://github.com/james-westwood/SDG_11.2.1/blob/master/README.md#reproduce-v10).
 
 ## Related pages
 

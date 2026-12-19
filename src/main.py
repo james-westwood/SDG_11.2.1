@@ -15,6 +15,7 @@ nothing.
 import argparse
 import importlib.util
 import logging
+import os
 import runpy
 import sys
 from pathlib import Path
@@ -26,9 +27,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # Add the src folder to the Python import path, so the flat pipeline modules import
 sys.path.append(str(Path(__file__).resolve().parent))
 
+import vintage  # noqa: E402  (flat module in src/)
+
 POP_ESTIMATE_PATH = Path("data/population_estimates/2011/pop_estimate_2011.xlsx")
 POP_INPUT_DIR = Path("data/population_estimates/2002-2012")
-EW_PREPROCESSED_PATH = Path("data/eng_wales_preprocessed/ew_df.geojson")
 # E&W inputs other than the population workbook (data_sources.md); a directory counts by its newest file
 EW_INPUT_PATHS = [
     Path("data/LA_shp/2011"),
@@ -38,6 +40,7 @@ EW_INPUT_PATHS = [
     Path("data/disability_status/nomis_QS303.csv"),
     Path("data/RUC11_OA11_EW.csv"),
 ]
+EW_PREPROCESSED_PATH = Path("data/eng_wales_preprocessed/ew_df.geojson")
 BUS_HSS_PATH = Path("data/england_bus_timetable/bus_highly_serviced_stops.feather")
 TRAIN_HSS_PATH = Path("data/england_train_timetable/train_highly_serviced_stops.feather")
 # Nation results (inputs of uk_table), the UK table, and the SDG data team files
@@ -48,6 +51,7 @@ NATION_RESULT_PATHS = [
 ]
 UK_TABLE_PATH = Path("data/data_output/SDG_11.2.1_UK_2011.csv")
 SDG_FORMAT_PATH = Path("data/data_output/sdg_format/indicator_11-2-1.csv")
+# These are the current vintage; input_vintage 2011 resolves its own via src/vintage.py
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -89,7 +93,7 @@ def check_data() -> list[str]:
 
 
 def run_timetables() -> None:
-    """Build the bus and train highly serviced stops, unless they already exist."""
+    """Build the bus and train highly serviced stops, unless they already exist (current vintage)."""
     for mode, module, hss_path in (
         ("bus", "time_table.SDG_bus_timetable", BUS_HSS_PATH),
         ("train", "time_table.SDG_train_timetable", TRAIN_HSS_PATH),
@@ -110,24 +114,28 @@ def run_pop_estimates() -> None:
 def run_ew_pre_process() -> None:
     from pre_processing import eng_wales_pre_process
 
-    eng_wales_pre_process.main()
+    eng_wales_pre_process.main()  # loads config.yaml with the vintage applied
 
 
 def run_uk_table() -> None:
     import data_vintage
     import uk_table  # lazy, as for the countries
 
-    args = uk_table._parse_args([])  # explicit argv: must not parse main.py's own sys.argv
-    uk_table.main({uk_table.EW: args.ew, uk_table.SCOTLAND: args.scotland, uk_table.NI: args.ni},
-                  args.output, notes=data_vintage.gather_notes())
+    config = vintage.apply(load_config())
+    paths = vintage.resolve_paths(config)
+    ew, scotland, ni = paths["nation_results"]
+    uk_table.main({uk_table.EW: ew, uk_table.SCOTLAND: scotland, uk_table.NI: ni},
+                  paths["uk_table"], notes=data_vintage.gather_notes(config))
 
 
 def run_sdg_format() -> None:
     import data_vintage
     import sdg_format  # lazy, as for the countries
 
-    args = sdg_format._parse_args([])  # explicit argv, as for uk_table
-    sdg_format.main(args.input, args.outdir, notes=data_vintage.gather_notes())
+    config = vintage.apply(load_config())
+    paths = vintage.resolve_paths(config)
+    sdg_format.main(paths["uk_table"], os.path.dirname(paths["sdg_format"]),
+                    notes=data_vintage.gather_notes(config))
 
 
 def run_country(name: str, las: str | None) -> None:
@@ -155,11 +163,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--las", help="comma-separated LA codes, passed to the E&W run")
     args = parser.parse_args(argv)
 
-    config = load_config()
+    config = vintage.apply(load_config())
+    paths = vintage.resolve_paths(config)
+    is_2011 = paths["vintage_label"] == "2011"
     if args.countries:
         countries = args.countries.split(",")
     else:
         countries = config.get("countries", ["eng_wales"])
+    if is_2011 and "northern_ireland" in countries:
+        logger.info("input_vintage 2011: Northern Ireland has no 2011 timetable, "
+                    f"keeping {paths['nation_results'][2]} (2026 data)")
+        countries = [c for c in countries if c != "northern_ireland"]
 
     logger.info("Checking input data")
     missing = check_data()
@@ -169,10 +183,28 @@ def main(argv: list[str] | None = None) -> int:
             logger.error(f"  missing: {path}")
         return 1
 
-    if config.get("run_timetables", False):
+    if is_2011:
+        # The NPTDR files are built by the TASK-28/29 scripts, never by the 2026 feeds
+        missing_2011 = [p for p in (paths["stops"], paths["bus_hss"], paths["train_hss"])
+                        if not os.path.exists(p)]
+        if missing_2011:
+            raise FileNotFoundError(
+                "input_vintage 2011 needs the NPTDR files under data/nptdr_2011 "
+                f"(TASK-28, TASK-29), missing: {missing_2011}")
+    elif config.get("run_timetables", False):
         logger.info("Running timetables")
         run_timetables()
 
+    if is_2011:
+        ew_preprocessed_path = Path(paths["ew_preprocessed_dir"]) / "ew_df.geojson"
+        nation_result_paths = [Path(p) for p in paths["nation_results"]]
+        uk_table_path = Path(paths["uk_table"])
+        sdg_format_path = Path(paths["sdg_format"])
+    else:
+        ew_preprocessed_path = EW_PREPROCESSED_PATH
+        nation_result_paths = NATION_RESULT_PATHS
+        uk_table_path = UK_TABLE_PATH
+        sdg_format_path = SDG_FORMAT_PATH
     pop_reason = stage_reason(POP_ESTIMATE_PATH, sorted(POP_INPUT_DIR.glob("*.xls")))
     pop_rebuilt = False
     if pop_reason:
@@ -183,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         logger.info("Population estimates are up to date, skipping")
 
-    ew_reason = stage_reason(EW_PREPROCESSED_PATH, [POP_ESTIMATE_PATH, *EW_INPUT_PATHS])
+    ew_reason = stage_reason(ew_preprocessed_path, [POP_ESTIMATE_PATH, *EW_INPUT_PATHS])
     if ew_reason is None and pop_rebuilt:
         ew_reason = "population workbook was rebuilt in this run"
     if ew_reason:
@@ -197,14 +229,14 @@ def main(argv: list[str] | None = None) -> int:
         logger.info(f"Running pipeline for {country}")
         run_country(country, args.las)
 
-    uk_reason = stage_reason(UK_TABLE_PATH, NATION_RESULT_PATHS)
+    uk_reason = stage_reason(uk_table_path, nation_result_paths)
     if uk_reason:
         logger.info(f"Running UK table: {uk_reason}")
         run_uk_table()
     else:
         logger.info("UK table is up to date, skipping")
 
-    fmt_reason = stage_reason(SDG_FORMAT_PATH, [UK_TABLE_PATH])
+    fmt_reason = stage_reason(sdg_format_path, [uk_table_path])
     if fmt_reason is None and uk_reason:
         fmt_reason = "UK table was rebuilt in this run"
     if fmt_reason:
@@ -213,8 +245,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         logger.info("SDG format output is up to date, skipping")
 
-    print(f"UK table: {UK_TABLE_PATH}")
-    print(f"SDG format: {SDG_FORMAT_PATH}")
+    print(f"UK table: {uk_table_path}")
+    print(f"SDG format: {sdg_format_path}")
     logger.info("Pipeline complete")
     return 0
 
