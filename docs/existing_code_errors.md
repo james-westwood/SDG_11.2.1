@@ -76,6 +76,7 @@ Started 2026-12-10 at James's request. Add to it whenever a task finds another o
 | 58 | `uk_table._check_breakdown_sums` | It skipped any breakdown whose category set was missing or partial. | A nation that dropped its Age or Sex rows passed the sum check silently. | FIX-12 (raises unless the nation is listed as lacking that breakdown) |
 | 59 | `uk_table.combine_nations` | No check that Year matched across nations, or that Series held only known values. | A mixed-year or mislabelled table could be published. | FIX-12 |
 | 60 | `SDG_bus_timetable._download_if_needed` | The national BODS zip (`itm_all_gtfs.zip`) was downloaded and read with no check on the size of `stop_times.txt`, so a file cut off at the 6.44 GB cap passed as complete. | 32.7 % of bus trips running on the test date had no stop times (149,722 of 457,362 on 2026-12-16): bus stops served only by them were not counted, and the headline was understated (E&W 69.72 % on the national file). | TASK-26 (regional feeds, `bus_feed: regional`, and a truncation guard that raises within 1 % of the cap) |
+| 61 | `SDG_eng_wales._filter_highly_serviced` | Drops BCQ stops from the bus highly serviced list, although `filter_stops` and the capacity map keep BCQ as a low-capacity bus type. | BCQ stops (121 in the 2011 NaPTAN) are never counted as served. Small. | Not fixed. The 2011 build (TASK-29) keeps BCQ, so its stop counts include them until this step drops them. |
 
 ## Found, not yet fixed
 
