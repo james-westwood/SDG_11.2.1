@@ -408,7 +408,7 @@
       "owner": "ralph",
       "description": "User request 2026-12-12: the README must be up to date before v1.0, written in the user's own voice (use the james-voice skill, normal/professional register). Do it last, after every other pre-v1.0 task has merged, so every figure is final. Cover: what SDG 11.2.1 is and why the UK's 2011 figure was never published; the headline figures for England and Wales, Scotland, Northern Ireland and the UK, each with its date and data sources; how to reproduce (clone, uv sync, fetch_data.py, the manual Rail Data Marketplace download, memory needs, run times); the method in plain words (highly serviced stops, 500 m/1 km, population-weighted centroids, single test date); the main limitations with a link to docs/limitations.md; licences and the RDG attribution line; links to the docs site, reviews and errors log. Check every number against the real outputs and docs; no figure may be stated that is not in an output file or a review note.",
       "acceptance_criteria": "README.md rewritten; every figure traced to an output or doc (list them in the PR body); links checked (mkdocs build --strict; relative links resolve); the user reads and approves the wording before TASK-H4.",
-      "completed": false,
+      "completed": true,
       "priority": 19,
       "blocked_by": [
         "TASK-10",
@@ -427,7 +427,7 @@
         "TASK-30",
         "TASK-31"
       ],
-      "note": " DECISION (user, 2026-12-12): v1.0 headline is the ONS-style method; README must report the unfiltered figure beside it and state plainly how both differ from the UN core method (network distance, urban areas, trams 500 m, no frequency filter); UN method follows in v1.1 (TASK-23)."
+      "note": "User decision 2026-12-19: v1.0 README leads with the 2011 network, 2026 network beside it; trams 500 m; per-network tram research (TASK-R1, TASK-25) is a v1.1 to-do. Done in the TASK-30/31 PR. Left for the user: TASK-H4 (tag v1.0)."
     },
     {
       "id": "TASK-H4",
@@ -712,7 +712,7 @@
       "owner": "ralph",
       "description": "Add a config switch input_vintage: current|2011 (default current) that makes the Great Britain pipeline (eng_wales_pre_process, SDG_eng_wales, SDG_scotland, main, uk_table, sdg_format, data_vintage notes) read the TASK-28 stops feather and the TASK-29 bus and rail highly serviced files, and write all outputs to a separate folder (data/data_output_2011/), never overwriting the current-vintage outputs. Northern Ireland stays on 2026 data and is flagged as such in the notes, README and docs. Real run for 2011 (memory cap, one at a time): England and Wales, Scotland, UK table, census reconciliation, comparison with the 2026-network headline, per-LA lows. Update README, ROADMAP, limitations (2011 timetable week, weaknesses, term-time and Southampton/Hampshire/Portsmouth caveats, NI stays 2026) and docs/index.md; the 2011 result becomes the v1.0 headline candidate with the 2026-network figures reported beside it (user decides which leads). Data: DfT NPTDR October 2011 snapshot (OGL), downloaded from https://webarchive.nationalarchives.gov.uk/ukgwa/20200811183150if_/http://data.dft.gov.uk.s3.amazonaws.com/nptdr/October-2011.zip (1,272,022,135 bytes) to data/nptdr_2011/raw/October-2011.zip; Single Zips and National Files are extracted under data/nptdr_2011/extracted/October-2011/. Sample week 3-9 October 2011; the test date is Wednesday 2011-10-05 (decision: user, 2026-12-19, 'definitely get DfT's October 2011 snapshot'). Great Britain only; Northern Ireland has no 2011 timetable and stays on 2026 data, flagged. Keep every existing method rule (500 m / 1000 m, highly serviced = a boardable departure in every clock hour 06:00-19:59, coach dropped, tram/metro stops always counted).",
       "acceptance_criteria": "Tests for the switch (paths resolve per vintage, current vintage unchanged, outputs never overwrite), full suite passes, real 2011 run completes with reported figures, docs updated.",
-      "completed": false,
+      "completed": true,
       "priority": 3,
       "blocked_by": [
         "TASK-28",
@@ -739,7 +739,7 @@
       "owner": "ralph",
       "description": "Adversarial review (Qwen3.8 Max, 2026-12-19, verdict PROCEED WITH CHANGES; raw output kept outside the repo). Hardening that cannot change the verified results (real data showed no conflicts: 137,678 repeated trip_ids, 0 with differing route or service, 3000 of 3000 sampled have identical stop sets): (1) bods_regional.merge_trips raises ValueError naming the trip_id when a repeated trip_id has differing route_id or service_id; (2) load_regional_feed raises when no service runs on the date or the date is outside [min start_date, max end_date] of the merged calendar, and when fewer than a configurable floor of trips run (config bus_min_running_trips, default 100000); (3) per-region log lines: running trips, stop_times rows kept, has_pickup_type; raise if has_pickup_type differs between regions; raise if a region keeps zero rows; (4) SDG_bus_timetable raises on an unknown bus_feed value; (5) atco_cif._date rejects text that is not 8 digits or has a year outside 1990-2100 (99999999 stays open ended); (6) the rail QB reader counts parse failures and coordinates outside Easting 0-700000, Northing 0-1300000 (report keys qb_parse_failures, qb_out_of_bounds; raise when either is above 0.5 percent of QB records); (7) the 2011 stops builder drops and counts coordinates of 0 or outside Great Britain bounds; (8) record the observed bus_stop_times_to_naptan rate in its config comment.",
       "acceptance_criteria": "New tests for each point; the full suite passes; a real bus step run (regional) and the 2011 builders still give 138,918 highly serviced bus stops (2026 network, date 2027-01-13), 129,332 bus stops and 2,046 rail stations (2011).",
-      "completed": false,
+      "completed": true,
       "priority": 4,
       "blocked_by": []
     },
