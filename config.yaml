@@ -401,3 +401,5 @@ join_coverage:
   oa_to_la_lookup: 1.0  # OA centroids found in the OA to local authority lookup (observed 1.0, real run 2026-12-12)
   ni_bus_stop_locations: 1.0  # NI bus stop refs with departures on the date that have a location in the TXC StopPoints or the bus stops CSV (observed 1.0, real run 2026-12-12)
   ni_rail_stop_locations: 0.95  # NI rail stop refs (9000...) with departures on the rail date that have a location in the NIR StopPoints (no real-run rate recorded yet; the 2026-12-12 probes found every rail stop located)
+  nptdr_bus_locations_to_stops: 0.999  # bus locations with a boarding departure in 06-19 found in the 2011 stops (observed 0.9995, real run 2026-12-19; 149 dropped, mostly 0000SPT* Strathclyde codes)
+  nptdr_rail_locations_to_qb: 0.99  # rail locations with departures that have a QB coordinate (observed 1.0, real run 2026-12-19)

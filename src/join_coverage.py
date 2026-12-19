@@ -29,6 +29,8 @@ JOIN_NAMES = (
     "oa_to_la_lookup",
     "ni_bus_stop_locations",
     "ni_rail_stop_locations",
+    "nptdr_bus_locations_to_stops",
+    "nptdr_rail_locations_to_qb",
 )
 
 _MAX_EXAMPLES = 10
