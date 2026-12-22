@@ -42,7 +42,7 @@ These rules override the shared orchestrator defaults for this repo only.
    failing test or a FAIL verdict. If qa-reviewer fails the same task twice, stop and report.
 2. **Milestones.** Every task in `prd.json` has a `milestone` field:
    M2 = TASK-01..06; M3 = TASK-H1, 07, 08; M4 = TASK-H2, 09..12; M5 = TASK-13, H3;
-   M6 = TASK-14, 15, H4. A milestone is complete when all its ralph tasks are merged.
+   M6 = TASK-14, 15, H4. M7 = TASK-36 to 41 and H5 (public map, after v1.0). A milestone is complete when all its ralph tasks are merged.
 3. **Milestone gate: deep adversarial review.** When a milestone's last ralph task is merged,
    before starting the next milestone:
    1. Tag the milestone's start and end commits (`m2-start` / `m2-end`).
