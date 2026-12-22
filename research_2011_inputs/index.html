@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>TASK-R2: closer-to-2011 inputs - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "TASK-R2: closer-to-2011 inputs";
+        var mkdocs_page_input_path = "research_2011_inputs.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M3_low_areas/">TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">TASK-R2: closer-to-2011 inputs</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#summary">Summary</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#a-dft-nptdr-national-public-transport-data-repository">(a) DfT NPTDR, National Public Transport Data Repository</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#b-archived-naptan-and-timetables-2010-to-2012">(b) Archived NaPTAN and timetables 2010 to 2012</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#c-naptan-creation-dates-and-the-2011-stop-list">(c) NaPTAN creation dates and the 2011 stop list</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#d-2011-rail-station-list-orr">(d) 2011 rail station list (ORR)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#e-2011-rail-timetable-archive">(e) 2011 rail timetable archive</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#proposed-follow-up-tasks-for-the-user-to-choose-none-is-started">Proposed follow-up tasks (for the user to choose; none is started)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#checks-run">Checks run</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/M4/">M4 milestone review (Scotland, Northern Ireland, UK table)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../reviews/v1_0_adversarial_review/">v1.0 adversarial review (2026-12-19)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Reviews</li>
+      <li class="breadcrumb-item active">TASK-R2: closer-to-2011 inputs</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/research_2011_inputs.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="task-r2-closer-to-2011-inputs">TASK-R2: closer-to-2011 inputs</h1>
+<p>This is a report only. No code, config or method was changed. Everything marked <strong>verified</strong> was tried on 2026-12-19 (URLs fetched,
+files downloaded to a scratch folder outside the repository, counts computed). Anything marked <strong>inferred</strong> is a reading of those
+results, and <strong>not found</strong> means it was searched for and not found.</p>
+<h2 id="summary">Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Available?</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) NPTDR October 2011 snapshot</td>
+<td><strong>Yes, verified.</strong> Whole of Great Britain, stops and timetables, bus, coach, rail, metro, ferry</td>
+<td>Do it. It is the best single answer to the 2011 gap, and it also answers (b), (c) and (e)</td>
+</tr>
+<tr>
+<td>(b) Archived NaPTAN and timetables 2010-2012</td>
+<td><strong>Yes</strong>, same files, a second copy on the Internet Archive; the stop list also comes from DfT on request</td>
+<td>Use the NPTDR copy; record the Wayback copy as a fallback</td>
+</tr>
+<tr>
+<td>(c) Creation dates in raw NaPTAN</td>
+<td>Yes, but the field is a poor test for "existed in 2011" (see below)</td>
+<td>Do not use it. Use the 2011 NaPTAN stop list instead</td>
+</tr>
+<tr>
+<td>(d) 2011 station list (ORR)</td>
+<td><strong>Yes, verified</strong> (ORR 2011-12 usage, time series workbook)</td>
+<td>Do it as a cheap filter now; it is also a check on (a)</td>
+</tr>
+<tr>
+<td>(e) 2011 rail timetable</td>
+<td><strong>Yes, verified</strong> inside NPTDR (ATCO-CIF, 53,975 journeys). No separate 2011 RDG/ATOC archive found</td>
+<td>Use the NPTDR rail file</td>
+</tr>
+</tbody>
+</table>
+<p>The main finding is that DfT published exactly the 2011 data this project needs, and it is still downloadable. The bus feed is
+about 163 MB for England, Scotland and Wales (bus excluding Southampton, Hampshire and Portsmouth), the rail file 4 MB, and the 2011
+NaPTAN 19 MB. They are not in the ATCO-CIF form the pipeline reads today, so using them is a new ingest, not a config change.</p>
+<h2 id="a-dft-nptdr-national-public-transport-data-repository">(a) DfT NPTDR, National Public Transport Data Repository</h2>
+<ul>
+<li><strong>What it is.</strong> One sample week each October, 2004 to 2011, of timetables for all public transport in Great Britain. The 2011 week is
+  3 to 9 October 2011 (verified from <code>NPTDR_background_2011.pdf</code>, inside the zip). Great Britain only: no Northern Ireland.</li>
+<li><strong>Catalogue page.</strong> <a href="https://www.data.gov.uk/dataset/d1f9e79f-d9db-44d0-b7b1-41c216fe5df6/nptdr">https://www.data.gov.uk/dataset/d1f9e79f-d9db-44d0-b7b1-41c216fe5df6/nptdr</a> (verified, HTTP 200). It says the
+  data is "static" and "superseded by the Traveline National Dataset". <strong>Licence: Open Government Licence</strong> (as stated on that page).</li>
+<li><strong>The download link.</strong> Each year is a UK Government Web Archive copy, captured 11 August 2020:
+  <code>https://webarchive.nationalarchives.gov.uk/ukgwa/20200811183150/http://data.dft.gov.uk.s3.amazonaws.com/nptdr/October-2011.zip</code>.
+  <strong>Caution:</strong> that URL returns an HTML page that frames the file, not the zip. The raw zip is the same URL with <code>if_</code> after the
+  timestamp (<code>.../ukgwa/20200811183150if_/http://data.dft.gov.uk.s3.amazonaws.com/nptdr/October-2011.zip</code>). Verified: HTTP 200,
+  <code>application/zip</code>, 1,272,022,135 bytes, and HTTP range requests work, so single members can be fetched without the whole 1.27 GB. The
+  original <code>data.dft.gov.uk</code> S3 address now returns 403.</li>
+<li><strong>Contents (read from the zip's central directory, 1,901 entries, about 1.07 GB uncompressed).</strong></li>
+<li><code>NPTDR_background_2011.pdf</code>, the methodology note.</li>
+<li><code>Single Zips/</code>: <code>nptdr2011cif.zip</code> (283 MB), <code>nptdr2011txc.zip</code> (193 MB), <code>NaPTANcsv.zip</code> (19 MB), <code>NaPTANxml.zip</code> (23 MB), <code>Nptg.zip</code> (1.9 MB).</li>
+<li><code>National Files/</code>: national rail (4 MB), bus excluding Southampton, Hampshire and Portsmouth (163 MB), coach (0.5 MB), metro (2.4 MB), ferry (0.07 MB).</li>
+<li><code>Timetable Data/CIF/Admin_Area_NNN/</code> and <code>Stops Data/CSV|XML/</code>: the same data split by local transport authority (ATCO area).</li>
+<li><strong>Formats.</strong> ATCO-CIF (positional text) and TransXChange; stops as NaPTAN CSV/XML. Verified by unpacking the rail, metro, coach and NaPTAN
+  members. The background note says most 2009 to 2011 data arrived as ATCO-CIF and the TransXChange was converted from it.</li>
+<li><strong>Known weaknesses of the 2011 snapshot (from the background note).</strong></li>
+<li>Southampton, parts of Hampshire and Portsmouth bus data are the <strong>2010</strong> data re-issued (the 2011 extraction failed).</li>
+<li>The Bedfordshire subnet (Bedford, Central Bedfordshire, Luton, Thurrock) is the week of 10 to 16 October, not 3 to 9 October.</li>
+<li>Services crossing traveline regions can be duplicated (de-duplication was done only inside the SE, EM, EA and London regions). A
+    stop's departures per hour could be overstated where the same trip appears twice. The highly serviced test needs at least one
+    departure in each hour, so duplicates inflate counts but not the yes/no test; <strong>inferred</strong>.</li>
+<li>Many bus times at stops between timing points are interpolated by local authorities.</li>
+<li>The date is October, not the census date (March 2011). This is closer than 2026, but not the same day.</li>
+<li><strong>Effort.</strong> Medium to large. A new reader for ATCO-CIF (or TransXChange, for which <code>time_table/transxchange.py</code> already exists for
+  Northern Ireland) is needed, plus a calendar for the sample week instead of the GTFS calendar, a bus stop hours table, and the 2011
+  NaPTAN joined to the existing stop filter. The rail file has 53,975 journeys and 2,575 locations, small enough to parse in one pass.</li>
+<li><strong>Expected effect.</strong> Large and the right direction: it replaces the 2026 timetable (and the truncated BODS feed, TASK-18) with the
+  2011 one. The size cannot be given without building it.</li>
+<li><strong>Recommendation.</strong> Yes. Propose it as the first follow-up. It needs the user's decision because it changes the method's input.</li>
+</ul>
+<h2 id="b-archived-naptan-and-timetables-2010-to-2012">(b) Archived NaPTAN and timetables 2010 to 2012</h2>
+<ul>
+<li><strong>NPTDR copies on the Internet Archive.</strong> Verified in the CDX index: the October 2011 members were captured on 9 October 2012, for
+  example <code>https://web.archive.org/web/20121009214629if_/http://data.dft.gov.uk/NPTDR/October-2011/Single%20Zips/NaPTANcsv.zip</code>
+  returns HTTP 200, 19,185,085 bytes (the same size as the UKGWA copy). <code>nptdr2011cif.zip</code> is also indexed (status 200). Captures of the
+  index pages themselves are mostly 404, so use the zip URLs. This is a second route to the same files as (a).</li>
+<li><strong>DfT historic NaPTAN files.</strong> <a href="https://beta-naptan.dft.gov.uk/article/historic-naptan-files-available">https://beta-naptan.dft.gov.uk/article/historic-naptan-files-available</a> lists NaPTAN for 2004 to 2011
+  and 2014 to 2025 (not 2012 or 2013), and NPTG 2004 to 2011. There are <strong>no download links</strong>: they are supplied on request by email
+  to the NaPTAN team. Licence: OGL v3.0 (stated on the page). Not requested here.</li>
+<li><strong>data.gov.uk NaPTAN page</strong> (<a href="https://www.data.gov.uk/dataset/ff93ffc1-6656-47d8-9155-85ea0b8f2251/national-public-transport-access-nodes-naptan">https://www.data.gov.uk/dataset/ff93ffc1-6656-47d8-9155-85ea0b8f2251/national-public-transport-access-nodes-naptan</a>)
+  gives only the live API; no archive.</li>
+<li><strong>Bus timetables 2010 to 2012 outside NPTDR.</strong> Not found. The BODS feed starts in 2020. Traveline National Dataset, the NPTDR successor,
+  has no public 2011 archive that was found.</li>
+<li><strong>Recommendation.</strong> Use the NPTDR copy from the UKGWA, note the Internet Archive URL as a fallback in <code>data_sources.md</code>. No separate
+  effort beyond (a).</li>
+</ul>
+<h2 id="c-naptan-creation-dates-and-the-2011-stop-list">(c) NaPTAN creation dates and the 2011 stop list</h2>
+<p>The raw <code>data/stops/stops_20261210.csv</code> has <code>CreationDateTime</code> and <code>ModificationDateTime</code>. <code>Stops.feather</code> drops them (the config
+keeps only seven columns). Read one file at a time under the memory cap (peak 0.75 GB).</p>
+<p><strong>Stops kept by <code>filter_stops</code></strong> (status active, pending or new, and the 11 bus/rail/tram types): 386,230 of 436,006 rows.</p>
+<ul>
+<li>128,811 of them (33 %) have <strong>no creation date</strong>. A further 46,130 were created after 2011-12-31 (all active); 340,100 on or before (including the 128,811 with none counted as not late).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>StopType</th>
+<th>Kept</th>
+<th>Created after 2011</th>
+<th>Not an active stop in the Oct 2011 NaPTAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BCT (bus, on street)</td>
+<td>371,756</td>
+<td>43,352</td>
+<td>41,321</td>
+</tr>
+<tr>
+<td>BCS (bus station bay)</td>
+<td>3,736</td>
+<td>638</td>
+<td>699</td>
+</tr>
+<tr>
+<td>BCE, BCQ, BST (entrance, queue, other)</td>
+<td>295</td>
+<td>16</td>
+<td>73</td>
+</tr>
+<tr>
+<td>RSE (rail entrance)</td>
+<td>3,731</td>
+<td>1,229</td>
+<td>1,850</td>
+</tr>
+<tr>
+<td>RLY (rail station)</td>
+<td>2,671</td>
+<td>80</td>
+<td>81</td>
+</tr>
+<tr>
+<td>RPL (rail platform)</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>PLT, TMU, MET (tram and metro)</td>
+<td>4,038</td>
+<td>812</td>
+<td>1,300</td>
+</tr>
+<tr>
+<td><strong>All</strong></td>
+<td><strong>386,230</strong></td>
+<td><strong>46,130</strong></td>
+<td><strong>45,327</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The creation date is not a good test.</strong> Of the 46,130 stops "created after 2011", 22,156 have an ATCO code that was an active stop in
+the October 2011 NaPTAN (so the date was reset by a re-import or re-issue), and 21,353 stops created before 2012 (or with no date) are
+not in the 2011 file as active. <strong>Inferred:</strong> <code>CreationDateTime</code> records when the record was made in the current system, not when the stop opened. The 2011 NaPTAN itself is a
+direct test.</p>
+<p><strong>The 2011 NaPTAN</strong> (October 2011, file dates 10 to 11 Oct 2011, from the NPTDR zip): 406,873 stops; status ACT 382,216, DEL 24,610,
+PEN 47. Big types: BCT 391,974, BCS 3,917, RSE 2,899, RLY 2,628, PLT 1,253, TMU 1,234, MET 820.</p>
+<p><strong>Were the inactive stops inactive in 2011? Mostly no.</strong> Today's NaPTAN has 47,695 inactive stops (47,521 of the kept types), which the
+pipeline drops. Of the kept types, <strong>26,988 (57 %) were active in the October 2011 file.</strong> So the 2026 "inactive" filter removes
+about 27,000 stops that did exist in 2011. (The 2026 timetable has no trips for them, so this does not change today's result, but it
+matters for a 2011 timetable run: a 2011 run needs the 2011 stop list, not the 2026 status.) NaPTAN <code>inactive</code> is about the stop today.</p>
+<p><strong>Sensitivity on the served percentage</strong> (measured, England and Wales only; my own reproduction using the highly serviced bus and rail
+files, 2011 population-weighted OA centroids and mid-2011 OA population, 500 m and 1000 m buffers; Scotland and Northern Ireland not done).
+The highly serviced stop list is the 2026 one, so this only removes stops from it.</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>People served</th>
+<th>% of 56,170,927</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline (88,107 bus + 2,183 rail)</td>
+<td>38,919,433</td>
+<td>69.29</td>
+</tr>
+<tr>
+<td>Drop bus stops with CreationDateTime after 2011 (10,462 stops; none dropped if no date)</td>
+<td>36,572,571</td>
+<td>65.11 (-4.18)</td>
+</tr>
+<tr>
+<td>Keep only bus stops that were active in the 2011 NaPTAN (drops 4,315)</td>
+<td>38,716,621</td>
+<td>68.93 (-0.36)</td>
+</tr>
+<tr>
+<td>Drop the 48 rail stations not open in 2011-12 (see d)</td>
+<td>38,881,943</td>
+<td>69.22 (-0.07)</td>
+</tr>
+<tr>
+<td>Both of the last two</td>
+<td>38,675,319</td>
+<td>68.85 (-0.44)</td>
+</tr>
+<tr>
+<td>Creation-date drop plus the 48 rail</td>
+<td>36,504,652</td>
+<td>64.99 (-4.30)</td>
+</tr>
+<tr>
+<td>Rail only (2,183 stations)</td>
+<td>15,224,108</td>
+<td>27.10</td>
+</tr>
+</tbody>
+</table>
+<p>Reading: the creation-date rule over-removes (it drops 8,363 bus stops that were in the 2011 NaPTAN). The better stop-existence test
+costs 0.4 points. Neither is a replacement for a 2011 timetable: a stop that existed in 2011 may not have had a 2011 service
+that was at least hourly. <strong>Not measured:</strong> that is what (a) does.</p>
+<p>Incidental: 19 ferry-type stops (FER 4, FBT 15) are in <code>bus_highly_serviced_stops.feather</code>. The method rule says ferries are never
+counted. I excluded them above. They need a separate check (proposed as a follow-up).</p>
+<p><strong>Recommendation.</strong> Do not adopt a creation-date filter. Use the 2011 NaPTAN stop list when (a) is built.</p>
+<h2 id="d-2011-rail-station-list-orr">(d) 2011 rail station list (ORR)</h2>
+<ul>
+<li><strong>Source.</strong> ORR, Estimates of station usage, <strong>Table 1415</strong> (time series of entries and exits by station, April 1997 to March 2026),
+  from the ORR data portal: <a href="https://dataportal.orr.gov.uk/media/1908/table-1415-time-series-of-passenger-entries-and-exits-and-interchanges-by-station.ods">https://dataportal.orr.gov.uk/media/1908/table-1415-time-series-of-passenger-entries-and-exits-and-interchanges-by-station.ods</a>.
+  Verified: HTTP 200, 1,567,543 bytes (ODS), sheet <code>1415a</code> lists 2,598 stations by three-letter code (the same as CRS) with the column
+  "Apr 2011 to Mar 2012". <code>[z]</code> means not applicable (the station was not open) and <code>[x]</code> data not available. Licence: not checked in this session (ORR publishes open
+  data; state the licence before redistribution). The older 2011-12 file
+  (<code>orr.gov.uk/__data/assets/excel_doc/0003/5988/station_usage_estimates_1112.xls</code>) now returns 404; the methodology report links were also dead.</li>
+<li><strong>Result for the 2,183 stations in <code>train_highly_serviced_stops.feather</code>:</strong></li>
+<li><strong>2,121</strong> have a 2011-12 usage figure (open in 2011-12).</li>
+<li><strong>48</strong> are <code>[z]</code>: not open in 2011-12. Examples: Cambridge North, Edinburgh Gateway, Galashiels, Kirkstall Forge, Lea Bridge,
+    Headbolt Lane, Brent Cross West, Ashington, Bedlington, Blyth Bebside, Horden, Ilkeston, Kenilworth.</li>
+<li><strong>3</strong> are <code>[x]</code>: three Heathrow stations. They were open in 2011, so they count as open (<strong>inferred</strong>).</li>
+<li><strong>11</strong> are not in ORR's list (BGY, BNR, CMS, EBL, KIH, MOV, APN, OKI, PIR, SEB, STZ). <strong>Not classified.</strong> They look like Tyne and
+    Wear Metro, Midland Metro and a few other non-national-rail codes. Their open date was not checked.</li>
+<li><strong>Effect on served %</strong> (England and Wales): dropping the 48 gives 69.22 % against 69.29 %, a fall of 0.07 points (36,000 people).
+  Dropping the 11 as well gives 69.21 %. Station openings are a small effect.</li>
+<li><strong>Effort.</strong> Small. A filter against a code list. It would be superseded by the NPTDR rail file (e), which lists only 2011 stations.</li>
+<li><strong>Recommendation.</strong> Yes as a cheap interim filter and as a check on (a), but not worth a separate release.</li>
+</ul>
+<h2 id="e-2011-rail-timetable-archive">(e) 2011 rail timetable archive</h2>
+<ul>
+<li><strong>In NPTDR.</strong> <code>National Files/nationa_rail_ATCORAIL.zip</code> (sic), 4 MB, the member
+  <code>NationalRail_National__ATCORAIL.CIF</code> (23 MB unpacked), header <code>ATCO-CIF0510 For initial analysis ATCORAIL20111024100405</code>.
+  Verified: 2,575 location records (<code>QB</code>), 53,975 journeys (<code>QS</code>, <code>QO</code>, <code>QT</code>), 512,323 intermediate calls (<code>QI</code>), stops coded 9100xxxx
+  (NaPTAN rail codes). The <code>QS</code> records carry a validity period (the first ones 2011-05-22 to 2011-12-04). The same file set has
+  national metro (44,482 journeys) and coach files.</li>
+<li><strong>Other 2011 rail archives.</strong> <strong>Not found.</strong> The current RDG/ATOC feed has no history; <code>data.atoc.org</code> is closed (see <code>data_sources.md</code>).
+  A search found only forum reports that a historical CIF archive can be had from Network Rail by Freedom of Information request.
+  Network Rail's working timetable archive is PDF, not data. Not pursued.</li>
+<li><strong>Caveats.</strong> The file is named "for initial analysis"; it is a derived extract, not the full RDG file. Whether it covers every
+  weekday service, and how it treats Saturday/Sunday and bank-holiday validity, has not been checked.</li>
+<li><strong>Effort.</strong> Medium: a CIF reader (the NPTDR format, not the RDG CIF the project already parses).</li>
+<li><strong>Recommendation.</strong> Yes, as part of (a).</li>
+</ul>
+<h2 id="proposed-follow-up-tasks-for-the-user-to-choose-none-is-started">Proposed follow-up tasks (for the user to choose; none is started)</h2>
+<ol>
+<li><strong>NPTDR 2011 stops and timetables ingest.</strong> Fetch the 2011 NaPTAN CSV and the National bus, coach, rail and metro ATCO-CIF
+   (about 175 MB of zips, by range request from the <code>if_</code> URL), write a reader, and a 2011 run behind a config switch so the 2026 run
+   stays reproducible. First check the Admin-Area files against the national files (the national bus file omits Southampton,
+   Hampshire and Portsmouth, which are in a separate 2010 folder). Method decision needed: use the week 3 to 9 October, a Wednesday, and say so.</li>
+<li><strong>Use the 2011 NaPTAN stop list</strong> (a subset of 1) as the stop and status source in the 2011 run, and stop using the 2026 <code>Status</code>.</li>
+<li><strong>2011 station filter from ORR</strong> as a QA check against the NPTDR rail file (small).</li>
+<li><strong>Ferry stops in the highly serviced bus file</strong> (19 FER/FBT stops): find where the filter lets them through.</li>
+<li><strong>Fallback data request</strong> to DfT for historic NaPTAN/NPTG if NPTDR proves unusable (email address on the DfT page).</li>
+<li><strong>Scotland and Northern Ireland.</strong> NPTDR covers Scotland (traveline S, ATCO 601 to 690) but not Northern Ireland, for which no 2011
+   timetable was found. NI would stay 2026 data and be flagged as such.</li>
+</ol>
+<h2 id="checks-run">Checks run</h2>
+<p>Everything above was done on 2026-12-19 from scratch copies in a temporary folder. Nothing was written under <code>data/</code>. The real-data
+step read <code>stops_20261210.csv</code>, the two highly serviced feathers, <code>ew_df.geojson</code> and the 2011 centroids, one file at a time, under
+<code>systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0</code>; peak memory 0.75 GB.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../reviews/M3_low_areas/" class="btn btn-neutral float-left" title="TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../reviews/M4/" class="btn btn-neutral float-right" title="M4 milestone review (Scotland, Northern Ireland, UK table)">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../reviews/M3_low_areas/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../reviews/M4/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

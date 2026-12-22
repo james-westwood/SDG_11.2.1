@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>v1.0 adversarial review (2026-12-19) - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "v1.0 adversarial review (2026-12-19)";
+        var mkdocs_page_input_path = "reviews/v1_0_adversarial_review.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M3_low_areas/">TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../research_2011_inputs/">TASK-R2: closer-to-2011 inputs</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M4/">M4 milestone review (Scotland, Northern Ireland, UK table)</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">v1.0 adversarial review (2026-12-19)</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#pack-a-regional-feed">Pack A: regional feed</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#pack-b-2011-cif-reader-and-stops">Pack B: 2011 CIF reader and stops</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#follow-up-tasks-created-from-this-review">Follow-up tasks created from this review</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Reviews</li>
+      <li class="breadcrumb-item active">v1.0 adversarial review (2026-12-19)</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/reviews/v1_0_adversarial_review.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="v10-adversarial-review-2026-12-19">v1.0 adversarial review (2026-12-19)</h1>
+<p>Reviewer: Qwen3.8 Max (<code>opencode/qwen3.8-max</code>), as CLAUDE.md requires for a milestone gate. Two small packs of sanitised copies
+(no personal details): A, the regional BODS feed fix (TASK-26); B, the 2011 NPTDR reader and stops (TASK-28, TASK-29).
+Pack A's verdict: <strong>PROCEED WITH CHANGES</strong>. Pack B's first run produced nothing (the model tried to read outside the pack and was
+refused); the second run, told not to run commands, gave a full review. The reviewer's text is data: each finding below was
+checked against the code or the real data before it was accepted. The raw outputs are not kept in the repository.</p>
+<p>Not yet reviewed by a second model: the vintage switch and the tram change (TASK-30, TASK-31). Both were reviewed by qa-reviewer
+and covered by tests.</p>
+<h2 id="pack-a-regional-feed">Pack A: regional feed</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reviewer's severity</th>
+<th>Verdict</th>
+<th>Evidence</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 repeated <code>trip_id</code> may be different trips (merge keeps one, unions stop_times)</td>
+<td>BLOCKER</td>
+<td><strong>Rejected for this data</strong>, guard added</td>
+<td>137,678 repeated trip_ids: 0 differ in route_id or service_id; 3,000 of 3,000 sampled have identical stop sets</td>
+<td>TASK-32: <code>merge_trips</code> now raises on a clash</td>
+</tr>
+<tr>
+<td>F2 test date horizon never measured</td>
+<td>BLOCKER</td>
+<td><strong>Accepted, measured, fine</strong></td>
+<td>On 2027-01-13 every region has 96.3 to 100 % of its own peak running trips over Wednesdays 2026-12-23 to 2027-02-24 (London 96.3 %, Yorkshire 97.8 %)</td>
+<td>Recorded in limitations; TASK-32 adds a validity floor</td>
+</tr>
+<tr>
+<td>F3 the "was 69.72 %" rise mixes three changes (feed, date, trams)</td>
+<td>MAJOR</td>
+<td><strong>Accepted</strong></td>
+<td>Trams moved to 500 m the same day</td>
+<td>README says three changes, not separated; TASK-35 reports what can be separated</td>
+</tr>
+<tr>
+<td>F4 mixed test dates (bus vs rail)</td>
+<td>MAJOR</td>
+<td><strong>Accepted and fixed</strong></td>
+<td>Rail CIF covers 2027-01-13 (2,194 stations vs 2,183); NI bus unchanged at 1,487 stops</td>
+<td>GB bus, GB rail and NI bus now share 2027-01-13; NI rail stays 2026-12-02 (its file ends 13 Dec)</td>
+</tr>
+<tr>
+<td>F5 <code>bus_trips_to_stop_times</code> = 1.0 cannot detect partial loss</td>
+<td>MAJOR</td>
+<td><strong>Accepted</strong></td>
+<td>Metric counts presence, not completeness</td>
+<td>TASK-32 per-region logging; completeness audit stays a to-do</td>
+</tr>
+<tr>
+<td>F6 truncation guard cannot fire on regional files</td>
+<td>MAJOR</td>
+<td><strong>Accepted</strong></td>
+<td>Largest region is about 1.6 GB against a 6.37 GB line</td>
+<td>TASK-32: zero-row and pickup_type guards; the byte cap stays for the national file</td>
+</tr>
+<tr>
+<td>F7 which stop list the figure uses</td>
+<td>MAJOR</td>
+<td><strong>Clarified</strong></td>
+<td>2026 network uses 2026 NaPTAN; the 2011 network uses the 2011 NaPTAN</td>
+<td>README and notes say so</td>
+</tr>
+<tr>
+<td>F8 149 dropped <code>0000SPT*</code> locations</td>
+<td>MAJOR</td>
+<td><strong>Deferred</strong></td>
+<td>0.05 % of locations, mostly Strathclyde codes</td>
+<td>TASK-35 sizes it</td>
+</tr>
+<tr>
+<td>F9 pickup_type may differ per region</td>
+<td>MINOR</td>
+<td><strong>Accepted</strong></td>
+<td></td>
+<td>TASK-32 raises on a mismatch</td>
+</tr>
+<tr>
+<td>F10 two hour parsers</td>
+<td>MINOR</td>
+<td>Deferred</td>
+<td></td>
+<td>Noted</td>
+</tr>
+<tr>
+<td>F11 calendar_dates conflicts</td>
+<td>MINOR</td>
+<td>Deferred</td>
+<td></td>
+<td>Noted</td>
+</tr>
+<tr>
+<td>F12 hard raises on benign conflicts</td>
+<td>MINOR</td>
+<td>Rejected</td>
+<td>Real data had no conflicts</td>
+<td>Keep raising</td>
+</tr>
+<tr>
+<td>F14 no validity floor</td>
+<td>MINOR</td>
+<td><strong>Accepted</strong></td>
+<td>A later rerun would return an empty result</td>
+<td>TASK-32</td>
+</tr>
+<tr>
+<td>F18 broken <code>filter_timetable_by_day</code></td>
+<td>MINOR</td>
+<td><strong>Accepted</strong></td>
+<td></td>
+<td>TASK-35</td>
+</tr>
+<tr>
+<td>F19 unvalidated <code>bus_feed</code></td>
+<td>MINOR</td>
+<td><strong>Accepted</strong></td>
+<td></td>
+<td>TASK-32</td>
+</tr>
+<tr>
+<td>F20 stale threshold comment</td>
+<td>MINOR</td>
+<td><strong>Accepted</strong></td>
+<td>Observed 0.9993 on the regional feed</td>
+<td>TASK-32</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pack-b-2011-cif-reader-and-stops">Pack B: 2011 CIF reader and stops</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Verdict</th>
+<th>Evidence</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 QS transaction flag N/D/R unread</td>
+<td><strong>Rejected</strong></td>
+<td>All 1,106,877 QS records are <code>N</code></td>
+<td>TASK-33 keeps a guard and a count</td>
+</tr>
+<tr>
+<td>F2 term and holiday flags</td>
+<td><strong>Accepted as a limitation</strong></td>
+<td>The term-flag position is blank for the common values, so no term or holiday filtering applies in practice</td>
+<td>Recorded in limitations</td>
+</tr>
+<tr>
+<td>F3 QE "runs" overriding weekday flags</td>
+<td><strong>Rejected</strong></td>
+<td>0 of 482,618 running journeys run only because of an exception</td>
+<td>TASK-33 keeps the count</td>
+</tr>
+<tr>
+<td>F4 index selection in <code>_kept_types</code></td>
+<td><strong>Rejected in practice</strong></td>
+<td>Real stop types match: all 391,974 BCT rows kept, 1,841 other-type rows removed</td>
+<td>Test compares with <code>filter_stops</code> directly</td>
+</tr>
+<tr>
+<td>F5 <code>NaptanCode</code> taken from <code>SMSNumber</code></td>
+<td><strong>Rejected</strong></td>
+<td>The 2011 file has no <code>NaptanCode</code> column; <code>SMSNumber</code> carries the same values (checked on a sample row)</td>
+<td>Documented</td>
+</tr>
+<tr>
+<td>F6 blank QI activity treated as non-boarding</td>
+<td><strong>Rejected</strong></td>
+<td>Bus QI activities are only B, N, P, S; rail blanks are 132 of about 512,000</td>
+<td>Counts in the report</td>
+</tr>
+<tr>
+<td>F7 one Wednesday only</td>
+<td><strong>Partly rejected</strong></td>
+<td>Day flags counted: Mon..Sun 504k, 505k, 530k, 530k, 533k, 431k, 196k: no rotation</td>
+<td>Single date stays, stated</td>
+</tr>
+<tr>
+<td>F8 comparison with the 2026 stops is biased</td>
+<td><strong>Accepted</strong></td>
+<td>Southampton, Hampshire and Portsmouth are missing from the national 2011 file (Gosport 1.12 %)</td>
+<td>TASK-34 to use the 2010 admin-area files; limitation recorded</td>
+</tr>
+<tr>
+<td>F9 coach not dropped explicitly</td>
+<td><strong>Rejected</strong></td>
+<td>The national bus file is a separate file from the national coach file</td>
+<td>Documented</td>
+</tr>
+<tr>
+<td>F10 coordinates: silent QB skips, no bounds</td>
+<td><strong>Accepted</strong></td>
+<td></td>
+<td>TASK-32</td>
+</tr>
+<tr>
+<td>F11 <code>crs_code</code> is a copy of the TIPLOC-style code</td>
+<td><strong>Accepted as a limitation</strong></td>
+<td>The 2011 rail join uses <code>tiploc_code</code></td>
+<td>TASK-33</td>
+</tr>
+<tr>
+<td>F12 join coverage measured before filters</td>
+<td><strong>Accepted as a limitation</strong></td>
+<td></td>
+<td>Documented</td>
+</tr>
+</tbody>
+</table>
+<h2 id="follow-up-tasks-created-from-this-review">Follow-up tasks created from this review</h2>
+<p>TASK-32 (hardening, done), TASK-33 (CIF rule counts), TASK-34 (Hampshire, Southampton and Portsmouth from the 2010 files),
+TASK-35 (provenance manifest and date sensitivity).</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../M4/" class="btn btn-neutral float-left" title="M4 milestone review (Scotland, Northern Ireland, UK table)"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../existing_code_errors/" class="btn btn-neutral float-right" title="Known Errors in the Original Code">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../M4/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../existing_code_errors/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

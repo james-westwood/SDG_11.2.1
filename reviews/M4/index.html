@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>M4 milestone review (Scotland, Northern Ireland, UK table) - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "M4 milestone review (Scotland, Northern Ireland, UK table)";
+        var mkdocs_page_input_path = "reviews/M4.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M3_low_areas/">TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../research_2011_inputs/">TASK-R2: closer-to-2011 inputs</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">M4 milestone review (Scotland, Northern Ireland, UK table)</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#mechanical-checks-done">Mechanical checks (done)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#real-data-totals-run-2026-12-18-rebuilt-bus-feed-88107-bus-stops">Real-data totals, run 2026-12-18 (rebuilt bus feed, 88,107 bus stops)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#triage">Triage</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#run-1-transxchangepy-ni">Run 1: transxchange.py (NI)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#run-2-scotland-ni-uk-table">Run 2: Scotland, NI, UK table</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#run-3-shared-changes">Run 3: shared changes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fix-tasks-created-all-m4-priority-6-before-m5">FIX tasks created (all M4, priority 6, before M5)</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v1_0_adversarial_review/">v1.0 adversarial review (2026-12-19)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Reviews</li>
+      <li class="breadcrumb-item active">M4 milestone review (Scotland, Northern Ireland, UK table)</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/reviews/M4.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="m4-milestone-review-scotland-northern-ireland-uk-table">M4 milestone review (Scotland, Northern Ireland, UK table)</h1>
+<ul>
+<li>Range: <code>m4-start..m4-end</code> (<code>m3-end</code> 37e85cf to master f36b74f, 21 commits, 40 files). TASK-16, TASK-22, TASK-10, TASK-11,
+  TASK-12, FIX-10 and the M5 tasks merged in the same window (TASK-20, FIX-07/08/09).</li>
+<li>External reviewer: <strong>Qwen3.8 Max</strong> (<code>opencode/qwen3.8-max</code>, $2 in / $6 out per 1M tokens), 2026-12-18. GLM 5.3 was tried first and
+  failed twice (run 1, 128 KB pack: timed out after 25 min with no output; run 2, 62 KB pack: exit 0 but an empty reply). James asked for another
+  well-rated Chinese model; Kimi K3.1 Pro was ruled out on cost. Qwen answered in 2 to 3 minutes per run on three packs
+  (transxchange.py; the Scotland, NI and UK-table code; the shared diff), about 17 findings each. No Claude model reviewed the code.</li>
+<li><strong>Status: reviewed, with FIX tasks open.</strong> The milestone is complete when FIX-11 to FIX-15 are merged. Raw text: <code>M4_qwen_raw.md</code> in the repo.
+  Working notes: <code>M4_gate_notes.md</code> in the repo.</li>
+<li>Limits of the review: each pack was a slice, so no run saw the E&amp;W calculation and NI/Scotland code together. Reviewer verdicts:
+  run 1 "STOP AND RE-PLAN", run 2 none (output ended at its last finding), run 3 "PROCEED WITH CHANGES". Mine: <strong>PROCEED WITH CHANGES</strong>.
+  Run 3 correctly noted that my brief wrongly said the shared changes were excluded; they were the whole pack.</li>
+</ul>
+<h2 id="mechanical-checks-done">Mechanical checks (done)</h2>
+<ul>
+<li><code>pytest -m data</code>: 11 passed (42 min, max RSS 1.6 GB). A first run failed only because <code>bus_highly_serviced_stops.feather</code>
+  had been moved aside on 2026-12-12; rebuilt in 11 min (88,107 stops).</li>
+<li>Full pipeline for the three nations and the UK table reran on the rebuilt feed.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Nation</th>
+<th>Population</th>
+<th>Census 2011</th>
+<th>Diff</th>
+<th>Served</th>
+<th>Served %</th>
+<th>Earlier headline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>England and Wales</td>
+<td>56,170,927</td>
+<td>56,075,912</td>
+<td>+0.169 %</td>
+<td>39,162,634</td>
+<td><strong>69.72 %</strong></td>
+<td>70.05 % (2026-12-12)</td>
+</tr>
+<tr>
+<td>Scotland</td>
+<td>5,299,900</td>
+<td>5,295,403</td>
+<td>+0.085 %</td>
+<td>3,584,828</td>
+<td><strong>67.64 %</strong></td>
+<td>67.81 %</td>
+</tr>
+<tr>
+<td>Northern Ireland</td>
+<td>1,814,297</td>
+<td>1,810,863</td>
+<td>+0.190 %</td>
+<td>635,936</td>
+<td><strong>35.05 %</strong></td>
+<td>35.05 %</td>
+</tr>
+<tr>
+<td>UK</td>
+<td>63,285,124</td>
+<td>63,182,178</td>
+<td>+0.163 %</td>
+<td>43,383,398</td>
+<td><strong>68.55 %</strong></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Nation populations sum to the UK total exactly. All within the 0.5 % tolerance at nation level.</li>
+<li>The E&amp;W and Scotland figures fell 0.33 and 0.17 points against the 2026-12-12 numbers because the bus feed changed (see above), with no code change.
+  NI uses Translink data, which did not change. README and ROADMAP still quote 70.05 % / 67.81 %: update after the review.</li>
+<li>Per-LA census check (<code>scripts/qa_checks.py --census</code>) not rerun: it needs a census reference CSV that is not in the repo, and the 36-LA
+  tolerance question is already open in <code>docs/qa_report.md</code>.</li>
+<li>2026-12-18: James approved the 2011-vintage tasks. Added TASK-24 (data vintage table + caveat in outputs) and TASK-R2 (research closer-to-2011 inputs), both M5, priority 17; TASK-21 now also blocked by them.</li>
+</ul>
+<h2 id="real-data-totals-run-2026-12-18-rebuilt-bus-feed-88107-bus-stops">Real-data totals, run 2026-12-18 (rebuilt bus feed, 88,107 bus stops)</h2>
+<table>
+<thead>
+<tr>
+<th>Nation</th>
+<th>Population</th>
+<th>Census 2011</th>
+<th>Diff</th>
+<th>Served</th>
+<th>Served %</th>
+<th>Earlier headline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>England and Wales</td>
+<td>56,170,927</td>
+<td>56,075,912</td>
+<td>+0.169 %</td>
+<td>39,162,634</td>
+<td><strong>69.72 %</strong></td>
+<td>70.05 % (2026-12-12)</td>
+</tr>
+<tr>
+<td>Scotland</td>
+<td>5,299,900</td>
+<td>5,295,403</td>
+<td>+0.085 %</td>
+<td>3,584,828</td>
+<td><strong>67.64 %</strong></td>
+<td>67.81 %</td>
+</tr>
+<tr>
+<td>Northern Ireland</td>
+<td>1,814,297</td>
+<td>1,810,863</td>
+<td>+0.190 %</td>
+<td>635,936</td>
+<td><strong>35.05 %</strong></td>
+<td>35.05 %</td>
+</tr>
+<tr>
+<td>UK</td>
+<td>63,285,124</td>
+<td>63,182,178</td>
+<td>+0.163 %</td>
+<td>43,383,398</td>
+<td><strong>68.55 %</strong></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Nation populations sum to the UK total exactly. All within the 0.5 % tolerance at nation level.</li>
+<li>The E&amp;W and Scotland figures fell 0.33 and 0.17 points against the 2026-12-12 numbers because the bus feed changed (see above), with no code change.
+  NI uses Translink data, which did not change. README and ROADMAP still quote 70.05 % / 67.81 %: update after the review.</li>
+<li>Per-LA census check not rerun: no census reference CSV in the repo. Now FIX-14.</li>
+<li>The E&amp;W and Scotland figures are 0.33 and 0.17 points below the 2026-12-12 numbers because the bus feed was a different download (88,107 vs 89,122
+  highly serviced bus stops). README and ROADMAP still quote 70.05 % / 67.81 % until the figures settle after the FIX tasks.</li>
+<li>Urban/rural served, same run: E&amp;W urban 80.57 %, rural 21.79 %; Scotland urban 84.65 %, rural 28.76 %. NI overall 35.05 % is in line with a mostly rural nation.</li>
+</ul>
+<h2 id="triage">Triage</h2>
+<p>Each finding was checked against the code and the real data. Probes: all four NI XML files (links, dwell, services, vehicle journeys, StopPoints, journeys per file),
+Scotland inputs (OA counts, duplicates, scale factors), TXC vs CSV stop coordinates, result files (negatives, fractions).</p>
+<h3 id="run-1-transxchangepy-ni">Run 1: transxchange.py (NI)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding (reviewer severity)</th>
+<th>Verdict</th>
+<th>Evidence</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Zip members share <code>xml/</code> by basename; wrong file could be read as rail (BLOCKER)</td>
+<td><strong>REJECT as stated; harden</strong></td>
+<td>The four real members have distinct timestamped names; no collision. Stale reuse of a same-named file is possible in principle</td>
+<td>FIX-11 (3)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>No gate for empty or near-empty NI output (BLOCKER)</td>
+<td><strong>ACCEPT as hardening</strong></td>
+<td>Real run: 400 / 543 / 4,204 / 4,651 running journeys per file, 1,487 bus and 86 rail stops, every ref located. Nothing is broken, but nothing would stop it</td>
+<td>FIX-11 (1)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>_offsets</code> counts dwell twice if To and From wait are both set (MAJOR)</td>
+<td><strong>REJECT for data; harden</strong></td>
+<td>Real files: From/WaitTime is never set (0 links in 259,991), To/WaitTime on 3,551. No double count</td>
+<td>FIX-11 (2)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>NI hours prefiltered with an exclusive window that may differ from the helper (MAJOR)</td>
+<td><strong>REJECT</strong></td>
+<td><code>highly_serviced_ids</code> window is <code>range(early, late)</code>, exclusive, same as the prefilter</td>
+<td>none</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Journeys without a known pattern or service skipped (MAJOR)</td>
+<td><strong>REJECT for data; add counting</strong></td>
+<td>0 of 36,401 vehicle journeys skipped; 0 inline timing links</td>
+<td>FIX-11 (1)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>StopPoint location only reads Longitude/Latitude (MAJOR)</td>
+<td><strong>REJECT</strong></td>
+<td>0 of 14,460 StopPoints lack them; 12,883 / 12,883 bus refs located (FIX-10)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>PTI_REF_GIS</code> read numeric, float keys if blanks (MAJOR)</td>
+<td><strong>REJECT now; harden</strong></td>
+<td>dtype int64 today</td>
+<td>FIX-11 (4)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Coverage record counts the wrong refs, no rail row (MAJOR)</td>
+<td><strong>ACCEPT (minor)</strong></td>
+<td>Rail has no coverage row</td>
+<td>FIX-11 (1)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Duplicate ServiceCode keeps the last (MAJOR)</td>
+<td><strong>REJECT</strong></td>
+<td>0 duplicates in all four files</td>
+<td>none</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Undefined organisation ref aborts the run (MAJOR)</td>
+<td><strong>REJECT</strong></td>
+<td>It fails loudly, which is the safe behaviour; never occurs</td>
+<td>none</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Unresolved section reference gives early times (MAJOR)</td>
+<td><strong>REJECT for data; warn</strong></td>
+<td>0 patterns point at a missing section</td>
+<td>FIX-11 (1)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Bank holidays ignored (MINOR)</td>
+<td><strong>REJECT</strong></td>
+<td>Already in limitations.md; 16 Dec is not a bank holiday</td>
+<td>none</td>
+</tr>
+<tr>
+<td>13</td>
+<td>No coordinate bounds check (MINOR)</td>
+<td><strong>ACCEPT, bounds corrected</strong></td>
+<td>The suggested bounds (E 100,000 to 450,000) would reject Derry; NI sits at E 33,000 to 165,000, N 484,000 to 600,000 on the extrapolated British grid</td>
+<td>FIX-11 (5)</td>
+</tr>
+<tr>
+<td>14, 15</td>
+<td>Terminus dwell recorded; <code>sorted</code> fails on a None ref (MINOR)</td>
+<td><strong>REJECT</strong></td>
+<td>Immaterial or fails loudly</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>STOP AND RE-PLAN</td>
+<td><strong>REJECT</strong></td>
+<td>Every silent-loss path it named measured zero on the real files</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h3 id="run-2-scotland-ni-uk-table">Run 2: Scotland, NI, UK table</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Verdict</th>
+<th>Evidence</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>NI uses geographic, not population-weighted, small area centroids (BLOCKER)</td>
+<td><strong>DEFER (already documented)</strong></td>
+<td>In limitations.md. The reviewer's "890 SAs of about 2,000 people" is wrong: NI has about 4,500 SAs of about 400 people. Sensitivity added to TASK-18</td>
+<td>TASK-18</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Totals match the census by construction after scaling, so the check proves nothing; per-LA check never run (BLOCKER)</td>
+<td><strong>ACCEPT</strong></td>
+<td>Scotland scale factors are 0.9967 to 1.0087, which is healthy, but the per-LA census check has only been run for England and Wales</td>
+<td>FIX-14, FIX-12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Scotland <code>drop_duplicates</code> and unvalidated merges (MAJOR)</td>
+<td><strong>REJECT for data; harden</strong></td>
+<td>46,351 OAs in every input, no OA with two councils, no duplicates</td>
+<td>FIX-12</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Scotland stops and centroids read without non-empty or coverage checks (MAJOR)</td>
+<td><strong>ACCEPT as hardening</strong></td>
+<td>Real data complete (0 OAs without a centroid)</td>
+<td>FIX-12</td>
+</tr>
+<tr>
+<td>5</td>
+<td>NI stop coordinate CRS never bounded (MAJOR)</td>
+<td><strong>REJECT for headline; harden</strong></td>
+<td>Headline stops come from TXC WGS84; the Translink CSV is only used with the filter off</td>
+<td>FIX-11 (5)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>NI bus rows with bad coordinates dropped silently (MAJOR)</td>
+<td><strong>REJECT for headline; log</strong></td>
+<td>Same: CSV is not on the headline path</td>
+<td>FIX-11 (6)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>NI number gated on transxchange.py; no stop counts or location check recorded (MAJOR)</td>
+<td><strong>ACCEPT, measured</strong></td>
+<td>NI highly serviced 1,487 bus / 86 rail. TXC vs CSV coordinates for the 1,440 stops in both: median 3.9 m, p95 48 m, p99 192 m, max 1,450 m. 47 refs only in TXC</td>
+<td>recorded here</td>
+</tr>
+<tr>
+<td>8</td>
+<td>NI can publish negative non-disabled (MAJOR)</td>
+<td><strong>REJECT for data; assert</strong></td>
+<td>0 negative values in any result file</td>
+<td>FIX-11 (6)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>uk_table does not check Year or Series (MAJOR)</td>
+<td><strong>REJECT for data; harden</strong></td>
+<td>All nations are Year 2011</td>
+<td>FIX-12</td>
+</tr>
+<tr>
+<td>10</td>
+<td>UK urban/rural rows are blank (MAJOR)</td>
+<td><strong>ACCEPT (documentation)</strong></td>
+<td>10 UK urban/rural rows are NaN because NI has none; limitations.md "UK breakdown rows" is stale</td>
+<td>TASK-24</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Scotland and E&amp;W urban/rural definitions differ (MAJOR)</td>
+<td><strong>ACCEPT (documentation)</strong></td>
+<td>Scotland 2-fold (3,000), E&amp;W ONS 2011 classification; not stated anywhere</td>
+<td>TASK-24</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Headline not reproducible; evidence unfinished (MAJOR)</td>
+<td><strong>ACCEPT in part</strong></td>
+<td>The "unfinished" lines were my notes being sliced for the pack. Pinned feed hash and per-nation counts are a fair request</td>
+<td>TASK-24</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Fractional people published (MINOR to MAJOR)</td>
+<td><strong>ACCEPT, confirmed</strong></td>
+<td>759 / 792 NI, 2,397 / 2,496 Scotland, 3,373 / 30,738 UK values are non-integer</td>
+<td>FIX-13</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Breakdown sum check skips a missing category (MINOR to MAJOR)</td>
+<td><strong>ACCEPT</strong></td>
+<td><code>uk_table.py</code> <code>continue</code></td>
+<td>FIX-12</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Truncated at "Buffer values and CRS are unverifiable from the pack"</td>
+<td>n/a</td>
+<td>The run ended there with no verdict</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h3 id="run-3-shared-changes">Run 3: shared changes</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Verdict</th>
+<th>Evidence</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>countries</code> is only <code>eng_wales</code>, with a stale comment (MAJOR)</td>
+<td><strong>ACCEPT, confirmed</strong></td>
+<td><code>config.yaml:6</code>. A clean clone running <code>main.py</code> gets England and Wales only. My gate runs used <code>--countries</code></td>
+<td>FIX-15</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Decisions 1 to 4 cannot be ruled on from this pack</td>
+<td><strong>REJECT</strong></td>
+<td>Scope of this pack; covered by runs 1 and 2</td>
+<td>none</td>
+</tr>
+<tr>
+<td>3</td>
+<td>32 % of bus trips have no stop_times rows; the 0.65 threshold normalises it (MAJOR)</td>
+<td><strong>ACCEPT as investigation</strong></td>
+<td>Already in limitations.md as "effect not measured". Whether the loss concentrates by operator is the open question</td>
+<td>TASK-18</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Shared-code changes retro-changed the E&amp;W baseline with no delta (MAJOR)</td>
+<td><strong>REJECT</strong></td>
+<td>The M3 review recorded 70.55 % to 70.05 % and its causes; E&amp;W was regenerated in this gate</td>
+<td>none</td>
+</tr>
+<tr>
+<td>5</td>
+<td>No coverage thresholds for NI population joins (MAJOR)</td>
+<td><strong>REJECT</strong></td>
+<td>The NI builder raises on any missing SA (<code>_require_all</code>, <code>validate="one_to_one"</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6</td>
+<td>NI census parse uses <code>errors="coerce"</code> (MINOR)</td>
+<td><strong>ACCEPT</strong></td>
+<td><code>read_ni_usual_pop</code></td>
+<td>FIX-11 (6)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>No uniqueness on the mid-2011 anchor tables (MINOR)</td>
+<td><strong>ACCEPT</strong></td>
+<td>Scotland maps by council code with no assertion</td>
+<td>FIX-12</td>
+</tr>
+<tr>
+<td>8</td>
+<td>NI rail tested on a different date (MINOR)</td>
+<td><strong>REJECT (documented)</strong></td>
+<td>limitations.md has it; per-nation dates added to output notes</td>
+<td>TASK-24</td>
+</tr>
+<tr>
+<td>9</td>
+<td>CIF LI/LT offsets may be wrong; LT has no departure (MINOR)</td>
+<td><strong>REJECT</strong></td>
+<td>LT calls end with activity TF, which is not counted (only T, TB, U); FIX-07 added tests from the CIF spec</td>
+<td>none</td>
+</tr>
+<tr>
+<td>10</td>
+<td>STP docstring changed, code did not (MINOR)</td>
+<td><strong>REJECT</strong></td>
+<td>Decided in the M3 review (finding 2)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Mixed int and float strings in the CSVs (MINOR)</td>
+<td><strong>ACCEPT</strong></td>
+<td>Same as run 2 finding 13</td>
+<td>FIX-13</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Join coverage thresholds fit one snapshot (MINOR)</td>
+<td><strong>REJECT</strong></td>
+<td>Today's rebuilt feed (88,107 stops, not 89,122) passed all thresholds</td>
+<td>none</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>grab_zip</code> retry is scope creep (MINOR)</td>
+<td><strong>REJECT</strong></td>
+<td>It was FIX-09 in M3 after a real lost download</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>PROCEED WITH CHANGES</td>
+<td><strong>AGREE</strong></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="fix-tasks-created-all-m4-priority-6-before-m5">FIX tasks created (all M4, priority 6, before M5)</h2>
+<ul>
+<li><strong>FIX-11</strong> NI TransXChange and NI builder guard rails (real outputs must not change).</li>
+<li><strong>FIX-12</strong> Scotland and UK table guard rails.</li>
+<li><strong>FIX-13</strong> Round published counts to whole people with exact sums.</li>
+<li><strong>FIX-14</strong> Per-LA census reference for all three nations.</li>
+<li><strong>FIX-15</strong> <code>main.py</code> runs all nations, then the UK table and SDG format.</li>
+<li>Added to <strong>TASK-18</strong> (32 % trip loss by operator; NI vs rural comparison; NI centroid sensitivity) and <strong>TASK-24</strong> (feed hashes, test dates per nation, urban/rural wording).
+  TASK-21 (README) now waits for all of them.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../../research_2011_inputs/" class="btn btn-neutral float-left" title="TASK-R2: closer-to-2011 inputs"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../v1_0_adversarial_review/" class="btn btn-neutral float-right" title="v1.0 adversarial review (2026-12-19)">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../../research_2011_inputs/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../v1_0_adversarial_review/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks - SDG 11.2.1 Documentation</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks";
+        var mkdocs_page_input_path = "reviews/M3_low_areas.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> SDG 11.2.1 Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../about/">About</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_quality/">Data Quality</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../join_coverage/">Join Coverage</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../data_description/">Data Description</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Methodology</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_intro/">Calculation Methodology of Indicator 11.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../main_method/">Main method</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../method_timetable/">Highly serviced stops (timetable filter)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../comparison_to_EU_method/">EU and UK Methodology Comparison</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../qa_report/">QA Report</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../limitations/">Limitations</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reviews</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../M2/">M2 gate review: England &amp; Wales end to end</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M3/">M3 milestone review (highly serviced stops filter)</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#summary">Summary</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#1-the-three-low-areas">1. The three low areas</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#how-each-stop-was-counted-measured">How each stop was counted (measured)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#stops-with-at-least-one-departure-per-clock-hour">Stops with at least one departure, per clock hour</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#the-stops-that-pass-departures-per-hour-06-to-19">The stops that pass (departures per hour 06 to 19)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#which-hours-fail-stops-that-miss-only-one-or-two-hours">Which hours fail (stops that miss only one or two hours)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-changes-the-answer-measured-population-weighted-oa-centroids-same-buffers">What changes the answer (measured, population-weighted OA centroids, same buffers)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#causes-per-area">Causes, per area</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#stop-id-matching-operators-and-grantham-station">Stop id matching, operators and Grantham station</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-m4-addition-a-the-32-of-bus-trips-with-no-stop-times">2. M4 addition (a): the 32 % of bus trips with no stop times</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#what-was-measured">What was measured</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#is-the-loss-concentrated-where-served-is-lowest">Is the loss concentrated where served % is lowest?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#where-it-does-bite-inferred">Where it does bite (inferred)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-m4-addition-b-northern-ireland-against-rural-england-wales-and-scotland">3. M4 addition (b): Northern Ireland against rural England, Wales and Scotland</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-m4-addition-c-ni-and-the-choice-of-small-area-centroid">4. M4 addition (c): NI and the choice of small area centroid</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#what-the-code-does-measured">What the code does (measured)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#method-used-here-and-its-limits">Method used here, and its limits</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#results-measured">Results (measured)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#reading-inferred">Reading (inferred)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#proposed-tasks-not-created">Proposed tasks (not created)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#questions-for-james">Questions for James</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#decisions-2026-12-19">Decisions (2026-12-19)</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../research_2011_inputs/">TASK-R2: closer-to-2011 inputs</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../M4/">M4 milestone review (Scotland, Northern Ireland, UK table)</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../v1_0_adversarial_review/">v1.0 adversarial review (2026-12-19)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../existing_code_errors/">Known Errors in the Original Code</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developers Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../for_developers/">For Developers</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Code Reference</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../../main/">Main</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_ingest/">Data ingest</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_output/">Data output</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../data_transform/">Data transform</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../geospatial_mods/">Geospatial mods</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_NI/">SDG NI</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../../SDG_scotland/">SDG scotland</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" >Time Table</a>
+    <ul>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_bus_timetable/">SDG bus timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../SDG_train_timetable/">SDG train timetable</a>
+                </li>
+                <li class="toctree-l3"><a class="reference internal" href="../../time_table_utils/">Time table utils</a>
+                </li>
+    </ul>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../building_docs/">Using mkdocs to edit these pages</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">SDG 11.2.1 Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Reviews</li>
+      <li class="breadcrumb-item active">TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/james-westwood/SDG_11.2.1/edit/master/docs/reviews/M3_low_areas.md">Edit on SDG 11.2.1</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="task-18-low-served-percentage-areas-bus-trip-loss-and-northern-ireland-checks">TASK-18: low served-percentage areas, bus trip loss and Northern Ireland checks</h1>
+<p>This is a report only. No code or config was changed. Everything marked <strong>measured</strong> was computed from the files in <code>data/</code> on
+2026-12-18. Anything marked <strong>inferred</strong> is a reading of the measurements, not a measurement.</p>
+<p>Run settings: <code>timetable_date</code> 2026-12-16 (a Wednesday), window 06:00 to 19:59 (14 clock hours), buffers 500 m (bus) and 1000 m (rail),
+NaPTAN stops kept by <code>filter_stops</code>. The bus feed is the BODS GTFS downloaded 2026-12-12. The UK table figures below are from
+<code>SDG_11.2.1_UK_2011.csv</code>. They differ a little from the ones in the task text, because the feed changed after those were quoted.</p>
+<table>
+<thead>
+<tr>
+<th>Local authority</th>
+<th>Population</th>
+<th>Served</th>
+<th>Served % (UK table)</th>
+<th>Served % in the task text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>South Kesteven</td>
+<td>134,125</td>
+<td>16,646</td>
+<td>12.41</td>
+<td>13.2</td>
+</tr>
+<tr>
+<td>South Northamptonshire</td>
+<td>85,446</td>
+<td>4,160</td>
+<td>4.87</td>
+<td>5.4</td>
+</tr>
+<tr>
+<td>Cotswold</td>
+<td>83,180</td>
+<td>9,044</td>
+<td>10.87</td>
+<td>11.5</td>
+</tr>
+</tbody>
+</table>
+<p>My own calculation (bus stop hours from the GTFS plus the rail and OA files) reproduces all three served counts exactly, and the
+86,720 highly serviced bus stops in <code>bus_highly_serviced_stops.feather</code> exactly.</p>
+<h2 id="summary">Summary</h2>
+<ol>
+<li><strong>The BODS bus feed is cut off.</strong> <code>stop_times.txt</code> stops at 6,438,256,715 bytes, which is exactly the size listed for it inside
+   <code>itm_all_gtfs.zip</code>. So the file on disk is what BODS published, not a failed unzip. Every trip with a <code>trip_id</code> above
+   <code>VJac78395c...</code> has no stop times. That is 149,722 of the 457,362 trips running on 2026-12-16 (32.7 %). Nothing is lost below
+   that id and nothing is kept above it. The loss is the same in every operator and area, so it is not concentrated where served %
+   is lowest. It does hurt low-frequency (rural) stops most (see 4a and the model).</li>
+<li><strong>The 06:00 hour is not the main cause.</strong> Dropping only the 06:00 hour moves South Kesteven from 12.41 % to 12.60 %. The 19:00 hour
+   alone gives 17.27 %. Dropping both ends (a 07:00 to 18:59 test) gives 53.32 %. In South Kesteven 120 stops cover exactly hours 07
+   to 18 and nothing else. They are Grantham town routes (TransportConnect, Centrebus, Delaine) whose observed first departure is
+   about 07:00 and last about 18:45.</li>
+<li><strong>In all three areas almost all the served people come from rail (1 km), not buses.</strong> South Kesteven: 14,810 of 16,646 are within
+   1 km of a highly serviced station (Grantham and Stamford). Bus alone serves 3,929.</li>
+<li><strong>Stop ids and operators are not the problem.</strong> Every stop id in the three areas matches NaPTAN. No operator is missing that I can
+   tell from the feed alone (see 1). Grantham station is in the rail output, with a departure in all 14 hours.</li>
+<li><strong>Northern Ireland is in line with rural Great Britain</strong>, not low. NI without Belfast is 21.55 %, against rural E&amp;W 21.79 %. The
+   centroid choice moves NI between 25.6 % and 47.6 % at the extremes, with 35.0 % if people are spread evenly over each small area.</li>
+</ol>
+<h2 id="1-the-three-low-areas">1. The three low areas</h2>
+<h3 id="how-each-stop-was-counted-measured">How each stop was counted (measured)</h3>
+<ul>
+<li>Stops: NaPTAN stops inside the 2011 LAD boundary after <code>filter_stops</code> (bus, rail and tram types, status active, pending or new).</li>
+<li>Departures: boardable rows (<code>pickup_type</code> 0 or empty) of trips whose <code>service_id</code> runs on 2026-12-16, by the hour of <code>departure_time</code>.</li>
+<li>A stop is highly serviced if it has at least one departure in each of the 14 hours. This is the pipeline test.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>South Kesteven</th>
+<th>South Northamptonshire</th>
+<th>Cotswold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NaPTAN stops in the LA</td>
+<td>1,101</td>
+<td>740</td>
+<td>1,430</td>
+</tr>
+<tr>
+<td>ATCO prefix of nearly all of them</td>
+<td>270</td>
+<td>300</td>
+<td>160</td>
+</tr>
+<tr>
+<td>Stops with no boardable departure 06:00 to 19:59</td>
+<td>320</td>
+<td>427</td>
+<td>683</td>
+</tr>
+<tr>
+<td>Stops with a departure in every hour (14 of 14)</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Stops with 13 hours</td>
+<td>24</td>
+<td>17</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Stops with 12 hours</td>
+<td>142</td>
+<td>18</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Highly serviced rail stations in the LA</td>
+<td>Grantham, Stamford</td>
+<td>Kings Sutton</td>
+<td>Kemble, Moreton-in-Marsh</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stops-with-at-least-one-departure-per-clock-hour">Stops with at least one departure, per clock hour</h3>
+<table>
+<thead>
+<tr>
+<th>Hour</th>
+<th>06</th>
+<th>07</th>
+<th>08</th>
+<th>09</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+<th>17</th>
+<th>18</th>
+<th>19</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>South Kesteven (781 stops with any)</td>
+<td>108</td>
+<td>385</td>
+<td>426</td>
+<td>500</td>
+<td>477</td>
+<td>488</td>
+<td>414</td>
+<td>463</td>
+<td>393</td>
+<td>400</td>
+<td>479</td>
+<td>442</td>
+<td>362</td>
+<td>133</td>
+</tr>
+<tr>
+<td>South Northamptonshire (313)</td>
+<td>108</td>
+<td>184</td>
+<td>134</td>
+<td>182</td>
+<td>191</td>
+<td>193</td>
+<td>186</td>
+<td>222</td>
+<td>232</td>
+<td>206</td>
+<td>227</td>
+<td>144</td>
+<td>179</td>
+<td>145</td>
+</tr>
+<tr>
+<td>Cotswold (747)</td>
+<td>91</td>
+<td>239</td>
+<td>287</td>
+<td>280</td>
+<td>252</td>
+<td>273</td>
+<td>331</td>
+<td>350</td>
+<td>298</td>
+<td>224</td>
+<td>318</td>
+<td>219</td>
+<td>231</td>
+<td>223</td>
+</tr>
+</tbody>
+</table>
+<p>South Kesteven drops sharply at 06:00 (108) and 19:00 (133). That is the pattern of a service day of about 07:00 to 19:00.</p>
+<h3 id="the-stops-that-pass-departures-per-hour-06-to-19">The stops that pass (departures per hour 06 to 19)</h3>
+<table>
+<thead>
+<tr>
+<th>Stop</th>
+<th>06</th>
+<th>07</th>
+<th>08</th>
+<th>09</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+<th>17</th>
+<th>18</th>
+<th>19</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slate Mill Place, Grantham (270002701478)</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>6</td>
+<td>9</td>
+<td>1</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Finkin Street, Grantham (2700LGHS4068)</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>6</td>
+<td>6</td>
+<td>2</td>
+<td>4</td>
+<td>9</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>The King's School, Grantham (2700LGKS0821)</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>11</td>
+<td>1</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Saxon Avenue Roundabout, near Northampton (300000806RE)</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Saxon Avenue Roundabout, near Northampton (300000806RW)</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Lake, near Northampton (300000806SA)</td>
+<td>6</td>
+<td>4</td>
+<td>6</td>
+<td>13</td>
+<td>8</td>
+<td>14</td>
+<td>8</td>
+<td>13</td>
+<td>12</td>
+<td>7</td>
+<td>14</td>
+<td>5</td>
+<td>8</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Bristol Road, Cirencester (1600GL1305)</td>
+<td>1</td>
+<td>1</td>
+<td>9</td>
+<td>1</td>
+<td>4</td>
+<td>4</td>
+<td>6</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Beeches Car Park, Cirencester (1600GL1272)</td>
+<td>1</td>
+<td>4</td>
+<td>6</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>2</td>
+<td>7</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Phoenix Way, Cirencester (1600GLC424)</td>
+<td>1</td>
+<td>1</td>
+<td>9</td>
+<td>1</td>
+<td>4</td>
+<td>4</td>
+<td>6</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Hospital, Cirencester (1600GLC129)</td>
+<td>1</td>
+<td>2</td>
+<td>18</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>12</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>(The place names are my reading of the coordinates: Grantham about E 491400 N 336000, Cirencester about E 402000 N 201700, and the three Saxon Avenue and Lake stops about E 476000 N 255000, on the edge of Northampton. NaPTAN's town field was not in the stops file used.) The 06:00 and 19:00 hours are 1 or 2 departures at
+nearly every passing stop, so one lost or missing trip would fail them.</p>
+<h3 id="which-hours-fail-stops-that-miss-only-one-or-two-hours">Which hours fail (stops that miss only one or two hours)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>South Kesteven</th>
+<th>South Northamptonshire</th>
+<th>Cotswold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13-hour stops: the missing hour</td>
+<td>06:00 (6), 07 (1), 09 (1), 10 (9), 18 (2), 19 (5)</td>
+<td>06 (8), 07 (2), 08 (5), 15 (2)</td>
+<td>06 (2), 09 (1), 18 (2)</td>
+</tr>
+<tr>
+<td>12-hour stops: most common missing pair</td>
+<td>06 and 19 (120 of 142)</td>
+<td>07 and 18 (5 of 18)</td>
+<td>06 and 19 (7 of 15)</td>
+</tr>
+<tr>
+<td>Stops with 11 or more hours that fail 06:00</td>
+<td>183</td>
+<td>41</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Stops with 11 or more hours that fail 19:00</td>
+<td>181</td>
+<td>5</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Grantham itself (174 stops within 2 km of the station, 143 with any departure): 11 stops have a 06:00 departure and 26 have a 19:00
+departure. Of the 35 Grantham stops with 12 or more hours, 31 miss 06:00 and 23 miss 19:00.</p>
+<p>The 120 South Kesteven stops that cover exactly 07 to 18 are served by routes 1K, 15B, 18B, 18S, 4P, 4R, 4S (TransportConnect),
+1 (Centrebus) and 101 (Delaine). Their observed first departures are 07:00 to 07:51 and last departures 17:51 to 19:00. <strong>Inferred:</strong>
+this is a real Wednesday service span in the schedule, not random loss. Missing trips from the feed cut (see 4a) could also hide a
+06:xx or 19:xx trip, and the feed cannot tell the two apart.</p>
+<h3 id="what-changes-the-answer-measured-population-weighted-oa-centroids-same-buffers">What changes the answer (measured, population-weighted OA centroids, same buffers)</h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>South Kesteven</th>
+<th>South Northamptonshire</th>
+<th>Cotswold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline: 14 of 14 hours</td>
+<td>12.41 %</td>
+<td>4.87 %</td>
+<td>10.87 %</td>
+</tr>
+<tr>
+<td>Rail only (highly serviced stations, 1 km)</td>
+<td>11.04 %</td>
+<td>2.49 %</td>
+<td>5.42 %</td>
+</tr>
+<tr>
+<td>Bus only (14 of 14 hours)</td>
+<td>2.93 %</td>
+<td>2.38 %</td>
+<td>5.45 %</td>
+</tr>
+<tr>
+<td>Drop the 06:00 hour (07 to 19)</td>
+<td>12.60 %</td>
+<td>6.68 %</td>
+<td>11.87 %</td>
+</tr>
+<tr>
+<td>Drop the 19:00 hour (06 to 18)</td>
+<td>17.27 %</td>
+<td>4.87 %</td>
+<td>10.87 %</td>
+</tr>
+<tr>
+<td>Drop both (07 to 18)</td>
+<td>53.32 %</td>
+<td>6.68 %</td>
+<td>16.18 %</td>
+</tr>
+<tr>
+<td>At least 12 of the 14 hours</td>
+<td>63.27 %</td>
+<td>26.80 %</td>
+<td>23.79 %</td>
+</tr>
+<tr>
+<td>At least 10 of the 14 hours</td>
+<td>75.16 %</td>
+<td>50.59 %</td>
+<td>37.77 %</td>
+</tr>
+<tr>
+<td>Any departure in the window</td>
+<td>93.82 %</td>
+<td>72.71 %</td>
+<td>85.21 %</td>
+</tr>
+<tr>
+<td>Every bus stop in NaPTAN, no timetable test</td>
+<td>95.98 %</td>
+<td>98.88 %</td>
+<td>98.85 %</td>
+</tr>
+</tbody>
+</table>
+<h3 id="causes-per-area">Causes, per area</h3>
+<ul>
+<li><strong>South Kesteven.</strong> <strong>Measured:</strong> the hours test (all 14 hours) is the cause. 93.8 % of people are within reach of some stop with a
+  departure in the window (or a highly serviced station), and 96.0 % within reach of any stop. Only 12.4 % pass the test, almost all through the two stations. <strong>Inferred:</strong> the main
+  driver is the service day. About 120 stops have service from about 07:00 to about 18:45, so they fail both end hours. The cut in
+  the feed adds to this and cannot be separated from it.</li>
+<li><strong>South Northamptonshire.</strong> <strong>Measured:</strong> 427 of 740 stops have no departure at all on the date. Even "any departure" gives only 72.7 %,
+  and 12 of 14 hours gives 26.8 %. <strong>Inferred:</strong> a thin rural network. Hourly-or-better all-day service exists at three stops
+  on the edge of Northampton and at Kings Sutton station.</li>
+<li><strong>Cotswold.</strong> <strong>Measured:</strong> 683 of 1,430 stops have no departure. Passing bus stops are all in Cirencester. Rail (Kemble,
+  Moreton-in-Marsh) and Cirencester account for the whole 10.9 %. <strong>Inferred:</strong> a thin rural network, plus the 06:00 and 19:00 hours.</li>
+</ul>
+<h3 id="stop-id-matching-operators-and-grantham-station">Stop id matching, operators and Grantham station</h3>
+<ul>
+<li><strong>Stop ids that do not match NaPTAN (measured):</strong> 173 of 298,566 stop ids with a departure in the window. None have the South
+  Kesteven prefix 270. Two have prefix 160 (Cotswold) and four have prefix 300 (South Northamptonshire). Nothing here explains a low area.</li>
+<li><strong>NaPTAN stops removed by <code>filter_stops</code> that still have a timetable (measured):</strong> 796 stop ids (608 marked inactive, 188 active
+  but of ferry or taxi type). In the three areas the count is 9 (270), 12 (300) and 1 (160). This is small, but it is worth knowing
+  that 603 inactive bus stops (BCT) in England carry timetable departures on this date and are dropped.</li>
+<li><strong>Operators in the BODS feed for each area (measured, running trips that call at stops in the area):</strong> South Kesteven:
+  TransportConnect (250 trips), Centrebus (126), Delaine (94), Bland's (27), Stagecoach East Midlands (24), Sleafordian (11) and
+  four small coach firms. South Northamptonshire: Stagecoach Midlands (204), FlixBus (133), Stagecoach Oxfordshire (39), Arriva
+  Beds and Bucks (9). Cotswold: Stagecoach West (89), Pulhams (84), Swindon's Bus Company (39), Cotswold Green (24), Stagecoach Midlands
+  (20), National Express (10), Bennetts and others. <strong>Not measured:</strong> whether an operator that runs in these areas is absent from
+  BODS. I cannot tell that from the feed. It would need the local authority's own list of registered services.</li>
+<li><strong>Grantham station in the rail output (measured):</strong> yes. TIPLOC <code>GTHM</code>, CRS <code>GRA</code>, E 491400 N 335200, matched to NaPTAN <code>9100GTHM</code>.
+  Departures per hour 06 to 19 on 2026-12-16: 4, 8, 11, 10, 9, 11, 9, 11, 9, 11, 8, 9, 10, 9. Stamford (<code>STAMFD</code>) is also in, with
+  1 to 3 per hour. Ancaster (<code>ANCASTR</code>) is not (7 of 14 hours). Grantham and Stamford together serve 14,810 people in the LA
+  (11.04 %), so rail is working as designed here.</li>
+<li>The one other possible cause is the 1 km cap: 1,000 m around stations is small compared with the area of a district.</li>
+</ul>
+<h2 id="2-m4-addition-a-the-32-of-bus-trips-with-no-stop-times">2. M4 addition (a): the 32 % of bus trips with no stop times</h2>
+<h3 id="what-was-measured">What was measured</h3>
+<ul>
+<li>457,362 trips run on 2026-12-16. 307,640 have stop_times rows. 149,722 (32.74 %) have none. This is the join coverage figure
+  (0.6726, minimum allowed 0.65), so the check passes.</li>
+<li>Over the whole feed it is the same: 2,791,910 trips, 1,880,446 with stop times (32.6 % without).</li>
+<li><strong>Cut-off.</strong> Of the trips running on the date, every trip with a <code>trip_id</code> at or below <code>VJac78395c4e63baed44af7b1d6e7c1487ace38b0a</code>
+  has stop times. Every trip above it has none. The ids are hashes, so this removes a random one third of trips in every route and
+  operator. <code>stop_times.txt</code> is 6,438,256,715 bytes, equal to its size in the zip listing. The listing for <code>shapes.txt</code> is 6,438,256,657
+  bytes. <strong>Inferred:</strong> BODS caps generated GTFS files at about 6.44 GB, so a re-download gives the same result. The previous download
+  (<code>old_truncated_20261212</code>) was within 13 bytes of the same size.</li>
+<li><strong>By operator (agency).</strong> There are 572 agencies on the date. For the 128 with at least 500 trips the loss is 29.2 % to 35.6 %
+  (mean 32.7 %, spread 1.1 points). The large ones: West Midlands Bus 33.6 %, Go Ahead London 32.3 %, Bee Network 32.9 %, First Bristol
+  33.2 %, Stagecoach East Midlands 32.6 %. Six small agencies lose everything (1 or 2 trips each). 24 agencies lose nothing.</li>
+<li><strong>By ATCO area prefix.</strong> A lost trip has no stops, so its area cannot be read directly. I gave each route the area prefix of its
+  stops, from its trips that do have rows. 864 trips (0.6 %) are in 518 routes with no rows at all and cannot be placed. Across the 119
+  placed prefixes with at least 500 trips the loss is 29.3 % to 35.4 % (the quartiles are 31.8 % to 33.3 %). The three low LAs: 270 (South Kesteven)
+  31.1 %, 300 (South Northamptonshire) 31.8 %, 160 (Cotswold) 32.9 %.</li>
+</ul>
+<h3 id="is-the-loss-concentrated-where-served-is-lowest">Is the loss concentrated where served % is lowest?</h3>
+<p><strong>No.</strong> The loss is close to uniform. South Kesteven (31.1 %), South Northamptonshire (31.8 %) and Cotswold (32.9 %) are at or just below
+the national average, and the highest-loss areas (such as prefix 010, 33.8 %) are not the lowest-served areas.</p>
+<h3 id="where-it-does-bite-inferred">Where it does bite (inferred)</h3>
+<p>The loss is uniform in trips but not in effect. A stop is highly serviced only if every one of 14 hours keeps a trip. If each trip is
+independently kept with probability 0.673 (which the id cut-off suggests), the chance that a stop with this true service passes is:</p>
+<table>
+<thead>
+<tr>
+<th>True departures in each hour</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chance all 14 hours survive</td>
+<td>0.4 %</td>
+<td>20 %</td>
+<td>61 %</td>
+<td>85 %</td>
+</tr>
+</tbody>
+</table>
+<p>(1 - 0.327^n per hour, to the power 14. It treats trips as independent and ignores trips that are in one hour only.) So the loss
+removes nearly every hourly-service stop, and few of the frequent ones. Rural and edge-of-town areas with hourly buses are hit
+hardest, which is where served % is already lowest. I cannot say how many more people would be served on a complete feed. It cannot be
+recovered from this feed.</p>
+<h2 id="3-m4-addition-b-northern-ireland-against-rural-england-wales-and-scotland">3. M4 addition (b): Northern Ireland against rural England, Wales and Scotland</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Served %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E&amp;W urban</td>
+<td>80.57</td>
+</tr>
+<tr>
+<td>Scotland urban</td>
+<td>84.65</td>
+</tr>
+<tr>
+<td>Scotland rural</td>
+<td>28.76</td>
+</tr>
+<tr>
+<td>E&amp;W rural</td>
+<td>21.79</td>
+</tr>
+<tr>
+<td><strong>NI overall</strong></td>
+<td><strong>35.05</strong></td>
+</tr>
+<tr>
+<td>NI without Belfast (1,480,423 people)</td>
+<td>21.55</td>
+</tr>
+<tr>
+<td>Belfast (333,874)</td>
+<td>94.92</td>
+</tr>
+</tbody>
+</table>
+<p>NI has no urban/rural split in the pipeline, so there is no direct match. Belfast alone is 94.9 %, in line with the urban GB figures
+(80.6 % and 84.7 %). The rest of NI (21.55 %) is within 0.3 points of rural E&amp;W (21.79 %) and 7 points below rural Scotland (28.76 %).
+The rest of NI is not all rural, so this is a loose comparison. <strong>Inferred:</strong> NI is not out of line. Across the eleven councils: Belfast 94.9,
+Antrim and Newtownabbey 47.3, Lisburn and Castlereagh 41.2, Ards and North Down 29.2, Mid and East Antrim 27.3, Derry and Strabane 21.4,
+Armagh, Banbridge and Craigavon 18.7, Causeway Coast and Glens 18.4, Newry, Mourne and Down 5.9, Mid Ulster 4.3, Fermanagh and
+Omagh 3.5. The three lowest are the most rural. NI uses 1,487 highly serviced bus stops and 86 rail stations (Translink data, rail on
+2026-12-02, other dates on 2026-12-16).</p>
+<h2 id="4-m4-addition-c-ni-and-the-choice-of-small-area-centroid">4. M4 addition (c): NI and the choice of small area centroid</h2>
+<h3 id="what-the-code-does-measured">What the code does (measured)</h3>
+<ul>
+<li>NI uses the <code>X_COORD</code> and <code>Y_COORD</code> of each SA2011 polygon. These are the <strong>polygon's geometric centroid</strong>: they are within 0.4 m (median)
+  of the centroid of the polygon (99th percentile 0.7 m, maximum 126 m). They are not population weighted. England, Wales and Scotland
+  use population-weighted OA centroids. NISRA publishes no 2011 population-weighted SA centroids.</li>
+<li>4,537 small areas, median population 345, median area 16.9 ha. 496 areas over 1,000 ha hold 250,958 people (13.8 %).</li>
+</ul>
+<h3 id="method-used-here-and-its-limits">Method used here, and its limits</h3>
+<p>No population-weighted centroids exist for NI, and there are no OA polygons for England and Wales on disk either, so the effect cannot be
+checked against GB. Instead I bracketed the answer with the SA polygons (transformed from the shapefile's Irish Grid to EPSG:27700),
+using the same highly serviced stops and buffers as the run:</p>
+<ul>
+<li><strong>Lower bound:</strong> a small area counts as served only if the whole polygon lies inside the union of the stop buffers.</li>
+<li><strong>Upper bound:</strong> a small area counts as served if the polygon touches any buffer.</li>
+<li><strong>Uniform:</strong> each area contributes its population times the share of its polygon area inside the buffers (people spread evenly over the area).</li>
+<li><strong>Shift test:</strong> move every centroid by a random distance (normal, sd 100, 250, 500 m, 20 repeats) and rerun.</li>
+</ul>
+<p>Limits: the bounds treat a small area as all-or-nothing and are far apart for large rural areas. The uniform case is wrong for rural
+areas, where people live along roads and in villages, which is also where stops are. It is a bracket, not an estimate of the true value.</p>
+<h3 id="results-measured">Results (measured)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Served</th>
+<th>Served %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline (geometric centroid)</td>
+<td>635,936</td>
+<td>35.05</td>
+</tr>
+<tr>
+<td>Lower bound (whole area inside a buffer)</td>
+<td>464,981</td>
+<td>25.63</td>
+</tr>
+<tr>
+<td>Upper bound (area touches a buffer)</td>
+<td>863,738</td>
+<td>47.61</td>
+</tr>
+<tr>
+<td>Uniform over area</td>
+<td>635,433</td>
+<td>35.02</td>
+</tr>
+<tr>
+<td>Centroids shifted, sd 100 m</td>
+<td></td>
+<td>34.87 (34.47 to 35.25)</td>
+</tr>
+<tr>
+<td>Centroids shifted, sd 250 m</td>
+<td></td>
+<td>34.27 (33.48 to 34.94)</td>
+</tr>
+<tr>
+<td>Centroids shifted, sd 500 m</td>
+<td></td>
+<td>32.49 (31.40 to 33.53)</td>
+</tr>
+</tbody>
+</table>
+<p>440 small areas have a served centroid but are not wholly covered. 491 have an unserved centroid but touch a buffer.</p>
+<p>By area size (people in size class: centroid, lower, upper, uniform):</p>
+<table>
+<thead>
+<tr>
+<th>Area size</th>
+<th>Small areas</th>
+<th>Population</th>
+<th>Centroid %</th>
+<th>Lower %</th>
+<th>Upper %</th>
+<th>Uniform %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>under 10 ha</td>
+<td>1,702</td>
+<td>510,169</td>
+<td>70.40</td>
+<td>61.49</td>
+<td>76.24</td>
+<td>69.89</td>
+</tr>
+<tr>
+<td>10 to 50 ha</td>
+<td>1,271</td>
+<td>525,008</td>
+<td>44.54</td>
+<td>27.64</td>
+<td>57.11</td>
+<td>44.05</td>
+</tr>
+<tr>
+<td>50 to 200 ha</td>
+<td>424</td>
+<td>216,552</td>
+<td>15.73</td>
+<td>2.86</td>
+<td>40.36</td>
+<td>17.23</td>
+</tr>
+<tr>
+<td>200 to 1,000 ha</td>
+<td>644</td>
+<td>311,610</td>
+<td>2.85</td>
+<td>0.00</td>
+<td>22.23</td>
+<td>3.16</td>
+</tr>
+<tr>
+<td>over 1,000 ha</td>
+<td>496</td>
+<td>250,958</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>7.28</td>
+<td>0.16</td>
+</tr>
+</tbody>
+</table>
+<p>By council (centroid, lower, upper, uniform), the biggest gaps: Fermanagh and Omagh 3.51 (0.00 to 8.52, uniform 2.53), Mid Ulster 4.31
+(0.37 to 16.79), Newry, Mourne and Down 5.86 (0.68 to 18.11), Causeway Coast and Glens 18.37 (7.97 to 33.34), Belfast 94.92 (83.83 to
+99.94, uniform 94.43). The full table is in the scratch output only.</p>
+<h3 id="reading-inferred">Reading (inferred)</h3>
+<p>The geometric centroid is not biased overall in this test: the pipeline figure and the uniform-spread figure are 35.05 % and 35.02 %.
+Any real bias is in the rural councils, where the size of the area makes the centroid a poor guess for where people live. A shift of
+100 to 250 m costs under 1 point. The honest range for NI is about 26 % to 48 %, and the headline sits in the middle of it. Fermanagh
+and Omagh, Mid Ulster, and Newry, Mourne and Down should be quoted with that caveat. The 250,958 people in areas over 1,000 ha are
+counted as 0.0 % served at the centroid. Some of them live near a stop.</p>
+<h2 id="proposed-tasks-not-created">Proposed tasks (not created)</h2>
+<ol>
+<li><strong>Feed cut-off.</strong> Check whether BODS publishes regional GTFS files (each under the cap) or per-region TransXChange, and build the bus
+   timetable from those. <strong>Inferred, unverified:</strong> the regional download exists. Expected effect: a large rise in the served percentage in
+   every rural area, and a change to the headline. This is the biggest lever.</li>
+<li><strong>Cut-off guard.</strong> The <code>bus_trips_to_stop_times</code> check passes at 0.6726 with a minimum of 0.65. Make the run print the largest present
+   <code>trip_id</code> and fail, or warn loudly, when the unseen trips are all above one id, since that is the cut-off signature. Record the cut-off in the
+   notes sidecar and <code>docs/limitations.md</code>.</li>
+<li><strong>Window sensitivity output.</strong> Add an optional run (not the headline) that reports served % for a 07:00 to 18:59 window and for
+   "at least 12 of 14 hours", so the end-hour effect is on record. South Kesteven moves from 12.4 % to 53.3 % and 63.3 %.</li>
+<li><strong>Inactive stops with a timetable.</strong> Keep NaPTAN stops marked inactive when BODS has a departure at them on the date (603 BCT stops
+   in England). Check the stop status rule first (see question 3).</li>
+<li><strong>NI sensitivity script.</strong> Keep the bracket calculation as a script under <code>scripts/</code> so the 26 % to 48 % range can be regenerated when
+   the NI data changes.</li>
+<li><strong>Limitations page.</strong> Add: feed cut-off; centroid type differs between NI (geometric) and GB (population weighted); NI range 26 % to 48 %.</li>
+</ol>
+<h2 id="questions-for-james">Questions for James</h2>
+<ol>
+<li>Is a stop that passes "at least one departure in every hour 06:00 to 19:59" the intended test for bus stops, given that most Grantham
+   town routes run about 07:00 to 18:45? Options: keep it (strict, matches the rule), or use 07:00 to 18:59. South Kesteven moves from
+   12.4 % to 53.3 % under the second option. This is a method decision, not a fix.</li>
+<li>Do you want the feed cut-off fixed before the headline is quoted (proposed task 1), or quoted as it is with the limitation recorded?</li>
+<li>Should NaPTAN stops marked inactive but present in the timetable on the date be kept? Today they are dropped (603 bus stops).</li>
+<li>Rail stations combine both directions in one test, but a bus stop is one side of the road (one direction). That makes a station easier
+   to pass than a bus stop for the same service frequency. <strong>Inferred</strong> from the Kings Sutton, Kemble and Moreton-in-Marsh counts, which look like
+   two directions added up. Is that intended?</li>
+<li>For NI, is a geometric-centroid result with a 26 % to 48 % range acceptable for V1.0, or do you want a population proxy tried (for example
+   the 2011 census SA population distributed over residential address points, if that data is available)?</li>
+</ol>
+<h2 id="decisions-2026-12-19">Decisions (2026-12-19)</h2>
+<ul>
+<li>Keep the strict 14-of-14 hourly test for v1.0 (the UN core indicator has no frequency test; see docs/limitations.md).</li>
+<li>Northern Ireland geometric centroids accepted for v1.0; a population proxy is TASK-27.</li>
+<li>Regional BODS feeds are to be used (TASK-26).</li>
+<li>Inactive stops: decision open (current NaPTAN status cannot show 2011 status).</li>
+<li>Nation CSVs stay unrounded unless asked (the user did not object).</li>
+<li>The <code>m4-start</code> tag was corrected on origin.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../M3/" class="btn btn-neutral float-left" title="M3 milestone review (highly serviced stops filter)"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../research_2011_inputs/" class="btn btn-neutral float-right" title="TASK-R2: closer-to-2011 inputs">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/james-westwood/SDG_11.2.1/" class="fa fa-code-fork" style="color: #fcfcfc"> SDG 11.2.1</a>
+        </span>
+    
+    
+      <span><a href="../M3/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../research_2011_inputs/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
