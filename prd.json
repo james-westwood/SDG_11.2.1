@@ -778,6 +778,104 @@
       "completed": false,
       "priority": 7,
       "blocked_by": []
+    },
+    {
+      "id": "TASK-36",
+      "milestone": "M7",
+      "epic": "Web presentation",
+      "title": "service_level_variants_2011",
+      "owner": "ralph",
+      "description": "User request 2026-12-22: the public map needs a 'convenient hourly access' toggle because the hourly test changes the results a lot. Add a `service_level` setting to config.yaml with three values: `hourly` (today's rule: a boardable departure in every clock hour 06:00-19:59 on the test date; stays the default and the headline), `any_service` (a stop counts if it has at least one boardable departure on the test date, closest to the UN core definition) and `all_stops` (no service filter, today's use_highly_serviced: false; includes stops with no service that day, so it overstates). Trams, metro and light rail stay unfiltered as now. Do the 2011 NPTDR network first: scripts/build_nptdr_2011_timetables.py and src/nptdr/highly_serviced_2011.py also write the any-service bus and rail stop lists (same schema as the highly serviced feathers, same join-coverage reporting); SDG_eng_wales and SDG_scotland read the list that matches service_level via vintage.resolve_paths. Each level writes to its own results file name so runs never overwrite each other. use_highly_serviced stays working (true = hourly, false = all_stops) so existing configs and tests keep working. Real run of all three levels for 2011 (one at a time, memory capped) and record the three UK and per-nation figures in docs/limitations.md and the README.",
+      "acceptance_criteria": "Unit tests with synthetic CIF fixtures: any_service is a superset of hourly and a subset of all_stops; a stop with one 10:00 departure is any_service but not hourly; non-running journeys do not count; unknown service_level raises a clear error; use_highly_serviced true/false maps to hourly/all_stops. Real 2011 results for hourly (unchanged 75.88 % UK, 77.35 % E&W, 74.28 % Scotland), any_service and all_stops saved to separate files. Full suite green.",
+      "completed": false,
+      "priority": 1,
+      "blocked_by": []
+    },
+    {
+      "id": "TASK-37",
+      "milestone": "M7",
+      "epic": "Web presentation",
+      "title": "service_level_variants_current_and_ni",
+      "owner": "ralph",
+      "description": "Extend TASK-36's service_level to the current (2026/2027) network and Northern Ireland: the regional-feed bus step (SDG_bus_timetable), the GB rail CIF step (SDG_train_timetable) and the Northern Ireland TransXChange step write any-service stop lists beside the highly serviced ones, and the SDG steps read the one that matches service_level. Northern Ireland keeps its 2026 data and flag in the 2011 run, so the NI figure per level comes from here. Real run of the three levels for the current network. Results files named per level.",
+      "acceptance_criteria": "Unit tests with synthetic fixtures as TASK-36; any_service superset of hourly in each step; NI per-level figures produced; real current-network results for all three levels recorded; full suite green; hourly figures unchanged (78.23 % E&W, 79.70 % Scotland, 35.05 % NI, 77.11 % UK).",
+      "completed": false,
+      "priority": 2,
+      "blocked_by": [
+        "TASK-36"
+      ]
+    },
+    {
+      "id": "TASK-38",
+      "milestone": "M7",
+      "epic": "Web presentation",
+      "title": "web_data_export",
+      "owner": "ralph",
+      "description": "Step 2 of the public map (user, 2026-12-22): a build script scripts/build_web_data.py that turns the results into small web-ready files, organised by year so a year slider can be added later: web/data/<year>/manifest (levels available, test date, caveats, notes text taken from the *_notes.txt files, generated date), local authority results per service level (served and unserved population, percent, breakdowns that exist in the results) as JSON or CSV, highly serviced stops as compact GeoJSON/FlatGeobuf in WGS84 with mode and hours served, and a top-level web/data/manifest listing the years. Caveats (Northern Ireland on 2026 data, Hampshire/Southampton/Portsmouth gap, trams 500 m) travel in the data, never hard-coded in the page. Output goes outside data/ and is gitignored here; the map repo copies it. Boundary geometry: use the public ONS/OS boundaries already in data_sources.md or document what is needed. Reads real data one file at a time under the memory cap.",
+      "acceptance_criteria": "Script runs on the 2011 results, writes the files above with a total size reported; a schema doc in docs/ describes every file; unit tests on a synthetic result fixture; local authority percentages in the export equal the pipeline results exactly; every nation's population in the export reconciles to the results (as the UK table does).",
+      "completed": false,
+      "priority": 3,
+      "blocked_by": [
+        "TASK-36"
+      ]
+    },
+    {
+      "id": "TASK-39",
+      "milestone": "M7",
+      "epic": "Web presentation",
+      "title": "public_map_site_phase_1",
+      "owner": "ralph",
+      "description": "Step 3, phase 1 of the public map (user, 2026-12-22): a static site (plain HTML, MapLibre GL) in its own new repository (suggested sdg-11-2-1-map) so this repo's existing docs Pages site is untouched. Audience: the public, and a portfolio piece. Content: headline strip (UK figure for the chosen service level, Northern Ireland flagged), choropleth by local authority with a toggle between percent served and people not served, a toggle for service level (every hour / any service, with a plain-words explanation of the difference and the UN definition), click a local authority for the served/unserved split, rank and breakdowns, the highly serviced stops as clustered points, a 'what this does not tell you' limitations section fed from the manifest caveats, mobile friendly, accessible colours. 2011 first; read years and levels from the manifest so adding years later needs no code change. Deploy with GitHub Pages from that repo.",
+      "acceptance_criteria": "Site loads from the exported web/data with no server; toggles change the map and figures; figures match the pipeline results; caveats shown from the manifest; works on a phone width; page published on GitHub Pages at the repo's default URL; README in the map repo explains how to rebuild the data.",
+      "completed": false,
+      "priority": 4,
+      "blocked_by": [
+        "TASK-38"
+      ]
+    },
+    {
+      "id": "TASK-H5",
+      "milestone": "M7",
+      "epic": "Web presentation",
+      "title": "map_domain_and_pages_settings",
+      "owner": "human",
+      "description": "Human task: point the personal subdomain at the map site (the user suggested sdg1121.james-westwood.dev): add a CNAME record at the DNS provider to james-westwood.github.io, set the custom domain in the map repo's Pages settings, tick Enforce HTTPS once the certificate is issued.",
+      "acceptance_criteria": "The site loads over HTTPS at the chosen subdomain.",
+      "completed": false,
+      "priority": 14,
+      "blocked_by": [
+        "TASK-39"
+      ]
+    },
+    {
+      "id": "TASK-40",
+      "milestone": "M7",
+      "epic": "Web presentation",
+      "title": "public_map_site_phase_2",
+      "owner": "ralph",
+      "description": "Phase 2 of the public map (nice to have): output-area shading as vector tiles (PMTiles) for zoom, 500 m and 1 km buffers drawn around the clicked stop, stops coloured by departures per hour, optional postcode lookup, urban/rural split. Routes only if shape data exists; the 2011 CIF has stop sequences only, so straight stop-to-stop lines would be rough.",
+      "acceptance_criteria": "Output-area zoom works on the static host; buffers and stop detail shown; page weight and load time reported.",
+      "completed": false,
+      "priority": 50,
+      "blocked_by": [
+        "TASK-39"
+      ],
+      "nice_to_have": true
+    },
+    {
+      "id": "TASK-41",
+      "milestone": "M7",
+      "epic": "Web presentation",
+      "title": "public_map_year_slider",
+      "owner": "ralph",
+      "description": "Phase 3 of the public map (user, later): add a year slider once more years of results exist (the data is already organised by year with a manifest). Needs the pipeline to produce other years first; research which timetable and population inputs exist per year.",
+      "acceptance_criteria": "Slider appears when the manifest lists more than one year; each year's figures and caveats shown.",
+      "completed": false,
+      "priority": 70,
+      "blocked_by": [
+        "TASK-39"
+      ],
+      "nice_to_have": true
     }
   ]
 }
